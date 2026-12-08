@@ -519,8 +519,15 @@ export default async function PublicEventPage({
             <div className="flex items-center gap-3">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-violet-50 text-violet-700">{event.is_online ? <Globe2 className="h-5 w-5" /> : <MapPin className="h-5 w-5" />}</div>
               <div className="min-w-0 flex-1"><p className="text-sm font-semibold text-[#111b43]">{event.is_online ? "Online event" : [event.city, event.state].filter(Boolean).join(", ") || event.venue_name || "Location to be announced"}</p><p className="mt-0.5 truncate text-xs text-slate-500">{locationLabel}</p></div>
-              {!event.is_online && <a href="#event-map" className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-violet-400 px-3 py-2 text-[11px] font-semibold text-violet-700"><MapPin className="h-3.5 w-3.5" /> View map</a>}
             </div>
+            {!event.is_online && (
+              <details id="event-map" className="pl-14">
+                <summary className="cursor-pointer list-none text-xs font-semibold text-violet-700">View map</summary>
+                <div className="mt-3">
+                  <MapPreview location={{ venue_name: event.venue_name, address: event.address, city: event.city, state: event.state, country: event.country, latitude: event.latitude, longitude: event.longitude, place_id: event.location_place_id ?? null, is_online: event.is_online, online_url: event.online_url }} height={250} className="border-slate-200" />
+                </div>
+              </details>
+            )}
           </section>
 
           <section className="border-b border-slate-100 py-4">
@@ -550,21 +557,6 @@ export default async function PublicEventPage({
               userEmail={user?.email || ""}
             />
           </div>
-
-          {!event.is_online && (
-            <details id="event-map" className="border-b border-slate-100 py-3">
-              <summary className="cursor-pointer list-none text-sm font-semibold text-violet-700">
-                <span className="inline-flex items-center gap-2"><MapPin className="h-4 w-4" /> View map and directions</span>
-              </summary>
-              <div className="mt-3">
-                <MapPreview
-                  location={{ venue_name: event.venue_name, address: event.address, city: event.city, state: event.state, country: event.country, latitude: event.latitude, longitude: event.longitude, place_id: event.location_place_id ?? null, is_online: event.is_online, online_url: event.online_url }}
-                  height={250}
-                  className="border-slate-200"
-                />
-              </div>
-            </details>
-          )}
 
           {calendarContent && calendarUrl && <div className="grid grid-cols-2 gap-2 border-b border-slate-100 py-4">
             <a href={"data:text/calendar;charset=utf-8," + encodeURIComponent(calendarContent)} download={(event.slug || event.id) + ".ics"} className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-medium text-slate-700"><CalendarDays className="h-4 w-4" /> Download .ics</a>
