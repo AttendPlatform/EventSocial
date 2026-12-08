@@ -526,11 +526,19 @@ export default async function PublicEventPage({
             <Link href={`${`/dashboard/events/${event.id}`}`} className="absolute bottom-4 right-4 z-20 rounded-full bg-white/95 px-4 py-2 text-xs font-semibold text-violet-700 shadow-lg backdrop-blur">Manage event</Link>
           )}
         </div>
-        <div className="relative z-10 -mt-5 rounded-t-[1.75rem] border border-neutral-100 bg-white px-4 pb-8 pt-6 shadow-[0_-8px_30px_rgba(15,23,42,0.06)] sm:-mt-8 sm:rounded-t-[2rem] sm:px-7 sm:pt-8">
+        <div data-event-detail-content className="relative z-10 -mt-5 rounded-t-[1.75rem] border border-neutral-100 bg-white px-4 pb-8 pt-6 shadow-[0_-8px_30px_rgba(15,23,42,0.06)] sm:-mt-8 sm:rounded-t-[2rem] sm:px-7 sm:pt-8">
           {isFromFunnel && <div className="mb-5 rounded-2xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm text-violet-900">Personalized your campaign graphic? Secure your official RSVP below to confirm attendance.</div>}
         {/* Main content */}
         <div className="mt-2 grid grid-cols-1 items-start gap-6 lg:gap-8">
           <div className="min-w-0 space-y-6">
+            {/* Event overview */}
+            <section className="rounded-2xl border border-neutral-100 bg-white px-1 py-2 sm:px-2">
+              {category?.name && <span className="inline-flex rounded-full bg-violet-100 px-3 py-1 text-xs font-semibold text-violet-800">{category.name}</span>}
+              <h1 className="mt-3 text-2xl font-bold leading-tight tracking-tight text-slate-950 sm:text-3xl">{event.title}</h1>
+              {event.description && <p className="mt-3 line-clamp-3 text-sm leading-6 text-slate-600 sm:text-base">{event.description}</p>}
+              {isCreator && <Link href={`${`/dashboard/events/${event.id}`}`} className="mt-3 inline-flex rounded-full border border-violet-200 px-3 py-1.5 text-xs font-semibold text-violet-700">Manage event</Link>}
+            </section>
+
             {/* Organizer */}
             <section className="rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6">
               <p className="mb-4 text-xs font-semibold uppercase tracking-wider text-neutral-500">
@@ -707,28 +715,9 @@ export default async function PublicEventPage({
                 </div>
               </div>
 
-              <div className="mt-6 border-t border-neutral-100 pt-5">
-                <EventPrimaryAction
-                  eventId={event.id}
-                  eventTitle={event.title}
-                  participationModel={participationModel}
-                  externalUrl={externalUrl}
-                  isLoggedIn={Boolean(user)}
-                  initialStatus={attendanceStatus}
-                  eventStatus={event.status}
-                  participationConfig={event.participation_config as any}
-                  userName={user?.user_metadata?.full_name || user?.user_metadata?.name || ""}
-                  userEmail={user?.email || ""}
-                />
-
-                <p className="mt-3 text-center text-xs leading-5 text-neutral-500">
-                  {participationModel === "paid"
-                    ? "Ticket availability and pricing depend on the organizer's setup."
-                    : participationModel === "registration"
-                      ? "Registration requirements may apply."
-                      : "Check the event details before making plans."}
-                </p>
-              </div>
+              <p className="mt-5 border-t border-neutral-100 pt-4 text-xs leading-5 text-neutral-500">
+                ${participationModel === 'paid' ? 'Ticket availability and pricing depend on the organizer.' : participationModel === 'registration' ? 'Registration requirements may apply.' : 'Attendance is subject to event availability.'}
+              </p>
 
               {calendarContent && calendarUrl && (
                 <div className="mt-4 grid grid-cols-2 gap-2">
@@ -754,23 +743,7 @@ export default async function PublicEventPage({
               )}
             </section>
 
-            <section className="rounded-2xl border border-violet-100 bg-violet-50/70 p-5 md:col-span-2">
-              <h2 className="font-bold text-neutral-900">
-                Know someone who would love this?
-              </h2>
-              <p className="mt-2 text-sm leading-6 text-neutral-600">
-                Share this event with friends and make the experience better
-                together.
-              </p>
 
-              <div className="mt-4">
-                <ShareButton
-                  title={event.title}
-                  path={`/events/${event.id}`}
-                  sourceType="event"
-                />
-              </div>
-            </section>
           </aside>
         </div>
 
@@ -816,7 +789,7 @@ export default async function PublicEventPage({
                   <CampaignCard campaign={campaign as unknown as CampaignCardData} layout="horizontal" ctaVariant="participate" showParentEvent={false} showSaveButton={false} showParticipantBadge={false} />
                 </div>
               ))}
-            </div>      </div>
+            </div>
           ) : isCreator ? (
             <div className="mt-5 rounded-2xl border-2 border-dashed border-violet-200 bg-gradient-to-b from-violet-50/60 to-white px-5 py-10 text-center sm:px-8">
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-100 text-violet-700 ring-8 ring-violet-50">
