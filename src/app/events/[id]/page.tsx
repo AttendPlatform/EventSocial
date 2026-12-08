@@ -224,13 +224,6 @@ function getExternalUrl(config: Record<string, unknown>) {
   return null;
 }
 
-function getCampaignImage(campaign: CampaignRecord) {
-  const templates = campaign.campaign_templates ?? [];
-
-  return templates.find((template) => template.is_active)?.asset_url ??
-    templates[0]?.asset_url ??
-    null;
-}
 
 export default async function PublicEventPage({
   params,
@@ -701,7 +694,7 @@ export default async function PublicEventPage({
               </div>
 
               <p className="mt-5 border-t border-neutral-100 pt-4 text-xs leading-5 text-neutral-500">
-                ${participationModel === 'paid' ? 'Ticket availability and pricing depend on the organizer.' : participationModel === 'registration' ? 'Registration requirements may apply.' : 'Attendance is subject to event availability.'}
+                {participationModel === "paid" ? "Ticket availability and pricing depend on the organizer." : participationModel === "registration" ? "Registration requirements may apply." : "Attendance is subject to event availability."}
               </p>
 
               {calendarContent && calendarUrl && (
