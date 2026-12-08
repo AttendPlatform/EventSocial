@@ -23,6 +23,7 @@ import { FriendsAttendingBadge } from "@/components/social";
 import { MapPreview } from "@/components/location/MapPreview";
 import {
   ExpandableEventCover,
+  EventPrimaryAction,
   CancelRsvpModal,
   RegistrationModal,
   MobileEventActionBar,
@@ -536,18 +537,34 @@ export default async function PublicEventPage({
             </div>
           </section>
 
+          <div className="border-b border-slate-100 py-4">
+            <EventPrimaryAction
+              eventId={event.id}
+              eventTitle={event.title}
+              participationModel={participationModel}
+              externalUrl={externalUrl}
+              isLoggedIn={Boolean(user)}
+              initialStatus={attendanceStatus}
+              eventStatus={event.status}
+              participationConfig={event.participation_config as any}
+              userName={user?.user_metadata?.full_name || user?.user_metadata?.name || ""}
+              userEmail={user?.email || ""}
+            />
+          </div>
+
           {!event.is_online && (
-            <section id="event-map" className="border-b border-slate-100 py-4">
-              <div className="mb-3 flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-[#111b43]">Event location</h2>
-                <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(locationLabel)}`} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-violet-700">Get directions</a>
+            <details id="event-map" className="border-b border-slate-100 py-3">
+              <summary className="cursor-pointer list-none text-sm font-semibold text-violet-700">
+                <span className="inline-flex items-center gap-2"><MapPin className="h-4 w-4" /> View map and directions</span>
+              </summary>
+              <div className="mt-3">
+                <MapPreview
+                  location={{ venue_name: event.venue_name, address: event.address, city: event.city, state: event.state, country: event.country, latitude: event.latitude, longitude: event.longitude, place_id: event.location_place_id ?? null, is_online: event.is_online, online_url: event.online_url }}
+                  height={250}
+                  className="border-slate-200"
+                />
               </div>
-              <MapPreview
-                location={{ venue_name: event.venue_name, address: event.address, city: event.city, state: event.state, country: event.country, latitude: event.latitude, longitude: event.longitude, place_id: event.location_place_id ?? null, is_online: event.is_online, online_url: event.online_url }}
-                height={250}
-                className="border-slate-200"
-              />
-            </section>
+            </details>
           )}
 
           {calendarContent && calendarUrl && <div className="grid grid-cols-2 gap-2 border-b border-slate-100 py-4">
