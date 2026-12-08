@@ -483,7 +483,7 @@ export default async function PublicEventPage({
   };
 
   return (
-    <main className="min-h-screen bg-neutral-50 pb-40 md:pb-24 lg:pb-12 text-neutral-900">
+    <main className="min-h-screen bg-neutral-50 pb-40 text-neutral-900 md:pb-24 lg:pb-28">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -511,7 +511,7 @@ export default async function PublicEventPage({
             <ArrowLeft className="h-5 w-5" />
           </Link>
         </div>
-        <div data-event-detail-content className="relative z-10 -mt-5 rounded-t-[1.75rem] border border-neutral-100 bg-white px-4 pb-8 pt-6 shadow-[0_-8px_30px_rgba(15,23,42,0.06)] sm:-mt-8 sm:rounded-t-[2rem] sm:px-7 sm:pt-8">
+        <div data-event-detail-content className="relative z-10 mx-auto -mt-5 max-w-5xl rounded-t-[1.75rem] border border-neutral-100 bg-white px-4 pb-8 pt-6 shadow-[0_-8px_30px_rgba(15,23,42,0.06)] sm:-mt-8 sm:rounded-t-[2rem] sm:px-7 sm:pt-8">
           {isFromFunnel && <div className="mb-5 rounded-2xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm text-violet-900">Personalized your campaign graphic? Secure your official RSVP below to confirm attendance.</div>}
         {/* Main content */}
         <div className="mt-2 grid grid-cols-1 items-start gap-6 lg:gap-8">
