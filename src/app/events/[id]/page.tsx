@@ -15,7 +15,6 @@ import {
 } from "lucide-react";
 
 import { createClient } from "@/lib/supabase/server";
-import { getCategory } from "@/lib/utils/home-helpers";
 import { isEventSaved } from "@/services/saved.service";
 import { getUserEventAttendance } from "@/services/attendance.service";
 import { getSocialAttendanceForEvents } from "@/services/social-discovery.service";
@@ -27,7 +26,6 @@ import { FriendsAttendingBadge } from "@/components/social";
 import { MapPreview } from "@/components/location/MapPreview";
 import {
   ExpandableEventCover,
-  EventPrimaryAction,
   CancelRsvpModal,
   RegistrationModal,
   MobileEventActionBar,
@@ -290,6 +288,7 @@ export default async function PublicEventPage({
   let relatedEventsQuery = supabase.from("events")
     .select("id, title, description, cover_image, start_at, city, state, venue_name, is_online, participant_count, category_id")
     .eq("status", "published").neq("id", event.id)
+    .gte("start_at", new Date().toISOString())
     .order("start_at", { ascending: true }).limit(6);
   if (event.category_id) relatedEventsQuery = relatedEventsQuery.eq("category_id", event.category_id);
 
@@ -430,17 +429,6 @@ export default async function PublicEventPage({
     ? `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(event.title)}&dates=${getCalendarDate(startDate)}/${getCalendarDate(calendarEnd)}&details=${encodeURIComponent(event.description ?? "")}&location=${encodeURIComponent(locationLabel)}&sprop=${encodeURIComponent(`website:${eventUrl}`)}`
     : null;
 
-  const displayEvent = {
-    id: event.id,
-    title: event.title,
-    description: event.description,
-    cover_image: event.cover_image,
-    start_at: event.start_at,
-    city: event.city,
-    state: event.state,
-    is_online: event.is_online,
-    event_categories: category ?? null,
-  } as Event;
 
 
   // Campaigns remain separate from event attendance.
@@ -522,9 +510,6 @@ export default async function PublicEventPage({
           <Link href="/discover" aria-label="Back to Discover" className="absolute left-4 top-4 z-20 inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/95 text-neutral-900 shadow-lg backdrop-blur transition hover:scale-105 hover:bg-white">
             <ArrowLeft className="h-5 w-5" />
           </Link>
-          {isCreator && (
-            <Link href={`${`/dashboard/events/${event.id}`}`} className="absolute bottom-4 right-4 z-20 rounded-full bg-white/95 px-4 py-2 text-xs font-semibold text-violet-700 shadow-lg backdrop-blur">Manage event</Link>
-          )}
         </div>
         <div data-event-detail-content className="relative z-10 -mt-5 rounded-t-[1.75rem] border border-neutral-100 bg-white px-4 pb-8 pt-6 shadow-[0_-8px_30px_rgba(15,23,42,0.06)] sm:-mt-8 sm:rounded-t-[2rem] sm:px-7 sm:pt-8">
           {isFromFunnel && <div className="mb-5 rounded-2xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm text-violet-900">Personalized your campaign graphic? Secure your official RSVP below to confirm attendance.</div>}
