@@ -403,6 +403,106 @@ WHERE e.status = 'published'
 REVOKE ALL ON TABLE public.public_event_attendees FROM PUBLIC, anon, authenticated;
 GRANT SELECT ON TABLE public.public_event_attendees TO anon, authenticated;
 
+CREATE OR REPLACE FUNCTION public.match_user_contacts(
+  p_hmac_hashes TEXT[]
+)
+RETURNS TABLE (
+  connected_user_id UUID,
+  display_name TEXT,
+  username TEXT,
+  avatar_url TEXT,
+  source TEXT
+)
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_user_id UUID := auth.uid();
+  v_allow_discovery BOOLEAN := false;
+  v_input_count INT := COALESCE(cardinality(p_hmac_hashes), 0);
+  v_recent_attempts INT := 0;
+  v_valid_hashes TEXT[];
+BEGIN
+  IF v_user_id IS NULL THEN
+    RAISE EXCEPTION 'Authentication required';
+  END IF;
+
+  SELECT COALESCE(p.allow_contact_discovery, false)
+  INTO v_allow_discovery
+  FROM public.profiles p
+  WHERE p.id = v_user_id;
+
+  IF NOT COALESCE(v_allow_discovery, false) THEN
+    RAISE EXCEPTION 'Contact discovery opt-in is required before syncing contacts';
+  END IF;
+
+  IF v_input_count = 0 THEN
+    RETURN;
+  END IF;
+
+  IF v_input_count > 500 THEN
+    RAISE EXCEPTION 'Contact batch exceeds maximum limit of 500 identifiers';
+  END IF;
+
+  DELETE FROM public.contact_sync_attempts csa
+  WHERE csa.user_id = v_user_id
+    AND csa.created_at < (timezone('utc'::text, now()) - interval '24 hours');
+
+  SELECT COUNT(*)
+  INTO v_recent_attempts
+  FROM public.contact_sync_attempts csa
+  WHERE csa.user_id = v_user_id
+    AND csa.created_at >= (timezone('utc'::text, now()) - interval '1 hour');
+
+  IF v_recent_attempts >= 5 THEN
+    RAISE EXCEPTION 'Contact sync rate limit exceeded. Please try again later.';
+  END IF;
+
+  SELECT COALESCE(array_agg(DISTINCT lower(trim(h))), ARRAY[]::TEXT[])
+  INTO v_valid_hashes
+  FROM unnest(p_hmac_hashes) AS h
+  WHERE h IS NOT NULL
+    AND trim(h) ~ '^[0-9a-fA-F]{64}$';
+
+  INSERT INTO public.contact_sync_attempts (user_id, hash_count)
+  VALUES (v_user_id, COALESCE(array_length(v_valid_hashes, 1), 0));
+
+  IF COALESCE(array_length(v_valid_hashes, 1), 0) = 0 THEN
+    RETURN;
+  END IF;
+
+  WITH matched_users AS (
+    SELECT DISTINCT uci.user_id AS target_user_id
+    FROM public.user_contact_identifiers uci
+    JOIN public.profiles p ON p.id = uci.user_id
+    WHERE uci.identifier_hash = ANY(v_valid_hashes)
+      AND uci.user_id <> v_user_id
+      AND COALESCE(p.allow_contact_discovery, false) = true
+  )
+  INSERT INTO public.user_connections (user_id, connected_user_id, source)
+  SELECT v_user_id, m.target_user_id, 'contact_match'
+  FROM matched_users m
+  ON CONFLICT ON CONSTRAINT uq_user_connection DO NOTHING;
+
+  RETURN QUERY
+  SELECT DISTINCT
+    p.id AS connected_user_id,
+    p.display_name,
+    p.username,
+    p.avatar_url,
+    uc.source
+  FROM public.user_contact_identifiers uci
+  JOIN public.profiles p ON p.id = uci.user_id
+  JOIN public.user_connections uc
+    ON uc.user_id = v_user_id
+   AND uc.connected_user_id = p.id
+  WHERE uci.identifier_hash = ANY(v_valid_hashes)
+    AND uci.user_id <> v_user_id
+    AND COALESCE(p.allow_contact_discovery, false) = true;
+END;
+$$;
+
 DO $verify$
 BEGIN
   IF has_function_privilege(
