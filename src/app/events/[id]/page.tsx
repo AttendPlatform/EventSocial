@@ -6,17 +6,12 @@ import {
   ArrowLeft,
   CalendarDays,
   CheckCircle2,
-  Clock3,
   ExternalLink,
   Globe2,
   MapPin,
-  Share2,
-  Users,
-  Image as ImageIcon,
 } from "lucide-react";
 
 import { createClient } from "@/lib/supabase/server";
-import { getCategory } from "@/lib/utils/home-helpers";
 import { isEventSaved } from "@/services/saved.service";
 import { getUserEventAttendance } from "@/services/attendance.service";
 import { getSocialAttendanceForEvents } from "@/services/social-discovery.service";
@@ -25,12 +20,9 @@ import type { SocialAttendanceMap } from "@/types/social";
 
 import AvatarStack from "@/components/ui/AvatarStack";
 import { FriendsAttendingBadge } from "@/components/social";
-import SaveButton from "@/components/ui/SaveButton";
-import ShareButton from "@/components/ui/ShareButton";
 import { MapPreview } from "@/components/location/MapPreview";
 import {
   ExpandableEventCover,
-  EventPrimaryAction,
   CancelRsvpModal,
   RegistrationModal,
   MobileEventActionBar,
@@ -229,13 +221,6 @@ function getExternalUrl(config: Record<string, unknown>) {
   return null;
 }
 
-function getCampaignImage(campaign: CampaignRecord) {
-  const templates = campaign.campaign_templates ?? [];
-
-  return templates.find((template) => template.is_active)?.asset_url ??
-    templates[0]?.asset_url ??
-    null;
-}
 
 export default async function PublicEventPage({
   params,
@@ -434,20 +419,6 @@ export default async function PublicEventPage({
     ? `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(event.title)}&dates=${getCalendarDate(startDate)}/${getCalendarDate(calendarEnd)}&details=${encodeURIComponent(event.description ?? "")}&location=${encodeURIComponent(locationLabel)}&sprop=${encodeURIComponent(`website:${eventUrl}`)}`
     : null;
 
-  const displayEvent = {
-    id: event.id,
-    title: event.title,
-    description: event.description,
-    cover_image: event.cover_image,
-    start_at: event.start_at,
-    city: event.city,
-    state: event.state,
-    is_online: event.is_online,
-    event_categories: category ?? null,
-  } as Event;
-
-  const displayCategory = getCategory(displayEvent);
-
   // Campaigns remain separate from event attendance.
   const campaigns = (campaignsResult.data ?? []) as unknown as CampaignRecord[];
   const campaignsUnavailable = Boolean(campaignsResult.error);
@@ -552,10 +523,17 @@ export default async function PublicEventPage({
             </div>
           </section>
 
-          <section className="flex items-center gap-3 border-b border-slate-100 py-4">
-            <AvatarStack eventId={event.id} fallbackCount={event.participant_count} label="attending" />
-            <div className="min-w-0 flex-1"><p className="text-sm font-semibold text-[#111b43]">Community</p><p className="mt-0.5 text-xs text-slate-500">{event.participant_count.toLocaleString("en-NG")} attending</p>{friendsAttending.length > 0 && <div className="mt-1"><FriendsAttendingBadge friends={friendsAttending} /></div>}</div>
-            <span className="text-lg text-slate-400" aria-hidden="true">›</span>
+          <section className="border-b border-slate-100 py-4">
+            <p className="mb-3 text-sm font-semibold text-[#111b43]">Community</p>
+            <div className="flex items-center gap-3">
+              <AvatarStack eventId={event.id} fallbackCount={event.participant_count} label="attending" />
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-semibold text-[#111b43]">{event.participant_count.toLocaleString("en-NG")} attending</p>
+                <p className="mt-0.5 text-xs text-slate-500">Including your network</p>
+                {friendsAttending.length > 0 && <div className="mt-1"><FriendsAttendingBadge friends={friendsAttending} /></div>}
+              </div>
+              <span className="text-lg text-slate-400" aria-hidden="true">›</span>
+            </div>
           </section>
 
           {!event.is_online && (
