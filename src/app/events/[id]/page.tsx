@@ -332,26 +332,6 @@ export default async function PublicEventPage({
             id,
             asset_url,
             is_active
-          ),
-          events (
-            id,
-            title,
-            slug,
-            cover_image,
-            start_at,
-            end_at,
-            venue_name,
-            address,
-            city,
-            state,
-            country,
-            is_online,
-            participant_count,
-            category:event_categories (
-              id,
-              name,
-              slug
-            )
           )
         `)
         .eq("event_id", event.id)
@@ -458,6 +438,31 @@ export default async function PublicEventPage({
 
   // Campaigns remain separate from event attendance.
   const campaigns = (campaignsResult.data ?? []) as unknown as CampaignRecord[];
+  // The parent event is already loaded for this page. Attach its display
+  // metadata to each campaign so the shared CampaignCard can render its
+  // description, event date/time, location and participation footer without
+  // relying on a second PostgREST relationship lookup.
+  const campaignCards = campaigns.map((campaign) => ({
+    ...campaign,
+    events: {
+      id: event.id,
+      title: event.title,
+      slug: event.slug,
+      cover_image: event.cover_image,
+      start_at: event.start_at,
+      end_at: event.end_at,
+      venue_name: event.venue_name,
+      address: event.address,
+      city: event.city,
+      state: event.state,
+      country: event.country,
+      is_online: event.is_online,
+      participant_count: event.participant_count,
+      category: category
+        ? { id: category.id, name: category.name, slug: category.slug }
+        : null,
+    },
+  }));
   const campaignsUnavailable = Boolean(campaignsResult.error);
   const relatedEvents = (relatedEventsResult.data ?? []) as Array<{
     id: string; title: string; description: string | null; cover_image: string | null;
@@ -616,7 +621,7 @@ export default async function PublicEventPage({
             <div className="flex items-center justify-between gap-3"><h2 className="text-lg font-bold text-[#111b43]">Campaigns</h2>{(event.allow_participant_campaigns || isCreator) && <Link href={"/events/" + event.id + "/campaigns/create"} className="text-xs font-semibold text-violet-700">Create campaign</Link>}</div>
             {campaignsUnavailable ? <p className="mt-3 rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Campaigns are temporarily unavailable. Please try again later.</p> : campaigns.length > 0 ? (
               <div className="mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3">
-                {campaigns.map((campaign) => <div key={campaign.id} className="w-[min(88vw,370px)] shrink-0 snap-start"><CampaignCard campaign={campaign as unknown as CampaignCardData} layout="horizontal" ctaVariant="participate" showParentEvent={false} showSaveButton={false} showParticipantBadge={false} /></div>)}
+                {campaignCards.map((campaign) => <div key={campaign.id} className="w-[min(88vw,370px)] shrink-0 snap-start"><CampaignCard campaign={campaign as unknown as CampaignCardData} layout="horizontal" ctaVariant="participate" showParentEvent={false} showSaveButton={false} showParticipantBadge={false} /></div>)}
               </div>
             ) : <div className="mt-3 rounded-xl border border-dashed border-slate-200 px-4 py-6 text-center"><p className="text-sm font-semibold text-slate-800">No published campaigns yet</p><p className="mt-1 text-xs text-slate-500">{event.allow_participant_campaigns ? "Be the first to create a campaign for this event." : "The organizer has not published a campaign for this event yet."}</p>{(event.allow_participant_campaigns || isCreator) && <Link href={"/events/" + event.id + "/campaigns/create"} className="mt-3 inline-flex rounded-full bg-violet-600 px-4 py-2 text-xs font-semibold text-white">Create a campaign</Link>}</div>}
           </section>
