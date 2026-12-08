@@ -164,9 +164,9 @@ function formatDate(value: string | null | undefined) {
   if (Number.isNaN(date.getTime())) return "Date to be announced";
 
   return new Intl.DateTimeFormat("en-NG", {
-    weekday: "long",
+    weekday: "short",
     day: "numeric",
-    month: "long",
+    month: "short",
     year: "numeric",
   }).format(date);
 }
@@ -181,7 +181,6 @@ function formatTime(value: string | null | undefined) {
   return new Intl.DateTimeFormat("en-NG", {
     hour: "numeric",
     minute: "2-digit",
-    timeZoneName: "short",
   }).format(date);
 }
 
@@ -509,7 +508,7 @@ export default async function PublicEventPage({
                 <Link href={"/profile/" + event.creator_id} className="shrink-0 text-xs font-semibold text-violet-700">{isCreator ? "Your profile" : "View profile"}</Link>
               </div>
             </div>
-            {event.description && <p className="mt-4 text-sm leading-[1.55] text-slate-600 sm:text-base">{event.description}</p>}
+            {event.description && <p className="mt-4 line-clamp-3 text-sm leading-[1.55] text-slate-600 sm:text-base">{event.description}</p>}
           </section>
 
           <section className="space-y-4 border-b border-slate-100 py-4">
