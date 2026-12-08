@@ -69,9 +69,9 @@ export default function MobileEventActionBar(props: MobileEventActionBarProps) {
   return (
     <aside
       aria-label="Event quick actions"
-      className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] md:bottom-0 lg:hidden z-40 border-t border-neutral-200 bg-white/95 px-4 py-3 backdrop-blur-md shadow-[0_-4px_20px_rgba(0,0,0,0.06)]"
+      className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] md:bottom-0 z-40 border-t border-neutral-200 bg-white/95 px-4 py-3 backdrop-blur-md shadow-[0_-4px_20px_rgba(0,0,0,0.06)]"
     >
-      <div className="mx-auto flex max-w-lg items-center justify-between gap-3">
+      <div className="mx-auto flex max-w-3xl items-center justify-between gap-3">
         {/* Left Side: Context snippet (date / price / model) */}
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5 text-xs font-semibold text-neutral-800">
