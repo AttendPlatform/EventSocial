@@ -13,10 +13,10 @@ export function safeAuthRedirect(
   }
 
   try {
-    const parsed = new URL(value, "https://attend.local");
+    const parsed = new URL(value, "https://eventsocial.local");
 
     if (
-      parsed.origin !== "https://attend.local" ||
+      parsed.origin !== "https://eventsocial.local" ||
       parsed.pathname.startsWith("//")
     ) {
       return fallback;

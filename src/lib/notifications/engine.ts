@@ -1,7 +1,7 @@
 import "server-only";
 
-import { createClient } from "@/lib/supabase/server";
-import type { Json } from "@/lib/supabase/database.types";
+import { createClient as createSupabaseClient } from "@supabase/supabase-js";
+import type { Database, Json } from "@/lib/supabase/database.types";
 import type {
   Notification,
   RecipientEligibilityContext,
@@ -47,7 +47,25 @@ type SmartDispatchInput = SmartNotificationInput & {
   supabaseClient?: SupabaseServerClient;
 };
 
-type SupabaseServerClient = Awaited<ReturnType<typeof createClient>>;
+type SupabaseServerClient = ReturnType<typeof createServiceClient>;
+
+/**
+ * Creates a server-only Supabase client authenticated with the service role key.
+ */
+export function createServiceClient() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+  if (!url || !serviceRoleKey) {
+    throw new Error(
+      "Smart notification dispatch requires NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY."
+    );
+  }
+
+  return createSupabaseClient<Database>(url, serviceRoleKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}
 
 const MILESTONES = [10, 25, 50, 100, 250, 500, 1000];
 const ACTIVE_PARTICIPANT_STATUSES = ["attending", "registered", "ticketed", "attended"] as const;
@@ -265,10 +283,10 @@ async function sendPushNotification(
   try {
     const { error: pushError } = await supabase.functions.invoke("send-push", {
       body: {
-        title: notification.title ?? "Attend",
+        title: notification.title ?? "EventSocial",
         body: notification.message ?? "",
         url: notification.action_url ?? "/notifications",
-        tag: notification.id ? `notification-${notification.id}` : "attend-notification",
+        tag: notification.id ? `notification-${notification.id}` : "eventsocial-notification",
         notificationId: notification.id,
         eventId: notification.event_id ?? undefined,
         actionLabel: notification.action_label ?? undefined,
@@ -296,7 +314,7 @@ export async function dispatchSmartNotification(
     return null;
   }
 
-  const supabase = params.supabaseClient ?? (await createClient());
+  const supabase = params.supabaseClient ?? createServiceClient();
   const context = params.recipientContext ?? inferRecipientContext(params);
 
   if (context && !(await verifyRecipientEligibility(supabase, params.userId, context))) {
@@ -361,6 +379,7 @@ export async function dispatchVisualEventNotification(
     params.shortDescription?.trim() ||
     `${whyRecommended}: ${params.eventTitle}`;
 
+  const supabase = params.supabaseClient ?? createServiceClient();
   const results: CreatedNotification[] = [];
 
   for (const userId of uniqueRecipients) {
@@ -379,7 +398,7 @@ export async function dispatchVisualEventNotification(
       imageAlt: params.eventTitle,
       whyRecommended,
       dedupeKey: `${params.dedupeKeyPrefix}-${userId}`,
-      supabaseClient: params.supabaseClient,
+      supabaseClient: supabase,
       metadata: {
         event_id: params.eventId,
         short_description: params.shortDescription ?? null,

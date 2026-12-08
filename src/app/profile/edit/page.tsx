@@ -15,7 +15,22 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { compressImageForUpload } from "@/lib/utils/image-compress";
-import { getErrorMessage } from "@/lib/utils/errorHandler";
+
+function createUploadId(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+function getFileExtension(file: File): string {
+  const match = /\.([a-zA-Z0-9]+)$/.exec(file.name);
+  if (match?.[1]) return match[1].toLowerCase();
+  if (file.type === "image/webp") return "webp";
+  if (file.type === "image/png") return "png";
+  if (file.type === "image/gif") return "gif";
+  return "jpg";
+}
 
 export default function EditProfilePage() {
   const router = useRouter();
@@ -94,8 +109,8 @@ export default function EditProfilePage() {
         maxDimension: bucket === "avatars" ? 512 : 1600,
         quality: 0.82,
       });
-      const fileExt = file.name.split(".").pop() || "jpg";
-      const filePath = `${userId}/${crypto.randomUUID()}.${fileExt}`;
+      const fileExt = getFileExtension(file);
+      const filePath = `${userId}/${createUploadId()}.${fileExt}`;
 
       const { error: uploadError } = await supabase.storage
         .from(bucket)
@@ -115,13 +130,14 @@ export default function EditProfilePage() {
     } catch (err: unknown) {
       toast.error(err, "Error uploading image");
     } finally {
+      e.target.value = "";
       setUploading(false);
     }
   };
 
-  const handleSave = async (e: React.FormEvent) => {
+  const handleSave = async (e: React.SyntheticEvent) => {
     e.preventDefault();
-    if (!userId) return;
+    if (!userId || saving || uploadingAvatar || uploadingCover) return;
 
     setSaving(true);
 
@@ -144,6 +160,11 @@ export default function EditProfilePage() {
     if (error) {
       toast.error(error, "Failed to update profile");
     } else {
+      window.dispatchEvent(
+        new CustomEvent("eventsocial:profile-updated", {
+          detail: { avatarUrl: avatarUrl || null },
+        })
+      );
       toast.success("Profile updated successfully!");
       router.push("/profile");
       router.refresh();
@@ -159,9 +180,9 @@ export default function EditProfilePage() {
   }
 
   return (
-    <main className="min-h-screen bg-neutral-50 pb-16">
-      <header className="sticky top-0 z-40 border-b border-neutral-200 bg-white/90 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-4xl items-center justify-between px-5">
+    <div className="min-h-screen bg-neutral-50 pb-16">
+      <div className="sticky top-16 z-40 border-b border-neutral-200 bg-white/90 backdrop-blur">
+        <div className="mx-auto flex h-14 max-w-4xl items-center justify-between px-5">
           <Link
             href="/profile"
             className="flex items-center gap-2 text-sm font-semibold text-neutral-600 hover:text-neutral-900"
@@ -169,15 +190,16 @@ export default function EditProfilePage() {
             <ArrowLeft className="h-4 w-4" /> Back to Profile
           </Link>
           <button
+            type="button"
             onClick={handleSave}
-            disabled={saving}
+            disabled={saving || uploadingAvatar || uploadingCover}
             className="inline-flex items-center gap-2 rounded-xl bg-violet-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-violet-700 disabled:opacity-50"
           >
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
             Save Changes
           </button>
         </div>
-      </header>
+      </div>
 
       <div className="mx-auto max-w-4xl px-5 pt-8">
         <form onSubmit={handleSave} className="space-y-8">
@@ -285,6 +307,6 @@ export default function EditProfilePage() {
           </div>
         </form>
       </div>
-    </main>
+    </div>
   );
 }

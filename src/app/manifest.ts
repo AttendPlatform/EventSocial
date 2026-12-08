@@ -2,25 +2,33 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Attend | Discover. Create. Share.",
-    short_name: "Attend",
+    name: "EventSocial",
+    short_name: "EventSocial",
     description:
-      "Discover events around you and create personalized graphics worth sharing.",
+      "Discover events, connect with communities, create experiences, and share what matters.",
     start_url: "/",
     display: "standalone",
     background_color: "#ffffff",
-    theme_color: "#000000",
+    theme_color: "#7C3AED",
     orientation: "portrait",
-   icons: [
-  {
-    src: "/icon-192.png",
-    sizes: "192x192",
-    type: "image/png",
-  },
-  {
-    src: "/icon-512.png",
-    sizes: "512x512",
-    type: "image/png",
+    icons: [
+      {
+        src: "/icons/icon-192.png",
+        sizes: "192x192",
+        type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: "/icons/icon-512.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: "/icons/icon-maskable-192.png",
+        sizes: "192x192",
+        type: "image/png",
+        purpose: "maskable",
       },
     ],
   };

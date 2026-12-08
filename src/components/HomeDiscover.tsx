@@ -144,7 +144,7 @@ export default function HomeDiscover({
         <div className="mx-auto max-w-7xl px-5 py-16 sm:px-6">
           <div className="flex items-end justify-between gap-5">
             <div>
-              <p className="text-sm font-semibold text-violet-600">ATTEND</p>
+              <p className="text-sm font-semibold text-violet-600">EVENTSOCIAL</p>
               <h2 className="mt-2 text-3xl font-semibold tracking-tight">
                 Create your event DP
               </h2>

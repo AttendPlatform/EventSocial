@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 
 export type LegalSection = {
   title: string;
@@ -22,14 +23,15 @@ export function LegalPage({
       <article className="mx-auto max-w-4xl">
         <Link
           href="/"
-          className="inline-flex items-center text-xl font-bold tracking-tight text-neutral-950"
+          className="inline-flex items-center gap-2 text-xl font-bold tracking-tight text-neutral-950"
         >
-          Attend<span className="text-violet-600">.</span>
+          <Image src="/icons/icon-192.png" alt="" width={32} height={32} className="h-8 w-8 rounded-lg object-contain" />
+          EventSocial<span className="text-violet-600">.</span>
         </Link>
 
         <header className="mt-12 border-b border-neutral-200 pb-8">
           <p className="text-sm font-semibold uppercase tracking-wider text-violet-600">
-            Attend Legal
+            EventSocial Legal
           </p>
 
           <h1 className="mt-3 text-4xl font-bold tracking-tight text-neutral-950 sm:text-5xl">
@@ -86,7 +88,7 @@ export function LegalPage({
           </h2>
 
           <p className="mt-2 text-sm leading-6 text-neutral-600">
-            Contact the Attend team for questions about this document or your
+            Contact the EventSocial team for questions about this document or your
             use of the platform.
           </p>
 
@@ -105,7 +107,7 @@ export function LegalPage({
               Privacy Policy
             </Link>
             <Link href="/" className="text-neutral-500 hover:text-violet-600">
-              Back to Attend
+              Back to EventSocial
             </Link>
           </div>
         </footer>

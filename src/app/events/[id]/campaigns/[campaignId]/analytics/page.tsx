@@ -68,7 +68,7 @@ const EMPTY_ANALYTICS: Analytics = {
 };
 
 const SOURCE_LABELS: Record<string, string> = {
-  discover: "Attend Discover",
+  discover: "EventSocial Discover",
   whatsapp: "WhatsApp",
   facebook: "Facebook",
   x: "X",
@@ -205,7 +205,7 @@ export default function CampaignAnalyticsPage() {
       },
       {
         key: "discover",
-        label: "Attend Discover",
+        label: "EventSocial Discover",
         value: analytics.discover_count,
       },
       {

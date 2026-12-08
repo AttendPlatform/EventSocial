@@ -226,7 +226,7 @@ async function runWeek2Day6To8Verification() {
     "dispatchFeaturedEventCampaign skips platform_only and dispatches visual notifications",
     serviceContent.includes('row.notification_mode === "platform_only"') &&
       serviceContent.includes("dispatchVisualEventNotification") &&
-      serviceContent.includes("Featured on Attend")
+      serviceContent.includes("Featured on EventSocial")
   );
   check(
     "promotions actions export featured, banner, settings, template, and broadcast handlers",
@@ -334,7 +334,7 @@ async function runWeek2Day6To8Verification() {
   check(
     "Destination URL validator allows safe paths/HTTPS and blocks javascript:/http/protocol-relative",
     validations.isSafeBannerDestinationUrl("/discover") &&
-      validations.isSafeBannerDestinationUrl("https://attend.app/events") &&
+      validations.isSafeBannerDestinationUrl("https://eventsocial.co/events") &&
       !validations.isSafeBannerDestinationUrl("javascript:alert(1)") &&
       !validations.isSafeBannerDestinationUrl("//evil.example.com") &&
       !validations.isSafeBannerDestinationUrl("http://insecure.example.com")

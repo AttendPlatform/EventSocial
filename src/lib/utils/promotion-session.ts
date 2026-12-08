@@ -1,8 +1,8 @@
-export const BANNER_DISMISSED_STORAGE_KEY = "attend_dismissed_banners_v1";
-export const BANNER_IMPRESSION_COUNT_KEY = "attend_banner_session_views_v1";
-export const BANNER_TRACKED_IMPRESSIONS_KEY = "attend_banner_tracked_impressions_v1";
-export const FEATURED_TRACKED_VIEWS_KEY = "attend_featured_tracked_views_v1";
-const SESSION_SYNC_EVENT = "attend:promotion-session-sync";
+export const BANNER_DISMISSED_STORAGE_KEY = "eventsocial_dismissed_banners_v1";
+export const BANNER_IMPRESSION_COUNT_KEY = "eventsocial_banner_session_views_v1";
+export const BANNER_TRACKED_IMPRESSIONS_KEY = "eventsocial_banner_tracked_impressions_v1";
+export const FEATURED_TRACKED_VIEWS_KEY = "eventsocial_featured_tracked_views_v1";
+const SESSION_SYNC_EVENT = "eventsocial:promotion-session-sync";
 
 export function readPromotionSessionMap(key: string): Record<string, number> {
   if (typeof window === "undefined") return {};

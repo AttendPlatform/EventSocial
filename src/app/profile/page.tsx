@@ -2,7 +2,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
-  ArrowLeft,
   ArrowRight,
   CalendarDays,
   CheckCircle2,
@@ -68,21 +67,6 @@ function formatDate(date: string | null) {
   );
 }
 
-function formatDateTime(date: string | null) {
-  if (!date) return "Date TBA";
-
-  return new Date(date).toLocaleString(
-    undefined,
-    {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-      hour: "numeric",
-      minute: "2-digit",
-    }
-  );
-}
-
 function getCategory(event: Event) {
   if (Array.isArray(event.event_categories)) {
     return event.event_categories[0];
@@ -115,7 +99,7 @@ function getInitials(
     .split(/\s+/)
     .filter(Boolean);
 
-  if (!parts.length) return "A";
+  if (!parts.length) return "E";
 
   if (parts.length === 1) {
     return parts[0]
@@ -137,12 +121,13 @@ export default async function ProfilePage() {
   }
 
   const profileName =
+    profile?.display_name ||
     profile?.full_name ||
     profile?.name ||
     user.user_metadata?.full_name ||
     user.user_metadata?.name ||
     user.email?.split("@")[0] ||
-    "Attend user";
+    "EventSocial user";
 
   const avatarUrl =
     profile?.avatar_url ||
@@ -150,25 +135,22 @@ export default async function ProfilePage() {
     user.user_metadata?.picture ||
     null;
 
-  let eventsData: any[] = [];
-  let campaignsData: any[] = [];
+  let events: Event[] = [];
+  let campaigns: Campaign[] = [];
   let eventsError = false;
   let campaignsError = false;
 
   try {
-    eventsData = await getUserEvents(user.id, 6);
+    events = (await getUserEvents(user.id, 6)) as Event[];
   } catch {
     eventsError = true;
   }
 
   try {
-    campaignsData = await getUserCampaigns(user.id, 6);
+    campaigns = (await getUserCampaigns(user.id, 6)) as Campaign[];
   } catch {
     campaignsError = true;
   }
-
-  const events = (eventsData || []) as Event[];
-  const campaigns = (campaignsData || []) as Campaign[];
 
   /*
    * ---------------------------------------------------------
@@ -205,63 +187,7 @@ export default async function ProfilePage() {
    */
 
   return (
-    <main className="min-h-screen bg-neutral-50">
-
-      {/* =====================================================
-          HEADER
-          ===================================================== */}
-
-      <header className="sticky top-0 z-40 border-b border-neutral-200 bg-white/90 backdrop-blur">
-
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-6">
-
-          <Link
-            href="/"
-            className="flex items-center gap-2 text-sm font-semibold text-neutral-900"
-          >
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-600 text-white">
-              <Sparkles className="h-4 w-4" />
-            </div>
-
-            <span>Attend</span>
-          </Link>
-
-          <div className="flex items-center gap-2">
-
-            <Link
-              href="/"
-              className="hidden items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-900 sm:flex"
-            >
-              <ArrowLeft className="h-4 w-4" />
-
-              Home
-            </Link>
-
-            <Link
-              href="/create"
-              className="inline-flex items-center gap-2 rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-700"
-            >
-              <Plus className="h-4 w-4" />
-
-              <span className="hidden sm:inline">
-                Create event
-              </span>
-
-              <span className="sm:hidden">
-                Create
-              </span>
-            </Link>
-
-          </div>
-
-        </div>
-
-      </header>
-
-      {/* =====================================================
-          CONTENT
-          ===================================================== */}
-
+    <div className="min-h-screen bg-neutral-50">
       <div className="mx-auto max-w-6xl px-5 py-8 sm:px-6 sm:py-10">
 
         {/* =================================================
@@ -826,7 +752,7 @@ export default async function ProfilePage() {
 
       </div>
 
-    </main>
+    </div>
   );
 }
 

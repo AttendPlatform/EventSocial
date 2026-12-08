@@ -18,7 +18,7 @@ import {
 } from "@/components/dashboard";
 
 export const metadata: Metadata = {
-  title: "Dashboard | Attend",
+  title: "Dashboard | EventSocial",
   description: "Manage your events, campaigns, drafts, and analytics.",
 };
 

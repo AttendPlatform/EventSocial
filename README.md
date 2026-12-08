@@ -1,6 +1,6 @@
-# Attend
+# EventSocial
 
-Attend is an event discovery, participation, and campaign platform. It establishes the Event as the primary destination while providing a connected promotional campaign layer for organizers and community advocates.
+EventSocial is an event discovery, participation, and campaign platform built by the team behind Attend. EventSocial is the current public brand; Attend remains part of the product's development history and internal technical naming where continuity requires it. It establishes the Event as the primary destination while providing a connected promotional campaign layer for organizers and community advocates.
 
 ## Architecture & Core Technologies
 
@@ -93,7 +93,7 @@ Attend is an event discovery, participation, and campaign platform. It establish
 ## Project Directory Structure
 
 ```text
-Attend/
+EventSocial/
 ├── .github/                # GitHub templates and CI/CD workflows
 │   ├── workflows/          # Automated GitHub Actions pipelines
 │   │   ├── db-migration-ci.yml      # PR migration validation and dry-run
@@ -103,6 +103,7 @@ Attend/
 │   ├── smart_notification_implementation_plan.md # Smart notification and engagement roadmap
 │   └── v1_implementation_plan.md
 ├── public/                 # Static assets and PWA service worker
+│   ├── icons/              # Brand logo, apple-touch-icon, and maskable PWA icons
 │   ├── favicon.png
 │   ├── icon-192.png
 │   ├── icon-512.png
@@ -112,7 +113,7 @@ Attend/
 │   │   ├── week1/          # Week 1 Smart notification foundation, recovery, and milestone 1 suites
 │   │   ├── week2/          # Week 2 Promotions, banners, and admin verification suites
 │   │   └── week3/          # Week 3 Social discovery, privacy, and milestone 2 suites
-│   └── v1-phase/           # Attend V1 milestone and weekly verification suites
+│   └── v1-phase/           # EventSocial V1 milestone and weekly verification suites
 │       ├── milestones/     # Core milestone suites (milestones 0 through 4)
 │       ├── week1/          # Week 1 Location abstraction and event creation suites
 │       ├── week3/          # Week 3 Public event and mobile action bar suites
@@ -237,8 +238,8 @@ Attend/
 ### Installation
 1. Clone the repository:
 ```bash
-git clone https://github.com/AttendPlatform/Attend.git
-cd Attend
+git clone https://github.com/AttendPlatform/EventSocial.git
+cd EventSocial
 ```
 
 2. Install dependencies:
@@ -248,6 +249,7 @@ npm install
 
 3. Configure environment variables in `.env.local`:
 ```env
+NEXT_PUBLIC_SITE_URL=https://eventsocial.co
 NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-supabase-publishable-key
 CONTACT_MATCH_PEPPER=your-server-only-hmac-pepper

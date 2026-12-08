@@ -3,24 +3,45 @@ import { AppShell } from "@/components/navigation/app-shell";
 import { AuthProvider, NotificationProvider } from "@/components/providers";
 import "./globals.css";
 import GoogleAnalytics from "@/components/analytics/google-analytics";
+import { Toaster } from "@/components/ui/toast";
+import { DEFAULT_SOCIAL_IMAGE, getSiteUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Attend | Discover. Create. Share.",
+  metadataBase: new URL(getSiteUrl()),
+  title: "EventSocial | Discover. Create. Share.",
   description:
-    "Discover events around you and create personalized graphics worth sharing.",
+    "Discover events, connect with communities, create experiences, and share what matters.",
+  applicationName: "EventSocial",
+  openGraph: {
+    type: "website",
+    siteName: "EventSocial",
+    title: "EventSocial | Discover. Create. Share.",
+    description:
+      "Discover events, connect with communities, create experiences, and share what matters.",
+    images: [DEFAULT_SOCIAL_IMAGE],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "EventSocial | Discover. Create. Share.",
+    description:
+      "Discover events, connect with communities, create experiences, and share what matters.",
+    images: [DEFAULT_SOCIAL_IMAGE.url],
+  },
   manifest: "/manifest.webmanifest",
   icons: {
-    icon: "/favicon.png",
+    icon: [
+      { url: "/icons/favicon.png", type: "image/png", sizes: "32x32" },
+      { url: "/icons/icon-192.png", type: "image/png", sizes: "192x192" },
+    ],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#000000",
+  themeColor: "#7C3AED",
 };
-
-import { Toaster } from "@/components/ui/toast";
 
 export default function RootLayout({
   children,

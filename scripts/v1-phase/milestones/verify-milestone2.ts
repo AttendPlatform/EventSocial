@@ -188,8 +188,8 @@ async function runMilestone2Verification() {
     "utf8"
   );
   check("Page exports generateMetadata function", pageContent.includes("export async function generateMetadata"));
-  check("generateMetadata sets dynamic event title", pageContent.includes("`${event.title} | Attend`"));
-  check("generateMetadata sets fallback metadata for not-found events", pageContent.includes('"Event Details | Attend"'));
+  check("generateMetadata sets dynamic event title", pageContent.includes("`${event.title} | EventSocial`"));
+  check("generateMetadata sets fallback metadata for not-found events", pageContent.includes('"Event Details | EventSocial"'));
   check("generateMetadata sets OpenGraph title and description",
     pageContent.includes("openGraph:") &&
     pageContent.includes("title: event.title") &&

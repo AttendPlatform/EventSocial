@@ -10,7 +10,7 @@ import type { Event } from "@/types/home";
 import type { CampaignCardData } from "@/types/campaigns";
 
 export const metadata: Metadata = {
-  title: "Saved Items | Attend",
+  title: "Saved Items | EventSocial",
   description: "View and manage your bookmarked events and connected campaigns.",
 };
 

@@ -1111,6 +1111,93 @@ export type Database = {
           },
         ]
       }
+      profile_blocks: {
+        Row: {
+          blocked_profile_id: string
+          blocker_id: string
+          created_at: string
+          id: string
+        }
+        Insert: {
+          blocked_profile_id: string
+          blocker_id: string
+          created_at?: string
+          id?: string
+        }
+        Update: {
+          blocked_profile_id?: string
+          blocker_id?: string
+          created_at?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profile_blocks_blocked_profile_id_fkey"
+            columns: ["blocked_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profile_blocks_blocker_id_fkey"
+            columns: ["blocker_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profile_notification_subscriptions: {
+        Row: {
+          campaigns_joined: boolean
+          created_at: string
+          delivery_mode: string
+          events_attended: boolean
+          id: string
+          is_enabled: boolean
+          new_events: boolean
+          profile_id: string
+          subscriber_id: string
+        }
+        Insert: {
+          campaigns_joined?: boolean
+          created_at?: string
+          delivery_mode?: string
+          events_attended?: boolean
+          id?: string
+          is_enabled?: boolean
+          new_events?: boolean
+          profile_id: string
+          subscriber_id: string
+        }
+        Update: {
+          campaigns_joined?: boolean
+          created_at?: string
+          delivery_mode?: string
+          events_attended?: boolean
+          id?: string
+          is_enabled?: boolean
+          new_events?: boolean
+          profile_id?: string
+          subscriber_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profile_notification_subscriptions_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profile_notification_subscriptions_subscriber_id_fkey"
+            columns: ["subscriber_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           allow_contact_discovery: boolean
@@ -1278,6 +1365,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "reports_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "reports_reporter_id_fkey"
             columns: ["reporter_id"]
             isOneToOne: false
@@ -1378,6 +1472,7 @@ export type Database = {
             | null
           profile_avatar_url: string | null
           profile_display_name: string | null
+          profile_id: string | null
           profile_username: string | null
           status: Database["public"]["Enums"]["event_attendance_status"] | null
           user_id: string | null

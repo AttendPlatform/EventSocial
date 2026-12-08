@@ -19,7 +19,7 @@ import {
 } from "@/components/dashboard";
 
 export const metadata: Metadata = {
-  title: "Drafts | Attend",
+  title: "Drafts | EventSocial",
   description: "Continue editing, publish, or delete your saved event and campaign drafts.",
 };
 

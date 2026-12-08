@@ -3,6 +3,7 @@
 
 import { FormEvent, Suspense, useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -10,7 +11,6 @@ import {
   Eye,
   EyeOff,
   Loader2,
-  CalendarDays,
   Sparkles,
   ShieldCheck,
 } from "lucide-react";
@@ -130,12 +130,10 @@ function LoginForm() {
       <div className="rounded-3xl border border-white bg-white/90 p-7 shadow-xl shadow-violet-950/5 backdrop-blur-xl sm:p-9">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 text-xl font-bold tracking-tight text-neutral-900"
+          className="inline-flex items-center gap-1 text-xl font-bold tracking-tight text-neutral-900"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-100 text-violet-700">
-            <CalendarDays className="h-5 w-5" />
-          </span>
-          Attend<span className="text-violet-600">.</span>
+          <Image src="/icons/icon-192.png" alt="" width={36} height={36} className="h-9 w-9 rounded-lg object-contain" />
+          EventSocial<span className="text-violet-600">.</span>
         </Link>
 
         <div className="mt-10 flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-100 text-violet-700">
@@ -176,26 +174,19 @@ function LoginForm() {
       <div className="p-7 sm:p-9">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 text-xl font-bold tracking-tight text-neutral-900"
+          className="inline-flex items-center gap-1 text-xl font-bold tracking-tight text-neutral-900"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-100 text-violet-700">
-            <CalendarDays className="h-5 w-5" />
-          </span>
-          Attend<span className="text-violet-600">.</span>
+          <Image src="/icons/icon-192.png" alt="" width={36} height={36} className="h-9 w-9 rounded-lg object-contain" />
+          EventSocial<span className="text-violet-600">.</span>
         </Link>
 
         <div className="mt-9">
-          <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-100 text-violet-700">
-            <Sparkles className="h-6 w-6" />
-          </div>
-
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-violet-600">
             Welcome back
           </p>
 
           <h1 aria-live="polite" className="mt-3 min-h-[2.5rem] text-3xl font-bold tracking-tight text-neutral-900 transition-opacity duration-300 sm:text-4xl">
-            {greeting}
-            <span className="text-violet-600">.</span>
+            {greeting}<span className="text-violet-600">.</span>
           </h1>
 
           <p className="mt-3 text-sm leading-6 text-neutral-500">
@@ -390,7 +381,7 @@ function LoginForm() {
 
       <div className="border-t border-neutral-100 bg-neutral-50/70 px-7 py-5 text-center sm:px-9">
         <p className="text-sm text-neutral-500">
-          New to Attend?{" "}
+          New to EventSocial?{" "}
           <Link
             href={`/signup?next=${encodeURIComponent(next)}`}
             className="font-bold text-violet-600 transition hover:text-violet-800"
@@ -426,7 +417,7 @@ export default function LoginPage() {
         </Suspense>
 
         <p className="mt-7 text-center text-[11px] text-neutral-400">
-          © 2026 Attend. All rights reserved.
+          © 2026 EventSocial. All rights reserved.
         </p>
       </div>
     </main>

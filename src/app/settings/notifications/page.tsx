@@ -307,7 +307,7 @@ export default function NotificationSettingsPage() {
       } catch (error) {
         if (!active) return;
         console.error(
-          "[Attend Notifications] Failed to load preferences:",
+          "[EventSocial Notifications] Failed to load preferences:",
           error
         );
       } finally {
@@ -400,7 +400,7 @@ export default function NotificationSettingsPage() {
       }
     } catch (error) {
       console.error(
-        `[Attend Notifications] Failed to save "${String(key)}":`,
+        `[EventSocial Notifications] Failed to save "${String(key)}":`,
         error
       );
       setPreferences(previousPreferences);
@@ -441,7 +441,7 @@ export default function NotificationSettingsPage() {
       );
     } catch (error) {
       console.error(
-        "[Attend Notifications] Push notification preference error:",
+        "[EventSocial Notifications] Push notification preference error:",
         error
       );
 
@@ -556,7 +556,7 @@ export default function NotificationSettingsPage() {
           </h1>
 
           <p className="mt-2 text-sm leading-6 text-neutral-500">
-            Choose what notifications you receive from Attend. Your changes
+            Choose what notifications you receive from EventSocial. Your changes
             are saved automatically.
           </p>
         </div>
@@ -690,14 +690,14 @@ export default function NotificationSettingsPage() {
               </h2>
 
               <p className="mt-1 text-sm text-neutral-500">
-                Choose how Attend can reach you.
+                Choose how EventSocial can reach you.
               </p>
             </div>
 
             <div className="divide-y divide-neutral-100 px-6">
               <ToggleRow
                 title="Push notifications"
-                description="Receive notifications directly on your device, even when Attend is not open."
+                description="Receive notifications directly on your device, even when EventSocial is not open."
                 checked={preferences.push_enabled}
                 disabled={saving}
                 onChange={handlePushToggle}
@@ -705,7 +705,7 @@ export default function NotificationSettingsPage() {
 
               <ToggleRow
                 title="Email notifications"
-                description="Receive selected Attend notifications by email."
+                description="Receive selected EventSocial notifications by email."
                 checked={preferences.email_enabled}
                 disabled={saving}
                 onChange={(value) =>
@@ -715,7 +715,7 @@ export default function NotificationSettingsPage() {
 
               <ToggleRow
                 title="Smart notifications"
-                description="Let Attend intelligently prioritize useful notifications and reduce unnecessary interruptions."
+                description="Let EventSocial intelligently prioritize useful notifications and reduce unnecessary interruptions."
                 checked={preferences.smart_notifications}
                 disabled={saving}
                 onChange={(value) =>
@@ -946,7 +946,7 @@ export default function NotificationSettingsPage() {
 
               <ToggleRow
                 title="Friend-attending notifications"
-                description="Allow Attend to notify you when matched connections RSVP to events you have not joined yet."
+                description="Allow EventSocial to notify you when matched connections RSVP to events you have not joined yet."
                 checked={socialPrivacy.allow_social_notifications}
                 disabled={saving}
                 onChange={(value) =>
@@ -981,7 +981,7 @@ export default function NotificationSettingsPage() {
                     <p className="mt-1 max-w-2xl text-sm leading-6 text-neutral-500">
                       {socialPrivacy.allow_contact_discovery
                         ? "Contact discovery is enabled. Raw contact lists are never stored."
-                        : "Find friends already on Attend using server-side HMAC-SHA256 hashed phone numbers and emails."}
+                        : "Find friends already on EventSocial using server-side HMAC-SHA256 hashed phone numbers and emails."}
                     </p>
                   </div>
 

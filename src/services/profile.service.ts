@@ -3,7 +3,11 @@ import type { Database } from "@/lib/supabase/database.types";
 
 export type ProfileRow = Database["public"]["Tables"]["profiles"]["Row"];
 
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
 export async function getProfileById(userId: string): Promise<ProfileRow | null> {
+  if (!UUID_PATTERN.test(userId)) return null;
   const supabase = await createClient();
   const { data, error } = await supabase.from("profiles").select("*").eq("id", userId).maybeSingle();
   if (error || !data) return null;
@@ -21,11 +25,19 @@ export async function getCurrentUserProfile() {
 export async function getPublicProfileActivity(
   userId: string,
   includePrivateAttendance = false,
-  defaultVisibility: string = "public"
+  defaultVisibility: string = "public",
+  viewerId?: string | null
 ) {
   const supabase = await createClient();
 
-  const [eventsResult, campaignsResult, attendanceResult] = await Promise.all([
+  const resolvedViewerId =
+    viewerId !== undefined
+      ? viewerId
+      : includePrivateAttendance
+        ? null
+        : (await supabase.auth.getUser()).data.user?.id ?? null;
+
+  const [eventsResult, campaignsResult, attendanceResult, connectionResult] = await Promise.all([
     supabase.from("events")
       .select("id, title, slug, cover_image, start_at, city, state, is_online, participant_count, participation_model, status")
       .eq("creator_id", userId).eq("status", "published")
@@ -44,6 +56,14 @@ export async function getPublicProfileActivity(
           .select("id, event_id, created_at, status")
           .eq("user_id", userId)
           .order("created_at", { ascending: false }),
+    !includePrivateAttendance && resolvedViewerId && resolvedViewerId !== userId
+      ? supabase
+          .from("user_connections")
+          .select("id")
+          .eq("user_id", resolvedViewerId)
+          .eq("connected_user_id", userId)
+          .maybeSingle()
+      : Promise.resolve({ data: null, error: null }),
   ]);
 
   if (eventsResult.error) throw eventsResult.error;
@@ -57,36 +77,33 @@ export async function getPublicProfileActivity(
       .filter((eventId): eventId is string => eventId !== null),
   ));
 
-  let attendedEvents: Array<{
-    id: string; title: string; slug: string | null; cover_image: string | null;
-    start_at: string | null; city: string | null; state: string | null;
-    is_online: boolean | null; participant_count: number | null; participation_model: string;
-  }> = [];
-
-  if (attendedEventIds.length) {
-    const { data, error } = await supabase.from("events")
-      .select("id, title, slug, cover_image, start_at, city, state, is_online, participant_count, participation_model")
-      .in("id", attendedEventIds).eq("status", "published")
-      .order("start_at", { ascending: false, nullsFirst: false });
-    if (error) throw error;
-    attendedEvents = data ?? [];
-  }
-
   const campaignRows = campaignsResult.data ?? [];
   const campaignEventIds = Array.from(new Set(
     campaignRows.map((campaign) => campaign.event_id).filter((eventId): eventId is string => Boolean(eventId)),
   ));
-  const parentEventsResult = campaignEventIds.length
-    ? await supabase.from("events").select("id, creator_id, title").in("id", campaignEventIds)
-    : { data: [], error: null };
-  if (parentEventsResult.error) throw parentEventsResult.error;
-
-  const parentEvents = new Map((parentEventsResult.data ?? []).map((event) => [event.id, event] as const));
   const campaignIds = campaignRows.map((campaign) => campaign.id);
-  const templatesResult = campaignIds.length
-    ? await supabase.from("campaign_templates").select("campaign_id, asset_url").in("campaign_id", campaignIds).eq("is_active", true)
-    : { data: [], error: null };
+
+  const [attendedEventsResult, parentEventsResult, templatesResult] = await Promise.all([
+    attendedEventIds.length
+      ? supabase.from("events")
+          .select("id, title, slug, cover_image, start_at, city, state, is_online, participant_count, participation_model")
+          .in("id", attendedEventIds).eq("status", "published")
+          .order("start_at", { ascending: false, nullsFirst: false })
+      : Promise.resolve({ data: [], error: null }),
+    campaignEventIds.length
+      ? supabase.from("events").select("id, creator_id, title").in("id", campaignEventIds).eq("status", "published")
+      : Promise.resolve({ data: [], error: null }),
+    campaignIds.length
+      ? supabase.from("campaign_templates").select("campaign_id, asset_url").in("campaign_id", campaignIds).eq("is_active", true)
+      : Promise.resolve({ data: [], error: null }),
+  ]);
+
+  if (attendedEventsResult.error) throw attendedEventsResult.error;
+  if (parentEventsResult.error) throw parentEventsResult.error;
   if (templatesResult.error) throw templatesResult.error;
+
+  const attendedEvents = attendedEventsResult.data ?? [];
+  const parentEvents = new Map((parentEventsResult.data ?? []).map((event) => [event.id, event] as const));
 
   const templateByCampaign = new Map<string, string>();
   for (const template of templatesResult.data ?? []) {
@@ -109,19 +126,7 @@ export async function getPublicProfileActivity(
     return Boolean(parent && parent.creator_id !== userId);
   });
 
-  let viewerCanSeeConnections = false;
-  if (!includePrivateAttendance) {
-    const { data: { user: viewer } } = await supabase.auth.getUser();
-    if (viewer && viewer.id !== userId) {
-      const { data: connection } = await supabase
-        .from("user_connections")
-        .select("id")
-        .eq("user_id", viewer.id)
-        .eq("connected_user_id", userId)
-        .maybeSingle();
-      viewerCanSeeConnections = Boolean(connection);
-    }
-  }
+  const viewerCanSeeConnections = Boolean(!connectionResult.error && connectionResult.data);
 
   const joinedCampaigns = includePrivateAttendance
     ? allJoinedCampaigns
@@ -136,17 +141,24 @@ export async function getPublicProfileActivity(
     joinedCampaigns,
     attendedEvents,
     attendanceRecords: attendanceRows,
+    viewerCanSeeConnections,
   };
 }
 
-export async function isProfileBlockedByCurrentUser(profileId: string): Promise<boolean> {
+export async function isProfileBlockedByCurrentUser(
+  profileId: string,
+  viewerId?: string | null
+): Promise<boolean> {
+  if (!UUID_PATTERN.test(profileId)) return false;
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return false;
-  const db = supabase as unknown as { from: (table: string) => any };
-  const { data, error } = await db.from("profile_blocks")
+  const resolvedViewerId =
+    viewerId !== undefined ? viewerId : (await supabase.auth.getUser()).data.user?.id ?? null;
+  if (!resolvedViewerId || resolvedViewerId === profileId) return false;
+
+  const { data, error } = await supabase
+    .from("profile_blocks")
     .select("id")
-    .eq("blocker_id", user.id)
+    .eq("blocker_id", resolvedViewerId)
     .eq("blocked_profile_id", profileId)
     .maybeSingle();
   if (error) return false;

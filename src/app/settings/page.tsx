@@ -222,7 +222,7 @@ export default function SettingsPage() {
               <div className="rounded-3xl border border-neutral-200 bg-white p-6 shadow-sm space-y-6">
                 <div>
                   <h2 className="text-lg font-bold text-neutral-900">Notification Preferences</h2>
-                  <p className="text-xs text-neutral-500">Configure how and when Attend sends updates.</p>
+                  <p className="text-xs text-neutral-500">Configure how and when EventSocial sends updates.</p>
                 </div>
 
                 <div className="space-y-4">

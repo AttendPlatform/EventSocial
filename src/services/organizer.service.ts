@@ -123,7 +123,7 @@ export async function getOrganizerEventStats(
       .from("event_participants")
       .select("id", { count: "exact" })
       .eq("event_id", eventId)
-      .eq("participation_type", "registration")
+      .eq("participation_type", "registrant")
       .neq("status", "cancelled"),
     supabase
       .from("campaigns")

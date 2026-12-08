@@ -21,7 +21,7 @@ function check(name: string, condition: boolean, details?: string) {
 }
 
 async function runVerification() {
-  console.log("\nStarting Attend V1 Milestone 0 Verification\n");
+  console.log("\nStarting EventSocial V1 Milestone 0 Verification\n");
 
   // 1. Verify Migration Files
   const migrations = [

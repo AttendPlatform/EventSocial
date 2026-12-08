@@ -34,11 +34,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const event = await getOrganizerEvent(supabase, id);
 
   if (!event) {
-    return { title: "Organizer Dashboard | Attend" };
+    return { title: "Organizer Dashboard | EventSocial" };
   }
 
   return {
-    title: `Dashboard: ${event.title} | Attend`,
+    title: `Dashboard: ${event.title} | EventSocial`,
     description: `Organizer dashboard and attendee metrics for ${event.title}.`,
   };
 }

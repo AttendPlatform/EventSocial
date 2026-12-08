@@ -1,9 +1,10 @@
 import "server-only";
 
 import { unstable_cache } from "next/cache";
-import { createClient as createSupabaseClient, type SupabaseClient } from "@supabase/supabase-js";
+import { type SupabaseClient } from "@supabase/supabase-js";
 import { requirePlatformAdmin } from "@/lib/auth/admin";
 import {
+  createServiceClient,
   dispatchSmartNotification,
   dispatchVisualEventNotification,
 } from "@/lib/notifications/engine";
@@ -145,18 +146,6 @@ async function resolveViewerContextFromSession(
 
 function toJson(value: Record<string, unknown>): Json {
   return value as Json;
-}
-
-function getPrivilegedClient(fallback: TypedClient): TypedClient {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !serviceRoleKey) {
-    return fallback;
-  }
-
-  return createSupabaseClient<Database>(url, serviceRoleKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
 }
 
 function normalizeObject(value: Json | null | undefined): Record<string, unknown> {
@@ -662,7 +651,7 @@ export async function dispatchFeaturedEventCampaign(
   featuredEventId: string
 ): Promise<FeaturedCampaignDispatchResult> {
   const admin = await requirePlatformAdmin();
-  const privilegedClient = getPrivilegedClient(admin.supabase);
+  const privilegedClient = createServiceClient();
 
   const { data: row, error } = await admin.supabase
     .from("featured_events")
@@ -734,7 +723,7 @@ export async function dispatchFeaturedEventCampaign(
           venueName: featured.event!.venue_name,
           actionUrl: `/events/${featured.event!.id}`,
           actionLabel: "Explore event",
-          whyRecommended: "Featured on Attend",
+          whyRecommended: "Featured on EventSocial",
           recipientUserIds: [userId],
           dedupeKeyPrefix: `featured-event-${featured.id}`,
           priority: featured.priority === "campaign_level" ? "high" : "normal",
@@ -1279,7 +1268,7 @@ export async function dispatchAdminBroadcast(
   }
 
   const payload = parsed.data;
-  const privilegedClient = getPrivilegedClient(admin.supabase);
+  const privilegedClient = createServiceClient();
 
   if (!payload.testPreview) {
     const { data: broadcastRuleRow } = await admin.supabase

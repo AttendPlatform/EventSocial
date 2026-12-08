@@ -14,7 +14,7 @@ import {
 import { AdminPromotionsConsole } from "@/components/admin";
 
 export const metadata: Metadata = {
-  title: "Admin Promotions | Attend",
+  title: "Admin Promotions | EventSocial",
   description:
     "Manage featured events, promotional banners, notification controls, and broadcasts.",
 };

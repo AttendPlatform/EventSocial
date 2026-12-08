@@ -95,7 +95,7 @@ export class OpenStreetMapProvider implements LocationProvider {
       const response = await fetch(url, {
         headers: {
           Accept: 'application/json',
-          'User-Agent': 'AttendPlatform-EventLocation/1.0'
+          'User-Agent': 'EventSocial-EventLocation/1.0'
         }
       })
 
@@ -182,7 +182,7 @@ export class OpenStreetMapProvider implements LocationProvider {
       const response = await fetch(url, {
         headers: {
           Accept: 'application/json',
-          'User-Agent': 'AttendPlatform-EventLocation/1.0'
+          'User-Agent': 'EventSocial-EventLocation/1.0'
         }
       })
 

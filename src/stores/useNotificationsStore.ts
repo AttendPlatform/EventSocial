@@ -60,7 +60,7 @@ export const useNotificationsStore = create<NotificationsState>((set, get) => ({
       set({ unreadCount: count });
       return count;
     } catch (error) {
-      console.error('[Attend Notifications] Failed to fetch unread count:', error);
+      console.error('[EventSocial Notifications] Failed to fetch unread count:', error);
       return get().unreadCount;
     }
   },
@@ -71,7 +71,7 @@ export const useNotificationsStore = create<NotificationsState>((set, get) => ({
       const items = await getNotifications(category, limit);
       set({ notifications: items });
     } catch (error) {
-      console.error('[Attend Notifications] Failed to fetch notifications:', error);
+      console.error('[EventSocial Notifications] Failed to fetch notifications:', error);
     } finally {
       set({ loading: false });
     }
@@ -86,7 +86,7 @@ export const useNotificationsStore = create<NotificationsState>((set, get) => ({
       ]);
       set({ notifications: items, unreadCount: count });
     } catch (error) {
-      console.error('[Attend Notifications] Refresh failed:', error);
+      console.error('[EventSocial Notifications] Refresh failed:', error);
     } finally {
       set({ loading: false });
     }
@@ -353,7 +353,7 @@ export const useNotificationsStore = create<NotificationsState>((set, get) => ({
     try {
       await dismissNotificationClient(id);
     } catch (error) {
-      console.error('[Attend Notifications] Dismiss failed:', error);
+      console.error('[EventSocial Notifications] Dismiss failed:', error);
     }
   },
 
@@ -384,7 +384,7 @@ export const useNotificationsStore = create<NotificationsState>((set, get) => ({
         get().fetchUnreadCount();
       }
     } catch (error) {
-      console.error('[Attend Notifications] Mark read failed:', error);
+      console.error('[EventSocial Notifications] Mark read failed:', error);
       get().fetchUnreadCount();
     }
   },
@@ -405,7 +405,7 @@ export const useNotificationsStore = create<NotificationsState>((set, get) => ({
     try {
       await markAllNotificationsRead();
     } catch (error) {
-      console.error('[Attend Notifications] Mark all read failed:', error);
+      console.error('[EventSocial Notifications] Mark all read failed:', error);
       get().fetchUnreadCount();
     }
   },

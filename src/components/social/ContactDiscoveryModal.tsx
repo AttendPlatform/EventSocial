@@ -186,7 +186,7 @@ export function ContactDiscoveryModal({
         toast.success(
           `Found ${res.result.matchedCount} connection${
             res.result.matchedCount === 1 ? "" : "s"
-          } on Attend.`
+          } on EventSocial.`
         );
       } else {
         toast.success("Contact check finished. No new matches found yet.");
@@ -298,7 +298,7 @@ export function ContactDiscoveryModal({
                 id={titleId}
                 className="text-lg font-bold tracking-tight text-neutral-950"
               >
-                Find friends on Attend
+                Find friends on EventSocial
               </h2>
               <p className="text-xs text-neutral-500">
                 Optional opt-in contact discovery
@@ -321,7 +321,7 @@ export function ContactDiscoveryModal({
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-violet-700" />
             <div className="space-y-1.5">
               <p className="font-semibold text-neutral-900">
-                How Attend protects your address book
+                How EventSocial protects your address book
               </p>
               <ul className="list-disc space-y-1 pl-4 text-neutral-600">
                 <li>
@@ -329,7 +329,7 @@ export function ContactDiscoveryModal({
                   hashed on the server.
                 </li>
                 <li>
-                  Your raw contact list is never saved or stored by Attend.
+                  Your raw contact list is never saved or stored by EventSocial.
                 </li>
                 <li>
                   Only people who also opted in to contact discovery can be
@@ -421,7 +421,7 @@ export function ContactDiscoveryModal({
               />
               <span>
                 I explicitly opt in to let friends who already have my phone or
-                email find me on Attend via hashed identifiers. I can disconnect
+                email find me on EventSocial via hashed identifiers. I can disconnect
                 at any time.
               </span>
             </label>
@@ -529,7 +529,7 @@ export function ContactDiscoveryModal({
                   {syncResult.matchedCount > 0
                     ? `Matched ${syncResult.matchedCount} friend${
                         syncResult.matchedCount === 1 ? "" : "s"
-                      } on Attend`
+                      } on EventSocial`
                     : "No new connections found from that batch"}
                 </p>
                 <p className="mt-0.5 text-[11px] text-neutral-500">
@@ -546,7 +546,7 @@ export function ContactDiscoveryModal({
                     {syncResult.connections.map((friend) => {
                       const label =
                         friend.display_name ||
-                        (friend.username ? `@${friend.username}` : "Attend member");
+                        (friend.username ? `@${friend.username}` : "EventSocial member");
                       return (
                         <li
                           key={friend.user_id}

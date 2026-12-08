@@ -151,7 +151,7 @@ export function sanitizeNotificationImageUrl(
     }
 
     try {
-      const parsedLocal = new URL(trimmed, "https://attend.local");
+      const parsedLocal = new URL(trimmed, "https://eventsocial.local");
       const allowedPrefix = ALLOWED_LOCAL_IMAGE_PREFIXES.some((prefix) =>
         parsedLocal.pathname.startsWith(prefix)
       );

@@ -139,7 +139,7 @@ async function runMilestone1Verification() {
   check('Paid model validation rejects missing currency', !paidValNoCurrency.valid)
 
   // Model 4: External Ticketing
-  const extValValid = testValidation('external', { external_ticket_url: 'https://tix.africa/attend-summit' })
+  const extValValid = testValidation('external', { external_ticket_url: 'https://tix.africa/eventsocial-summit' })
   check('External model validation succeeds with valid URL', extValValid.valid)
   const extValInvalid = testValidation('external', { external_ticket_url: 'not-a-valid-url' })
   check('External model validation rejects invalid URL string', !extValInvalid.valid)
@@ -224,7 +224,7 @@ async function runMilestone1Verification() {
     title: 'Global Web3 Developer Conference',
     start_at: '2026-12-12T14:00:00Z',
     is_online: true,
-    online_url: 'https://meet.google.com/attend-global-web3',
+    online_url: 'https://meet.google.com/eventsocial-global-web3',
     participation_model: 'external',
     participation_config: {
       external_ticket_url: 'https://eventbrite.com/e/global-web3-conf-2026',

@@ -1,11 +1,16 @@
-﻿"use client";
+"use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { CalendarDays, Image as ImageIcon, Search } from "lucide-react";
-import { getSocialAttendanceForEventsAction } from "@/app/actions/social";import { useAuthStore } from "@/stores/useAuthStore";
+import { getSocialAttendanceForEventsAction } from "@/app/actions/social";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { createClient } from "@/lib/supabase/client";
 import { getDiscoverData, type DiscoverResults } from "@/services/discover.service";
-import { parseDiscoverFiltersFromSearchParams, serializeDiscoverFiltersToSearchParams, type DiscoverFilters } from "@/types/discover";
+import {
+  parseDiscoverFiltersFromSearchParams,
+  serializeDiscoverFiltersToSearchParams,
+  type DiscoverFilters,
+} from "@/types/discover";
 import type { SocialAttendanceMap } from "@/types/social";
 import { DiscoverFilterBar } from "@/components/discover/DiscoverFilterBar";
 import { DiscoverCardSkeletons } from "@/components/discover/DiscoverCardSkeletons";
@@ -19,6 +24,12 @@ import type {
 } from "@/types/promotions";
 
 const EMPTY_RESULTS: DiscoverResults = { events: [], campaigns: [], categories: [] };
+const DEFAULT_FILTERS: DiscoverFilters = { dateFilter: "all", sortBy: "upcoming" };
+
+function subscribePopState(callback: () => void) {
+  window.addEventListener("popstate", callback);
+  return () => window.removeEventListener("popstate", callback);
+}
 
 interface DiscoverHubProps {
   initialFeaturedEvents?: FeaturedEventWithEvent[];
@@ -29,10 +40,30 @@ export default function DiscoverHub({
   initialFeaturedEvents,
   initialBanners,
 }: DiscoverHubProps = {}) {
-  const [filters, setFilters] = useState<DiscoverFilters>({ dateFilter: "all", sortBy: "upcoming" });
-  const [results, setResults] = useState<DiscoverResults>(EMPTY_RESULTS);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const urlSearch = useSyncExternalStore(
+    subscribePopState,
+    () => window.location.search,
+    () => null
+  );
+  const [filtersOverride, setFiltersOverride] = useState<DiscoverFilters | null>(null);
+  const filters = useMemo(
+    () =>
+      filtersOverride ??
+      (urlSearch !== null
+        ? parseDiscoverFiltersFromSearchParams(new URLSearchParams(urlSearch))
+        : DEFAULT_FILTERS),
+    [filtersOverride, urlSearch]
+  );
+  const filtersKey = useMemo(() => JSON.stringify(filters), [filters]);
+  const [fetchState, setFetchState] = useState<{
+    loadedKey: string | null;
+    results: DiscoverResults;
+    error: string;
+  }>({ loadedKey: null, results: EMPTY_RESULTS, error: "" });
+  const results = fetchState.results;
+  const error = fetchState.error;
+  const loading = urlSearch === null || fetchState.loadedKey !== filtersKey;
+
   const userId = useAuthStore((state) => state.user?.id ?? null);
   const [socialAttendance, setSocialAttendance] = useState<{
     ownerId: string | null;
@@ -95,14 +126,13 @@ export default function DiscoverHub({
       : undefined;
 
   useEffect(() => {
-    setFilters(parseDiscoverFiltersFromSearchParams(new URLSearchParams(window.location.search)));
-    const handlePopState = () => setFilters(parseDiscoverFiltersFromSearchParams(new URLSearchParams(window.location.search)));
+    const handlePopState = () => setFiltersOverride(null);
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
 
   const handleFiltersChange = useCallback((nextFilters: DiscoverFilters) => {
-    setFilters(nextFilters);
+    setFiltersOverride(nextFilters);
     const params = serializeDiscoverFiltersToSearchParams(nextFilters);
     const query = params.toString();
     const nextUrl = `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`;
@@ -110,17 +140,27 @@ export default function DiscoverHub({
   }, []);
 
   useEffect(() => {
+    if (urlSearch === null) return;
     let cancelled = false;
-    setLoading(true);
-    setError("");
     getDiscoverData(createClient(), filters)
-      .then((data) => { if (!cancelled) setResults(data); })
-      .catch((cause: unknown) => {
-        if (!cancelled) setError(cause instanceof Error ? cause.message : "Unable to load Discover data.");
+      .then((data) => {
+        if (!cancelled) {
+          setFetchState({ loadedKey: filtersKey, results: data, error: "" });
+        }
       })
-      .finally(() => { if (!cancelled) setLoading(false); });
-    return () => { cancelled = true; };
-  }, [filters]);
+      .catch((cause: unknown) => {
+        if (!cancelled) {
+          setFetchState((prev) => ({
+            ...prev,
+            loadedKey: filtersKey,
+            error: cause instanceof Error ? cause.message : "Unable to load Discover data.",
+          }));
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [filters, filtersKey, urlSearch]);
 
   const hasFilters = Boolean(
     filters.search ||
@@ -134,7 +174,7 @@ export default function DiscoverHub({
   const clearFilters = () => handleFiltersChange({ dateFilter: "all", sortBy: "upcoming" });
 
   return (
-    <main className="min-h-screen bg-neutral-50/40 pb-24 md:pb-16">
+    <div className="min-h-screen bg-neutral-50/40 pb-24 md:pb-16">
       {/* DESKTOP DISCOVER TITLE BANNER */}
       <section className="hidden border-b border-neutral-100 bg-white md:block">
         <div className="mx-auto max-w-7xl px-6 py-8">
@@ -244,7 +284,6 @@ export default function DiscoverHub({
           </div>
         )}
       </div>
-    </main>
+    </div>
   );
 }
-

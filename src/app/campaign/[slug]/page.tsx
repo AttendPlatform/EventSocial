@@ -863,7 +863,7 @@ export default function PublicCampaignPage() {
         generatedImage;
 
       link.download =
-        `${slug}-attend-dp.png`;
+        `${slug}-eventsocial-dp.png`;
 
       document.body.appendChild(
         link
@@ -935,7 +935,7 @@ export default function PublicCampaignPage() {
       const file =
         new File(
           [blob],
-          `${slug}-attend-dp.png`,
+          `${slug}-eventsocial-dp.png`,
           {
             type: "image/png",
           }

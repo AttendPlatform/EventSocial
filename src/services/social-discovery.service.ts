@@ -1,6 +1,5 @@
 import "server-only";
 
-import { createClient as createSupabaseClient, type SupabaseClient } from "@supabase/supabase-js";
 import { dispatchVisualEventNotification } from "@/lib/notifications/engine";
 import {
   computeEmailHmac,
@@ -23,8 +22,6 @@ import type {
   SocialPrivacyUpdateInput,
 } from "@/types/social";
 
-type TypedClient = SupabaseClient<Database>;
-
 const ALLOWED_VISIBILITIES = new Set<AttendanceVisibility>([
   "public",
   "connections",
@@ -43,18 +40,6 @@ const NOTIFICATION_CHUNK_SIZE = 20;
 
 const SOCIAL_PRIVACY_COLUMNS =
   "attendance_visibility, allow_social_notifications, allow_social_recommendations, allow_contact_discovery, contact_discovery_consented_at";
-
-function getPrivilegedClient(fallback: TypedClient): TypedClient {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !serviceRoleKey) {
-    return fallback;
-  }
-
-  return createSupabaseClient<Database>(url, serviceRoleKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-}
 
 function normalizeVisibility(value: string | null | undefined): AttendanceVisibility {
   if (value && ALLOWED_VISIBILITIES.has(value as AttendanceVisibility)) {
@@ -513,7 +498,6 @@ export async function dispatchFriendAttendingNotifications(params: {
     const first = recipients[0];
     const actorName = first.actor_display_name || "Someone you know";
     const eventTitle = first.event_title;
-    const privilegedClient = getPrivilegedClient(supabase);
     const recipientIds = recipients.map((row) => row.recipient_user_id);
 
     let dispatchedCount = 0;
@@ -537,7 +521,6 @@ export async function dispatchFriendAttendingNotifications(params: {
         type: "friend_attending",
         category: "social",
         presentationFormat: "social",
-        supabaseClient: privilegedClient,
       });
       dispatchedCount += created.length;
     }

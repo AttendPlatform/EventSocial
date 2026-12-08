@@ -1,6 +1,6 @@
-# Attend: Smart Notification & Engagement System - Architecture Audit & Implementation Plan
+# EventSocial: Smart Notification & Engagement System - Architecture Audit & Implementation Plan
 
-> **Based on**: *Attend - Smart Notification & Engagement System (Updated Product & Technical Brief)*  
+> **Based on**: *EventSocial - Smart Notification & Engagement System (Updated Product & Technical Brief)*  
 > **Reference Plan**: [docs/v1_implementation_plan.md](docs/v1_implementation_plan.md)  
 > **Contribution Guide**: [CONTRIBUTING.md](CONTRIBUTING.md)  
 > **Cadence**: 4 hours/day · 4 days/week (16 hours/week · Solo Engineering Execution)  
@@ -11,11 +11,11 @@
 
 ## 1. Executive Summary & Architectural Vision
 
-Attend's Smart Notification & Engagement System transforms the existing notification infrastructure into a unified retention, discovery, and conversion engine while strictly respecting user privacy and preventing notification fatigue.
+EventSocial's Smart Notification & Engagement System transforms the existing notification infrastructure into a unified retention, discovery, and conversion engine while strictly respecting user privacy and preventing notification fatigue.
 
 ### Core Architectural Principles
 1. **Single Unified Account Model (Relationship-Based Eligibility)**:
-   - Attend uses one account for both event attendees and organizers.
+   - EventSocial uses one account for both event attendees and organizers.
    - Notification eligibility is determined dynamically by the user's **relationship to an event or activity** (`event_participants` for attendees/registrants/ticket holders, `events.creator_id` and `event_organizers` for organizers, `campaigns.creator_id` for campaign owners, and `user_connections` for social discovery), never by static account-type classification.
 2. **Three Connected, Strictly Decoupled Engines**:
    - **Smart Notification Engine** (`src/lib/notifications/engine.ts` + Supabase RPCs): Decides *who* receives a notification, *what* format they receive, *when* they receive it (respecting timezone quiet hours and schedules), and *through which channel* (`in_app`, `push`, or `email`).
@@ -293,7 +293,7 @@ feat/w3-social-discovery-release       (Week 3 Parent Branch - Completed, Days 9
 - **Deliverables**:
   1. Upgrade [src/components/notifications/NotificationToast.tsx](src/components/notifications/NotificationToast.tsx) to support Pinterest-Style Visual Popups:
      - Render visual layout when `notification.presentation_format === "image_popup" || notification.presentation_format === "featured_event" || Boolean(notification.metadata?.image_url)`:
-       - **Recommendation Context Pill**: e.g., *"You might be interested in this event"*, *"Featured on Attend"*, *"A friend is attending an event"*, *"An event you saved is approaching"*.
+       - **Recommendation Context Pill**: e.g., *"You might be interested in this event"*, *"Featured on EventSocial"*, *"A friend is attending an event"*, *"An event you saved is approaching"*.
        - **Event Cover Image**: Optimized 16:10 image container with `onError` state fallback to a branded violet gradient card with calendar/category icon when an image is unavailable.
        - **Event Details**: Title, 2-line short description, and formatted `Date · Location` line (e.g., `Saturday, 14 November · Lagos`).
        - **Actions**: Prominent primary CTA button (`View event` / `Explore event`) navigating to `action_url` (recording a click event) and `Dismiss` button (`aria-label="Dismiss notification"`).
@@ -370,7 +370,7 @@ feat/w3-social-discovery-release       (Week 3 Parent Branch - Completed, Days 9
    - Implement `featureEvent()`, `removeFeaturedEvent()`, and `getActiveFeaturedEvents(placement, viewerContext)` (backed by `unstable_cache` with explicit column selects and `updateTag` invalidation to protect Supabase egress quota).
    - Implement `dispatchFeaturedEventCampaign(featuredEventId)`:
      - Skip notification dispatch when `notification_mode === 'platform_only'` or outside the active schedule window.
-     - Push city filters to Postgres, exclude opted-out (`recommendations = false`), already-registered, and recently exposed users, batch matching recipients in chunks of 100 with bounded concurrency, and dispatch `"Featured on Attend"` visual notifications via `dispatchVisualEventNotification()`.
+     - Push city filters to Postgres, exclude opted-out (`recommendations = false`), already-registered, and recently exposed users, batch matching recipients in chunks of 100 with bounded concurrency, and dispatch `"Featured on EventSocial"` visual notifications via `dispatchVisualEventNotification()`.
    - Implement `recordFeaturedEventMetric(featuredEventId, metric: 'view' | 'click' | 'save' | 'registration')` via `public.record_featured_event_metric` RPC, deduplicating views per browser session and wiring `save` / `registration` hooks via `recordFeaturedMetricForEventIfActive()`.
 2. **Build Admin Featured Events Console & Home/Discover Showcase** (2 hrs) [DONE]:
    - Build `src/app/admin/promotions/page.tsx` shell (4 tabs: `Featured Events`, `Promotional Banners`, `Recovery & Social Controls`, `Broadcasts & Analytics`) and `src/components/admin/FeaturedEventsManager.tsx`.

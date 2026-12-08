@@ -28,7 +28,7 @@ interface FeaturedEventsSectionProps {
 
 const PRIORITY_BADGE: Record<FeaturedEventPriority, string> = {
   campaign_level: "Campaign Spotlight",
-  high_priority: "Featured on Attend",
+  high_priority: "Featured on EventSocial",
   standard: "Featured Event",
 };
 
@@ -111,7 +111,7 @@ export function FeaturedEventsSection({
         <div>
           <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-violet-700">
             <Sparkles className="h-3.5 w-3.5" />
-            Featured on Attend
+            Featured on EventSocial
           </p>
           <h2 className="mt-1 font-serif text-xl font-bold tracking-tight text-neutral-950 sm:text-2xl">
             Curated spotlights

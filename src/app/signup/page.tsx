@@ -3,6 +3,7 @@
 
 import { FormEvent, Suspense, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { safeAuthRedirect } from "@/lib/auth/redirect";
 import { createClient } from "@/lib/supabase/client";
@@ -11,7 +12,6 @@ import {
   Eye,
   EyeOff,
   Loader2,
-  CalendarDays,
   Sparkles,
   Users,
   Compass,
@@ -152,10 +152,8 @@ function SignupForm() {
             href="/"
             className="relative flex items-center gap-2 text-2xl font-bold tracking-tight"
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15">
-              <CalendarDays className="h-5 w-5" />
-            </span>
-            Attend<span className="text-purple-200">.</span>
+            <Image src="/icons/icon-192.png" alt="" width={40} height={40} className="h-10 w-10 rounded-xl bg-white/95 p-1 object-contain shadow-sm" />
+            EventSocial<span className="text-purple-200">.</span>
           </Link>
 
           <div className="relative my-16">
@@ -182,7 +180,7 @@ function SignupForm() {
                   Your next experience starts here.
                 </p>
                 <p className="text-xs text-purple-200">
-                  Join the Attend community.
+                  Join the EventSocial community.
                 </p>
               </div>
             </div>
@@ -199,9 +197,10 @@ function SignupForm() {
             {/* Mobile brand */}
             <Link
               href="/"
-              className="mb-8 inline-flex items-center text-2xl font-bold tracking-tight lg:hidden"
+              className="mb-8 inline-flex items-center gap-1 text-2xl font-bold tracking-tight lg:hidden"
             >
-              Attend<span className="text-violet-600">.</span>
+              <Image src="/icons/icon-192.png" alt="" width={36} height={36} className="h-9 w-9 rounded-lg object-contain" />
+              EventSocial<span className="text-violet-600">.</span>
             </Link>
 
             {sent ? (
@@ -248,7 +247,7 @@ function SignupForm() {
                   </h1>
 
                   <p className="mt-3 text-sm leading-6 text-neutral-500">
-                    Your next experience is waiting. Join Attend and start
+                    Your next experience is waiting. Join EventSocial and start
                     discovering what brings people together.
                   </p>
                 </div>
@@ -335,7 +334,7 @@ function SignupForm() {
                   <fieldset className="space-y-3">
                     <div>
                       <legend className="text-sm font-semibold text-neutral-800">
-                        What brings you to Attend?
+                        What brings you to EventSocial?
                       </legend>
                       <p className="mt-1 text-xs leading-5 text-neutral-500">
                         Select all that apply. This helps us personalise your
@@ -494,7 +493,7 @@ function SignupForm() {
             </p>
 
             <p className="mt-8 text-center text-[11px] text-neutral-400">
-              © 2026 Attend. All rights reserved.
+              © 2026 EventSocial. All rights reserved.
             </p>
           </div>
         </section>

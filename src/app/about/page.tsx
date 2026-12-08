@@ -12,14 +12,32 @@ import {
   Users,
 } from "lucide-react";
 
+import { DEFAULT_SOCIAL_IMAGE, getSiteUrl } from "@/lib/site";
+
+const aboutUrl = `${getSiteUrl()}/about`;
+
 export const metadata: Metadata = {
-  title: "About Attend | Discover. Create. Share.",
+  title: "About EventSocial | Discover. Create. Share.",
   description:
-    "Get to know Attend: our purpose, what you can do on the platform, the team behind it, and how to get in touch.",
+    "Get to know EventSocial: our purpose, what you can do on the platform, the team building it, and how to get in touch.",
+  alternates: {
+    canonical: aboutUrl,
+  },
   openGraph: {
-    title: "About Attend",
+    type: "website",
+    siteName: "EventSocial",
+    title: "About EventSocial",
     description:
       "A place to discover events, bring people together and create experiences worth sharing.",
+    url: aboutUrl,
+    images: [DEFAULT_SOCIAL_IMAGE],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "About EventSocial",
+    description:
+      "A place to discover events, bring people together and create experiences worth sharing.",
+    images: [DEFAULT_SOCIAL_IMAGE.url],
   },
 };
 
@@ -28,7 +46,7 @@ const team = [
     name: "Odinaka",
     role: "Project Lead",
     description:
-      "Guides Attend's product direction, priorities and overall execution.",
+      "Guides EventSocial's product direction, priorities and overall execution.",
     initials: "O",
   },
   {
@@ -42,14 +60,14 @@ const team = [
     name: "Sanaullah",
     role: "Technical Lead",
     description:
-      "Leads the engineering work behind Attend's platform and technical direction.",
+      "Leads the engineering work behind EventSocial's platform and technical direction.",
     initials: "S",
   },
   {
     name: "Chidera",
     role: "Senior Marketing Officer",
     description:
-      "Leads marketing efforts and helps more people discover what they can do with Attend.",
+      "Leads marketing efforts and helps more people discover what they can do with EventSocial.",
     initials: "C",
   },
 ];
@@ -94,13 +112,18 @@ export default function AboutPage() {
             <h1 className="text-5xl font-semibold tracking-[-0.05em] text-neutral-950 sm:text-6xl lg:text-7xl">
               Events bring us together.
               <span className="mt-2 block text-violet-600">
-                Attend makes it easier to be part of them.
+                EventSocial makes it easier to be part of them.
               </span>
             </h1>
             <p className="mt-7 max-w-2xl text-base leading-8 text-neutral-600 sm:text-lg">
-              Attend is a platform built around the experience of events: from
+              EventSocial is a platform built around the experience of events: from
               discovering something worth showing up for, to creating an event,
               participating in campaigns and sharing the moments that matter.
+            </p>
+            <p className="mt-4 max-w-2xl text-sm leading-7 text-neutral-500 sm:text-base">
+              EventSocial is the next chapter of our journey. We began with Attend,
+              and the same team is building on that foundation with a broader
+              vision for events, participation and community.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
               <Link
@@ -137,7 +160,7 @@ export default function AboutPage() {
 
       <section className="mx-auto grid max-w-7xl gap-10 px-5 py-20 sm:px-6 lg:grid-cols-2 lg:gap-20 lg:py-24">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-violet-600">Why Attend</p>
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-violet-600">Why EventSocial</p>
           <h2 className="mt-4 text-3xl font-semibold tracking-tight text-neutral-950 sm:text-4xl">
             More than finding an event.
           </h2>
@@ -150,7 +173,7 @@ export default function AboutPage() {
             the excitement on another platform.
           </p>
           <p>
-            Attend brings these parts of the experience closer together. It
+            EventSocial brings these parts of the experience closer together. It
             gives attendees a place to explore events and participate, while
             giving organizers tools to present their events and invite people
             into the experience.
@@ -210,12 +233,12 @@ export default function AboutPage() {
       <section className="border-y border-neutral-100 bg-violet-50/50">
         <div className="mx-auto max-w-7xl px-5 py-20 sm:px-6 lg:py-24">
           <div className="max-w-2xl">
-            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-violet-600">The people behind Attend</p>
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-violet-600">The people behind EventSocial</p>
             <h2 className="mt-4 text-3xl font-semibold tracking-tight text-neutral-950 sm:text-4xl">
               Meet the team
             </h2>
             <p className="mt-4 leading-7 text-neutral-600">
-              Attend is shaped by a team working across product, operations,
+              EventSocial is being built by the team behind Attend, working across product, operations,
               technology and marketing: bringing different skills together to
               build a better event experience.
             </p>
@@ -246,7 +269,7 @@ export default function AboutPage() {
               Have a question, idea or feedback?
             </h2>
             <p className="mt-4 leading-7 text-neutral-400">
-              We would like to hear from you. Reach out to the Attend team and
+              We would like to hear from you. Reach out to the EventSocial team and
               tell us what is on your mind.
             </p>
             <a
@@ -259,7 +282,7 @@ export default function AboutPage() {
           </div>
           <div className="flex shrink-0 flex-wrap gap-3">
             <Link href="/discover" className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-semibold text-neutral-950 transition hover:bg-neutral-100">
-              Discover Attend <ArrowRight className="h-4 w-4" />
+              Discover EventSocial <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
         </div>

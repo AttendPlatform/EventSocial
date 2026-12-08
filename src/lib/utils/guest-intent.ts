@@ -7,7 +7,7 @@ export interface GuestIntentPayload {
   timestamp?: number;
 }
 
-const STORAGE_KEY = "attend_guest_intent";
+const STORAGE_KEY = "eventsocial_guest_intent";
 
 export function setGuestIntent(intent: GuestIntentPayload): void {
   if (typeof window === "undefined") return;

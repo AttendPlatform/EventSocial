@@ -155,12 +155,12 @@ async function runWeek4Day3Verification() {
 
   const absoluteShareUrl = testBuildCampaignShareUrl(
     "lagos-tech-summit",
-    "https://attend.ng"
+    "https://eventsocial.co"
   );
   check(
     "buildCampaignShareUrl handles baseUrl parameter",
     absoluteShareUrl ===
-      "https://attend.ng/campaign/lagos-tech-summit?src=campaign_share"
+      "https://eventsocial.co/campaign/lagos-tech-summit?src=campaign_share"
   );
 
   const conversionUrl = testBuildEventConversionUrl("evt-999");

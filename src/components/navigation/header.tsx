@@ -25,79 +25,89 @@ import { useAuthStore } from "@/stores/useAuthStore";
 export function Header() {
   const pathname = usePathname();
   const router = useRouter();
+  const currentPath = pathname ?? "/";
   const routeTitle = (() => {
-    if (pathname === "/") return "Attend";
-    if (pathname === "/discover" || pathname.startsWith("/discover/")) return "Discover";
-    if (pathname === "/create" || pathname.startsWith("/create/")) return "Create";
-    if (pathname === "/profile" || pathname.startsWith("/profile/")) return "Profile";
-    if (pathname === "/saved" || pathname.startsWith("/saved/")) return "Saved";
-    if (pathname.startsWith("/events/")) return "Event";
-    if (pathname.startsWith("/campaign/")) return "Campaign";
-    if (pathname.startsWith("/dashboard")) return "Dashboard";
-    if (pathname.startsWith("/settings")) return "Settings";
-    if (pathname.startsWith("/admin")) return "Admin";
-    const segment = pathname.split("/").filter(Boolean)[0];
-    return segment ? segment.charAt(0).toUpperCase() + segment.slice(1) : "Attend";
+    if (currentPath === "/") return "EventSocial";
+    if (currentPath === "/discover" || currentPath.startsWith("/discover/")) return "Discover";
+    if (currentPath === "/create" || currentPath.startsWith("/create/")) return "Create";
+    if (currentPath === "/profile" || currentPath.startsWith("/profile/")) return "Profile";
+    if (currentPath === "/saved" || currentPath.startsWith("/saved/")) return "Saved";
+    if (currentPath === "/events" || currentPath.startsWith("/events/")) return "Event";
+    if (currentPath === "/campaign" || currentPath.startsWith("/campaign/")) return "Campaign";
+    if (currentPath.startsWith("/dashboard")) return "Dashboard";
+    if (currentPath.startsWith("/settings")) return "Settings";
+    if (currentPath.startsWith("/admin")) return "Admin";
+    const segment = currentPath.split("/").filter(Boolean)[0];
+    return segment ? segment.charAt(0).toUpperCase() + segment.slice(1) : "EventSocial";
   })();
   const { user, clearAuth } = useAuthStore();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [loggingOutUser, setLoggingOutUser] = useState<typeof user>(null);
   const [isMoreOpen, setIsMoreOpen] = useState(false);
   const moreMenuRef = useRef<HTMLDivElement | null>(null);
   const logoutTimeoutRef = useRef<number | null>(null);
   const logoutDestinationRef = useRef<string | null>(null);
-  const cachedUserRef = useRef(user);
 
-  if (user) {
-    cachedUserRef.current = user;
-  }
-
-  const displayUser = user ?? (isLoggingOut ? cachedUserRef.current : null);
-  const [profileAvatarUrl, setProfileAvatarUrl] = useState<string | null>(null);
-  const [avatarImageFailed, setAvatarImageFailed] = useState(false);
+  const displayUser = user ?? (isLoggingOut ? loggingOutUser : null);
+  const activeUserId = displayUser?.id ?? null;
+  const [profileAvatar, setProfileAvatar] = useState<{
+    userId: string;
+    url: string | null;
+  } | null>(null);
+  const [failedAvatarSrc, setFailedAvatarSrc] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!activeUserId) return;
+    const targetId = activeUserId;
     let active = true;
 
-    async function loadProfileAvatar() {
-      if (!displayUser?.id) {
-        setProfileAvatarUrl(null);
-        return;
-      }
-
+    async function loadProfileAvatar(targetUserId: string) {
       const supabase = createClient();
       const { data, error } = await supabase
         .from("profiles")
         .select("avatar_url")
-        .eq("id", displayUser.id)
+        .eq("id", targetUserId)
         .maybeSingle();
 
       if (!active) return;
 
       if (error) {
         console.error("Failed to load profile avatar:", error);
-        setProfileAvatarUrl(null);
+        setProfileAvatar({ userId: targetUserId, url: null });
         return;
       }
 
-      setProfileAvatarUrl(data?.avatar_url ?? null);
+      setProfileAvatar({ userId: targetUserId, url: data?.avatar_url ?? null });
     }
 
-    void loadProfileAvatar();
+    void loadProfileAvatar(targetId);
 
+    function handleProfileUpdated(event: Event) {
+      const customEvent = event as CustomEvent<{ avatarUrl?: string | null }>;
+      if (customEvent.detail && "avatarUrl" in customEvent.detail) {
+        setProfileAvatar({
+          userId: targetId,
+          url: customEvent.detail.avatarUrl ?? null,
+        });
+        setFailedAvatarSrc(null);
+      } else {
+        void loadProfileAvatar(targetId);
+      }
+    }
+
+    window.addEventListener("eventsocial:profile-updated", handleProfileUpdated);
     return () => {
       active = false;
+      window.removeEventListener("eventsocial:profile-updated", handleProfileUpdated);
     };
-  }, [displayUser?.id]);
-
-  useEffect(() => {
-    setAvatarImageFailed(false);
-  }, [profileAvatarUrl, displayUser?.id]);
+  }, [activeUserId]);
 
   useEffect(() => {
     if (logoutDestinationRef.current !== pathname) return;
 
     logoutDestinationRef.current = null;
     setIsLoggingOut(false);
+    setLoggingOutUser(null);
   }, [pathname]);
 
   useEffect(() => {
@@ -134,6 +144,7 @@ export function Header() {
   async function handleLogout() {
     if (isLoggingOut) return;
 
+    setLoggingOutUser(user);
     setIsLoggingOut(true);
     const supabase = createClient();
 
@@ -143,6 +154,7 @@ export function Header() {
     } catch (error) {
       console.error("Failed to sign out:", error);
       setIsLoggingOut(false);
+      setLoggingOutUser(null);
       toast.error("Failed to sign out. Please try again.");
       return;
     }
@@ -153,6 +165,7 @@ export function Header() {
         clearAuth();
         router.refresh();
         setIsLoggingOut(false);
+        setLoggingOutUser(null);
         return;
       }
 
@@ -163,6 +176,7 @@ export function Header() {
       logoutTimeoutRef.current = window.setTimeout(() => {
         logoutTimeoutRef.current = null;
         setIsLoggingOut(false);
+        setLoggingOutUser(null);
       }, 2000);
     }, 500);
   }
@@ -172,11 +186,18 @@ export function Header() {
    * AVATAR
    * =========================================================
    */
+  const profileAvatarUrl =
+    activeUserId && profileAvatar?.userId === activeUserId
+      ? profileAvatar.url
+      : null;
+
   const avatarSrc =
     profileAvatarUrl ||
     displayUser?.user_metadata?.avatarUrl ||
     displayUser?.user_metadata?.avatar_url ||
     displayUser?.user_metadata?.avatar;
+
+  const showAvatarImage = Boolean(avatarSrc && failedAvatarSrc !== avatarSrc);
 
   /*
    * =========================================================
@@ -206,14 +227,33 @@ export function Header() {
         ===================================================== */}
         <Link
           href="/"
-          className="hidden text-xl font-bold tracking-tight md:inline-flex"
+          aria-label="EventSocial home"
+          className="hidden items-center gap-0 text-xl font-bold tracking-tight md:inline-flex"
         >
-          Attend<span className="text-violet-600">.</span>
+          <Image
+            src="/icons/icon-192.png"
+            alt=""
+            width={32}
+            height={32}
+            priority
+            className="h-8 w-8 rounded-lg object-contain"
+          />
+          EventSocial<span className="-ml-0.5 text-violet-600">.</span>
         </Link>
 
-        <div className="font-serif text-xl font-bold tracking-tight text-neutral-950 md:hidden" aria-label={routeTitle}>
-          {routeTitle}<span className="text-violet-600">.</span>
-        </div>
+        {currentPath === "/" ? (
+          <Link
+            href="/"
+            className="inline-flex items-center gap-0 font-serif text-xl font-bold tracking-tight text-neutral-950 md:hidden"
+          >
+            <Image src="/icons/icon-192.png" alt="" width={28} height={28} priority className="h-7 w-7 rounded-md object-contain" />
+            {routeTitle}<span className="-ml-0.5 text-violet-600">.</span>
+          </Link>
+        ) : (
+          <span className="font-serif text-xl font-bold tracking-tight text-neutral-950 md:hidden">
+            {routeTitle}<span className="-ml-0.5 text-violet-600">.</span>
+          </span>
+        )}
 
 
         {/* =====================================================
@@ -283,7 +323,7 @@ export function Header() {
                   aria-label="Account and more menu"
                   className="flex items-center gap-2 rounded-full border border-violet-600 bg-white p-1 pr-2.5 text-sm font-medium text-neutral-700 transition hover:border-violet-700 hover:bg-violet-50"
                 >
-                  {avatarSrc ? (
+                  {showAvatarImage && avatarSrc ? (
                     <Image
                       src={avatarSrc}
                       alt={displayName || "User profile"}
@@ -291,7 +331,7 @@ export function Header() {
                       height={32}
                       className="h-7 w-7 rounded-full object-cover ring-2 ring-violet-600/10"
                       unoptimized
-                      onError={() => setAvatarImageFailed(true)}
+                      onError={() => setFailedAvatarSrc(avatarSrc)}
                     />
                   ) : (
                     <div className="flex h-7 w-7 items-center justify-center rounded-full bg-violet-100 text-xs font-semibold text-violet-700">
@@ -382,6 +422,7 @@ export function Header() {
                     <button
                       type="button"
                       role="menuitem"
+                      aria-label={isLoggingOut ? "Logging out" : "Log out"}
                       onClick={() => {
                         setIsMoreOpen(false);
                         void handleLogout();

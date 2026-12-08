@@ -1,6 +1,6 @@
-# Attend Engineering Contribution Guide
+# EventSocial Engineering Contribution Guide
 
-Welcome to the Attend engineering team. This guide outlines our development workflow, daily cadence, branch management strategy, and pull request standards. 
+Welcome to the EventSocial engineering team. This guide outlines our development workflow, daily cadence, branch management strategy, and pull request standards.
 
 All development follows the accelerated roadmap specified in [docs/v1_implementation_plan.md](docs/v1_implementation_plan.md).
 

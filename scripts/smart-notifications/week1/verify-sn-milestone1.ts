@@ -309,7 +309,7 @@ async function runSmartNotificationsMilestone1Verification() {
       isSupabaseStorageUrl(
         "https://proj.supabase.co/storage/v1/object/public/events/cover.jpg"
       ) &&
-      sanitizeNotificationImageUrl("https://cdn.attend.ng/posters/event.png") !==
+      sanitizeNotificationImageUrl("https://cdn.eventsocial.co/posters/event.png") !==
         null
   );
   check(

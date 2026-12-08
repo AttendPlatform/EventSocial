@@ -37,17 +37,12 @@ import {
   EventAttendanceProvider,
 } from "@/components/events";
 import { isConversionFunnelVisitor } from "@/lib/campaigns/funnel";
+import { getSiteHost, getSiteUrl } from "@/lib/site";
 
 type PageProps = {
   params: Promise<{ id: string }>;
   searchParams?: Promise<{ [key: string]: string | string[] | undefined }>;
 };
-
-const DEFAULT_SITE_URL = "https://attend-event-discovery.vercel.app";
-
-function getSiteUrl() {
-  return (process.env.NEXT_PUBLIC_SITE_URL ?? DEFAULT_SITE_URL).replace(/\/+$/, "");
-}
 
 function getSafeHttpUrl(value: string | null | undefined) {
   if (!value) return null;
@@ -79,21 +74,22 @@ export async function generateMetadata({
 
   if (!event) {
     return {
-      title: "Event Details | Attend",
+      title: "Event Details | EventSocial",
     };
   }
 
-  const description = event.description || "Join this event on Attend.";
+  const description = event.description || "Join this event on EventSocial.";
   const eventUrl = `${getSiteUrl()}/events/${event.id}`;
 
   return {
-    title: `${event.title} | Attend`,
+    title: `${event.title} | EventSocial`,
     description,
     alternates: {
       canonical: eventUrl,
     },
     openGraph: {
       type: "website",
+      siteName: "EventSocial",
       title: event.title,
       description,
       url: eventUrl,
@@ -407,10 +403,10 @@ export default async function PublicEventPage({
       ? [
           "BEGIN:VCALENDAR",
           "VERSION:2.0",
-          "PRODID:-//Attend//Event Calendar//EN",
+          "PRODID:-//EventSocial//Event Calendar//EN",
           "CALSCALE:GREGORIAN",
           "BEGIN:VEVENT",
-          `UID:${event.id}@attend`,
+          `UID:${event.id}@${getSiteHost()}`,
           `DTSTAMP:${getCalendarDate(new Date())}`,
           `DTSTART:${getCalendarDate(startDate)}`,
           `DTEND:${getCalendarDate(calendarEnd)}`,
@@ -529,7 +525,7 @@ export default async function PublicEventPage({
               </Link>
             )}
             <div className="text-sm font-bold tracking-tight text-violet-700">
-              Attend
+              EventSocial
             </div>
           </div>
         </div>

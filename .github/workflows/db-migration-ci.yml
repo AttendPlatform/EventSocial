@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - "supabase/migrations/**"
+      - "supabase/config.toml"
       - ".github/workflows/db-migration-*.yml"
   workflow_dispatch:
 
@@ -13,7 +14,7 @@ jobs:
   validate-migrations:
     name: Validate Migrations
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
 
     steps:
       - name: Checkout repository
@@ -36,33 +37,28 @@ jobs:
           done
           echo "All migration filenames match convention."
 
-      - name: Validate migration file integrity
+      - name: Validate migration files are non-empty
         run: |
-          echo "Verifying migration files are non-empty and well-formed..."
+          echo "Verifying migration files..."
           for file in supabase/migrations/*.sql; do
             if [ ! -s "$file" ]; then
-              echo "Warning: Migration file $file is empty"
+              echo "Error: Migration file $file is empty"
+              exit 1
             fi
           done
-          echo "Migration integrity check passed."
+          echo "Migration file integrity check passed."
 
-      - name: Verify pending migrations against remote database (Dry Run)
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
-          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
-          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
-          SUPABASE_YES: "1"
-        run: |
-          if [ -n "$SUPABASE_DB_URL" ]; then
-            echo "Executing dry-run migration check via SUPABASE_DB_URL..."
-            supabase db push --db-url "$SUPABASE_DB_URL" --dry-run --include-all --yes
-          elif [ -n "$SUPABASE_ACCESS_TOKEN" ] && [ -n "$SUPABASE_PROJECT_ID" ] && [ -n "$SUPABASE_DB_PASSWORD" ]; then
-            echo "Linking to Supabase project $SUPABASE_PROJECT_ID..."
-            supabase link --project-ref "$SUPABASE_PROJECT_ID"
-            echo "Executing dry-run migration check via project credentials..."
-            supabase db push --remote --password "$SUPABASE_DB_PASSWORD" --dry-run --include-all --yes
-          else
-            echo "Supabase credentials not available in this environment. Skipping remote dry run."
-          fi
-          echo "Dry run validation completed successfully."
+      # PR validation must be isolated from hosted databases. In particular,
+      # never use production Supabase secrets in a pull_request workflow.
+      - name: Start isolated local Supabase
+        run: supabase start
+
+      - name: Apply all migrations to the local database
+        run: supabase db reset --local --no-seed
+
+      - name: Lint local database schema
+        run: supabase db lint --local --fail-on error
+
+      - name: Stop local Supabase
+        if: always()
+        run: supabase stop --no-backup

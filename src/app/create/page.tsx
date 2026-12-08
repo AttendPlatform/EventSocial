@@ -510,7 +510,7 @@ export default function CreateEventPage() {
         <header className="mb-8 sm:mb-10">
           <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-violet-600">
             <span className="h-1.5 w-1.5 rounded-full bg-violet-600" />
-            Attend event builder
+            EventSocial event builder
           </div>
 
           <h1 className="text-3xl font-semibold tracking-tight text-neutral-950 sm:text-4xl">
@@ -961,7 +961,7 @@ export default function CreateEventPage() {
                         Publish immediately
                       </p>
                       <p className="mt-1 text-xs leading-5 text-neutral-500">
-                        Make your event available on Attend.
+                        Make your event available on EventSocial.
                       </p>
                     </button>
 

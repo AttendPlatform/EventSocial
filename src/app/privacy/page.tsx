@@ -3,9 +3,9 @@ import { Footer } from "@/components/navigation/footer";
 import { LegalPage, type LegalSection } from "@/components/legal/legal-page";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | Attend",
+  title: "Privacy Policy | EventSocial",
   description:
-    "Learn how Attend collects, uses, stores, and protects your personal information.",
+    "Learn how EventSocial collects, uses, stores, and protects your personal information.",
   robots: {
     index: true,
     follow: true,
@@ -16,18 +16,18 @@ const sections: LegalSection[] = [
   {
     title: "Introduction",
     paragraphs: [
-      "Your privacy matters to us. This Privacy Policy explains how Attend collects, uses, stores, shares, and protects personal information when you access or use our website, applications, and related services.",
-      "Attend is currently operated by Odinaka Ogbonna, an individual based in Nigeria, pending formal business registration. References to Attend, we, us, or our in this Policy refer to the individual operating the Platform.",
+      "Your privacy matters to us. This Privacy Policy explains how EventSocial collects, uses, stores, shares, and protects personal information when you access or use our website, applications, and related services.",
+      "EventSocial is the current public name of the platform previously developed as Attend. It is currently operated by Odinaka Ogbonna, an individual based in Nigeria, pending formal business registration. References to EventSocial, we, us, or our in this Policy refer to the individual operating the Platform.",
       "We aim to handle personal information responsibly and in accordance with applicable data protection laws, including the Nigeria Data Protection Act 2023.",
     ],
   },
   {
     title: "Information we collect",
     paragraphs: [
-      "The information we collect depends on how you use Attend. It may include the following categories:",
+      "The information we collect depends on how you use EventSocial. It may include the following categories:",
     ],
     bullets: [
-      "Account information: full name, email address, username, display name, profile photograph, account preferences, and selected reasons for joining Attend.",
+      "Account information: full name, email address, username, display name, profile photograph, account preferences, and selected reasons for joining EventSocial.",
       "Authentication information: information needed to create and secure your account. If you use Google sign-in, we may receive information Google shares with us, such as your name, email address, and profile photograph. We do not receive your Google password.",
       "Event and participation information: events you create, manage, save, or register for; participation records; information submitted to organisers; campaigns you create or join; and relevant payment or transaction status where payment features are available.",
       "Uploaded content: event descriptions, cover images, campaign graphics, photographs, comments, and other files or content you submit.",
@@ -39,7 +39,7 @@ const sections: LegalSection[] = [
   {
     title: "How we use your information",
     paragraphs: [
-      "We use personal information to provide and operate Attend, including creating accounts, authenticating users, displaying profiles and events, supporting registrations and campaigns, saving events, and delivering notifications.",
+      "We use personal information to provide and operate EventSocial, including creating accounts, authenticating users, displaying profiles and events, supporting registrations and campaigns, saving events, and delivering notifications.",
       "We may use information to personalise event discovery, support location-based features, remember preferences, protect accounts, detect fraud and abuse, investigate reports, improve Platform performance, respond to support requests, and comply with legal obligations.",
       "We will not use personal information for a materially different purpose without an appropriate lawful basis and, where required, informing you or obtaining your consent.",
     ],
@@ -60,7 +60,7 @@ const sections: LegalSection[] = [
   {
     title: "Information visible to other users",
     paragraphs: [
-      "Attend includes social and event-discovery features. Depending on your profile settings, event settings, and the feature involved, other users may be able to see your display name, username, profile photograph, events you organise, and public campaign content you create or share.",
+      "EventSocial includes social and event-discovery features. Depending on your profile settings, event settings, and the feature involved, other users may be able to see your display name, username, profile photograph, events you organise, and public campaign content you create or share.",
       "Event organisers may receive information about people who register for or participate in their events where necessary to manage those events.",
       "We aim to limit public exposure of personal information. However, information you choose to make public may be viewed, copied, or shared by other people. Do not publish information you wish to keep private.",
     ],
@@ -71,11 +71,11 @@ const sections: LegalSection[] = [
       "We do not sell your personal information. We may share information in the following circumstances:",
     ],
     bullets: [
-      "Service providers: trusted providers that help us operate Attend, such as Supabase for authentication, database and storage; Vercel for hosting; Resend for email delivery; Google when you choose Google sign-in; and mapping or location services when you use location features.",
+      "Service providers: trusted providers that help us operate EventSocial, such as Supabase for authentication, database and storage; Vercel for hosting; Resend for email delivery; Google when you choose Google sign-in; and mapping or location services when you use location features.",
       "Event organisers: relevant information may be shared with an organiser when you register for or participate in an event so the organiser can manage registration and communicate event updates.",
-      "Other users: information you publish publicly or choose to share through Attend may be accessible to other users.",
-      "Legal and safety reasons: where reasonably necessary to comply with law, respond to lawful requests, protect users or Attend, investigate fraud or security incidents, or establish or defend legal claims.",
-      "Business changes: if Attend undergoes a business transfer, restructuring, investment, or acquisition, information may be transferred as part of that transaction subject to applicable law and appropriate safeguards.",
+      "Other users: information you publish publicly or choose to share through EventSocial may be accessible to other users.",
+      "Legal and safety reasons: where reasonably necessary to comply with law, respond to lawful requests, protect users or EventSocial, investigate fraud or security incidents, or establish or defend legal claims.",
+      "Business changes: if EventSocial undergoes a business transfer, restructuring, investment, or acquisition, information may be transferred as part of that transaction subject to applicable law and appropriate safeguards.",
     ],
   },
   {
@@ -87,7 +87,7 @@ const sections: LegalSection[] = [
   {
     title: "Cookies and similar technologies",
     paragraphs: [
-      "Attend may use cookies, local storage, and similar technologies to keep users signed in, maintain sessions and account security, remember preferences, support essential Platform functionality, and understand technical performance where applicable.",
+      "EventSocial may use cookies, local storage, and similar technologies to keep users signed in, maintain sessions and account security, remember preferences, support essential Platform functionality, and understand technical performance where applicable.",
       "You can manage or delete cookies through your browser settings. Disabling certain cookies or storage technologies may affect some Platform features.",
     ],
   },
@@ -135,15 +135,15 @@ const sections: LegalSection[] = [
   {
     title: "Children's privacy",
     paragraphs: [
-      "Attend is not designed for independent account use by children under 18. We do not knowingly seek to collect children's personal information without an appropriate lawful basis and any consent or safeguards required by law.",
+      "EventSocial is not designed for independent account use by children under 18. We do not knowingly seek to collect children's personal information without an appropriate lawful basis and any consent or safeguards required by law.",
       "Where a minor is permitted to participate in an event, the relevant organiser and parent or legal guardian must ensure that participation is lawful and appropriately supervised.",
-      "If you believe a child has provided personal information to Attend improperly, contact us so we can investigate and take appropriate action.",
+      "If you believe a child has provided personal information to EventSocial improperly, contact us so we can investigate and take appropriate action.",
     ],
   },
   {
     title: "Third-party websites and services",
     paragraphs: [
-      "Attend may contain links to websites, ticketing services, payment providers, event venues, or other third-party platforms. Those services operate independently and have their own privacy policies and practices.",
+      "EventSocial may contain links to websites, ticketing services, payment providers, event venues, or other third-party platforms. Those services operate independently and have their own privacy policies and practices.",
       "We encourage you to review their policies before providing personal information or completing transactions with them.",
     ],
   },
@@ -157,14 +157,14 @@ const sections: LegalSection[] = [
   {
     title: "Changes to this Privacy Policy",
     paragraphs: [
-      "We may update this Policy as Attend develops, our services change, or legal requirements evolve. The latest version will be published on the Platform with an updated date.",
+      "We may update this Policy as EventSocial develops, our services change, or legal requirements evolve. The latest version will be published on the Platform with an updated date.",
       "If a change materially affects how we process personal information or your rights, we will take reasonable steps to notify you.",
     ],
   },
   {
     title: "Contact and data controller",
     paragraphs: [
-      "Attend is currently operated by Odinaka Ogbonna, an individual based in Nigeria pending formal business registration.",
+      "EventSocial is currently operated by Odinaka Ogbonna, an individual based in Nigeria pending formal business registration.",
       "For privacy questions, data access requests, correction or deletion requests, complaints, or concerns about how your information is handled, contact attendplatform@gmail.com.",
     ],
   },
@@ -175,7 +175,7 @@ export default function PrivacyPage() {
     <>
       <LegalPage
       title="Privacy Policy"
-      description="How Attend collects, uses, stores, shares, and protects your personal information."
+      description="How EventSocial collects, uses, stores, shares, and protects your personal information."
       effectiveDate="12 November 2026"
       sections={sections}
       />

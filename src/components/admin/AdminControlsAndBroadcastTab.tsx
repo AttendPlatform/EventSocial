@@ -619,7 +619,7 @@ export function AdminControlsAndBroadcastTab({
                   type="text"
                   value={broadcastTitle}
                   onChange={(e) => setBroadcastTitle(e.target.value)}
-                  placeholder="Weekend lineup is live on Attend"
+                  placeholder="Weekend lineup is live on EventSocial"
                   className="mt-1.5 w-full rounded-xl border border-neutral-200 px-3 py-2 text-sm text-neutral-900"
                 />
               </div>
@@ -703,7 +703,7 @@ export function AdminControlsAndBroadcastTab({
                   className="mt-0.5 h-4 w-4 rounded border-amber-400 text-violet-600"
                 />
                 <span>
-                  I have verified the copy via test preview and approve dispatching this announcement to matching Attend users.
+                  I have verified the copy via test preview and approve dispatching this announcement to matching EventSocial users.
                 </span>
               </label>
 

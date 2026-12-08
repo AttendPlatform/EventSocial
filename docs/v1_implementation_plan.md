@@ -1,4 +1,4 @@
-# Attend V1: Architecture Audit & Accelerated 5-Week Implementation Plan
+# EventSocial V1: Architecture Audit & Accelerated 5-Week Implementation Plan
 
 > **Based on**: *Discover - Event - Campaign Flow & Architecture Development Brief*  
 > **Cadence**: 4 hours/day · 4 days/week per person (16 hours/week per person · 48 person-hours/week)  
@@ -11,9 +11,9 @@
 
 ---
 
-## 1. Executive Summary & Where Attend Currently Stands
+## 1. Executive Summary & Where EventSocial Currently Stands
 
-Attend is an event discovery and participation platform where **the Event is the central destination** and **Campaigns form a connected promotional & participation layer**. 
+EventSocial is an event discovery and participation platform where **the Event is the central destination** and **Campaigns form a connected promotional & participation layer**. 
 
 ```
                           ┌──────────────────────────┐
@@ -136,7 +136,7 @@ Per Section 60 of the Development Brief, every existing asset is classified into
 
 ### Daily 4-Hour Session Structure (4 Days / Week)
 - **Hour 0:00 - 0:30 (Daily Sync & Interface Handshake)**:
-  - 10-minute standup led by Sanaullah: review API contracts and shared TypeScript types in [src/types/](file:///home/sanaullah/Office-Work/Attend/src/types).
+  - 10-minute standup led by Sanaullah: review API contracts and shared TypeScript types in [src/types/](../src/types).
 - **Hour 0:30 - 3:15 (Focused Feature Coding)**:
   - Uzair and Hardik branch off from the active weekly parent branch set up in advance by Sanaullah and implement their daily feature deliverables.
   - Sanaullah conducts continuous code reviews, writes verification scripts, and prepares test harnesses.
@@ -443,7 +443,7 @@ Per Section 60 of the Development Brief, every existing asset is classified into
 > - Working `/saved` Hub for independent event and campaign bookmarks.
 > - Automated lifecycle notifications for event changes and cancellations.
 > - Full compliance with Section 58 Acceptance Criteria.
-> - Production-ready Attend V1 platform signed off and launched.
+> - Production-ready EventSocial V1 platform signed off and launched.
 
 ---
 
