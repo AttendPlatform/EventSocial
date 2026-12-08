@@ -505,10 +505,9 @@ export default async function PublicEventPage({
       <EventAttendanceProvider eventId={event.id} eventTitle={event.title} participationModel={participationModel} externalUrl={externalUrl} isLoggedIn={Boolean(user)} initialStatus={attendanceStatus} eventStatus={event.status} participationConfig={event.participation_config as any} userName={user?.user_metadata?.full_name || user?.user_metadata?.name || ""} userEmail={user?.email || ""}>
         <CancelRsvpModal />
         <RegistrationModal />
-        <section className="relative w-full bg-slate-950">
+        <section className="relative mx-auto w-full max-w-5xl bg-slate-950">
           <ExpandableEventCover src={event.cover_image} alt={event.title + " cover photo"} />
           <Link href="/discover" aria-label="Back to Discover" className="absolute left-4 top-5 z-20 flex h-11 w-11 items-center justify-center rounded-full bg-white text-slate-900 shadow-lg sm:left-6 sm:top-6"><ArrowLeft className="h-5 w-5" /></Link>
-          {isCreator && <Link href={"/dashboard/events/" + event.id} className="absolute right-4 top-5 z-20 rounded-full bg-white/95 px-3 py-2 text-xs font-semibold text-violet-700 shadow-lg sm:right-6 sm:top-6">Manage event</Link>}
         </section>
 
         <div data-event-detail-content className="relative z-10 mx-auto -mt-5 max-w-5xl rounded-t-[1.5rem] border border-slate-100 bg-white px-4 pb-10 pt-5 shadow-[0_-8px_32px_rgba(30,41,59,0.08)] sm:-mt-7 sm:rounded-t-[1.75rem] sm:px-7 sm:pt-7">
@@ -517,6 +516,7 @@ export default async function PublicEventPage({
           <section className="border-b border-slate-100 pb-5">
             {category?.name && <span className="inline-flex rounded-full bg-violet-100 px-3 py-1 text-xs font-semibold text-violet-800">{category.name}</span>}
             <h1 className="mt-3 text-[25px] font-bold leading-tight tracking-tight text-[#111b43] sm:text-3xl">{event.title}</h1>
+            {isCreator && <Link href={"/dashboard/events/" + event.id} className="mt-2 inline-flex rounded-full border border-violet-200 px-3 py-1.5 text-xs font-semibold text-violet-700">Manage event</Link>}
             <div className="mt-3">
               <p className="mb-2 text-xs font-medium text-slate-500">Organized by</p>
               <div className="flex min-w-0 items-center gap-3">
@@ -558,10 +558,19 @@ export default async function PublicEventPage({
             <span className="text-lg text-slate-400" aria-hidden="true">›</span>
           </section>
 
-          {!event.is_online && <details id="event-map" className="border-b border-slate-100 py-3">
-            <summary className="cursor-pointer list-none text-sm font-semibold text-violet-700"><span className="inline-flex items-center gap-2"><MapPin className="h-4 w-4" /> View event map and directions</span></summary>
-            <div className="mt-3"><MapPreview location={{ venue_name: event.venue_name, address: event.address, city: event.city, state: event.state, country: event.country, latitude: event.latitude, longitude: event.longitude, place_id: event.location_place_id ?? null, is_online: event.is_online, online_url: event.online_url }} height={250} className="border-slate-200" /></div>
-          </details>}
+          {!event.is_online && (
+            <section id="event-map" className="border-b border-slate-100 py-4">
+              <div className="mb-3 flex items-center justify-between">
+                <h2 className="text-sm font-semibold text-[#111b43]">Event location</h2>
+                <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(locationLabel)}`} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-violet-700">Get directions</a>
+              </div>
+              <MapPreview
+                location={{ venue_name: event.venue_name, address: event.address, city: event.city, state: event.state, country: event.country, latitude: event.latitude, longitude: event.longitude, place_id: event.location_place_id ?? null, is_online: event.is_online, online_url: event.online_url }}
+                height={250}
+                className="border-slate-200"
+              />
+            </section>
+          )}
 
           {calendarContent && calendarUrl && <div className="grid grid-cols-2 gap-2 border-b border-slate-100 py-4">
             <a href={"data:text/calendar;charset=utf-8," + encodeURIComponent(calendarContent)} download={(event.slug || event.id) + ".ics"} className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-medium text-slate-700"><CalendarDays className="h-4 w-4" /> Download .ics</a>
