@@ -1,11 +1,5 @@
--- Harden profile notification dispatch and make attendee blocking bidirectional.
--- The dispatch function is intended to be called only by SECURITY DEFINER trigger
--- functions owned by postgres, not directly through the Supabase Data API.
 BEGIN;
 
--- The notification creation RPCs are privileged backend operations. Application
--- dispatch now uses a server-only service-role client; trigger functions call
--- create_notification_for_user as their postgres owner.
 REVOKE ALL
   ON FUNCTION public.create_notification_for_user(
     UUID, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, UUID, UUID, JSONB, TEXT, TEXT
@@ -33,6 +27,336 @@ REVOKE ALL
     UUID, UUID, TEXT, TEXT, TEXT, TEXT, TEXT, UUID, UUID, TEXT, TEXT, JSONB
   )
   FROM PUBLIC, anon, authenticated, service_role;
+
+REVOKE ALL
+  ON FUNCTION public.promote_scheduled_notifications()
+  FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE
+  ON FUNCTION public.promote_scheduled_notifications()
+  TO service_role;
+
+ALTER FUNCTION public.increment_campaign_metric(UUID, TEXT)
+  SET search_path = public;
+
+CREATE OR REPLACE FUNCTION public.extract_notification_id_from_payload(p_payload TEXT)
+RETURNS UUID
+LANGUAGE plpgsql
+IMMUTABLE
+SET search_path = public
+AS $$
+DECLARE
+  v_trimmed TEXT := NULLIF(btrim(p_payload), '');
+  v_id_text TEXT;
+BEGIN
+  IF v_trimmed IS NULL THEN
+    RETURN NULL;
+  END IF;
+
+  IF v_trimmed ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN
+    RETURN v_trimmed::uuid;
+  END IF;
+
+  IF left(v_trimmed, 1) = '{' THEN
+    v_id_text := NULLIF(btrim(v_trimmed::jsonb ->> 'id'), '');
+    IF v_id_text ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN
+      RETURN v_id_text::uuid;
+    END IF;
+  END IF;
+
+  RETURN NULL;
+EXCEPTION
+  WHEN OTHERS THEN
+    RETURN NULL;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.extract_notification_id_from_payload(TEXT)
+  FROM PUBLIC, anon, authenticated, service_role;
+
+CREATE OR REPLACE FUNCTION public.track_campaign_event(
+  campaign_uuid UUID,
+  visitor_uuid TEXT,
+  event_name TEXT,
+  traffic_source TEXT DEFAULT 'direct',
+  share_network TEXT DEFAULT NULL,
+  event_metadata JSONB DEFAULT '{}'::jsonb
+)
+RETURNS VOID
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $function$
+DECLARE
+  is_first_generation BOOLEAN := false;
+  normalized_source TEXT;
+  v_campaign public.campaigns%ROWTYPE;
+  v_dedupe_key TEXT;
+  v_notif_title TEXT;
+  v_notif_message TEXT;
+BEGIN
+  SELECT *
+  INTO v_campaign
+  FROM public.campaigns c
+  WHERE c.id = campaign_uuid
+    AND c.status = 'published';
+
+  IF NOT FOUND THEN
+    RETURN;
+  END IF;
+
+  normalized_source :=
+    CASE
+      WHEN traffic_source IN (
+        'discover',
+        'whatsapp',
+        'facebook',
+        'x',
+        'instagram',
+        'telegram',
+        'email',
+        'direct',
+        'other'
+      )
+      THEN traffic_source
+      ELSE 'other'
+    END;
+
+  IF event_name = 'generate' THEN
+    IF NOT EXISTS (
+      SELECT 1
+      FROM public.campaign_analytics ca
+      WHERE ca.campaign_id = campaign_uuid
+        AND ca.visitor_id = visitor_uuid
+        AND ca.event_type = 'generate'
+    ) THEN
+      is_first_generation := true;
+    END IF;
+  END IF;
+
+  INSERT INTO public.campaign_analytics (
+    campaign_id,
+    visitor_id,
+    event_type,
+    source,
+    share_platform,
+    metadata
+  )
+  VALUES (
+    campaign_uuid,
+    visitor_uuid,
+    event_name,
+    normalized_source,
+    share_network,
+    COALESCE(event_metadata, '{}'::jsonb)
+  );
+
+  IF event_name = 'view' THEN
+    UPDATE public.campaigns
+    SET views = COALESCE(views, 0) + 1,
+        updated_at = now()
+    WHERE id = campaign_uuid;
+  ELSIF event_name = 'generate' THEN
+    UPDATE public.campaigns
+    SET generations = COALESCE(generations, 0) + 1,
+        participants = COALESCE(participants, 0)
+          + CASE WHEN is_first_generation THEN 1 ELSE 0 END,
+        updated_at = now()
+    WHERE id = campaign_uuid;
+  ELSIF event_name = 'download' THEN
+    UPDATE public.campaigns
+    SET downloads = COALESCE(downloads, 0) + 1,
+        updated_at = now()
+    WHERE id = campaign_uuid;
+  ELSIF event_name = 'share' THEN
+    UPDATE public.campaigns
+    SET shares = COALESCE(shares, 0) + 1,
+        updated_at = now()
+    WHERE id = campaign_uuid;
+  END IF;
+
+  IF event_name IN ('generate', 'download', 'share')
+     AND v_campaign.creator_id IS NOT NULL THEN
+
+    v_dedupe_key :=
+      'campaign:' ||
+      event_name ||
+      ':' ||
+      campaign_uuid::text ||
+      ':' ||
+      COALESCE(visitor_uuid, 'anonymous') ||
+      ':' ||
+      to_char(now(), 'YYYY-MM-DD-HH24');
+
+    SELECT
+      CASE event_name
+        WHEN 'generate' THEN 'New DP generated'
+        WHEN 'download' THEN 'Your campaign got a download'
+        WHEN 'share' THEN 'Your campaign was shared'
+      END,
+      CASE event_name
+        WHEN 'generate' THEN 'Someone just generated a personalized DP from your campaign.'
+        WHEN 'download' THEN 'Someone downloaded a generated DP from your campaign.'
+        WHEN 'share' THEN 'Someone shared a generated DP from your campaign.'
+      END
+    INTO v_notif_title, v_notif_message;
+
+    PERFORM public.create_notification_for_user(
+      v_campaign.creator_id,
+      'campaign_activity',
+      'campaign',
+      v_notif_title,
+      v_notif_message,
+      '/events/' || v_campaign.event_id::text || '/campaigns',
+      'View campaign',
+      v_campaign.event_id,
+      v_campaign.id,
+      jsonb_build_object(
+        'campaign_id', v_campaign.id,
+        'campaign_title', v_campaign.title,
+        'visitor_id', visitor_uuid,
+        'event_type', event_name
+      ),
+      v_dedupe_key,
+      'normal'
+    );
+  END IF;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.track_campaign_event(
+  p_campaign_id UUID,
+  p_event_type TEXT,
+  p_visitor_id TEXT DEFAULT NULL,
+  p_metadata JSONB DEFAULT '{}'::jsonb
+)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $function$
+DECLARE
+  v_campaign public.campaigns%ROWTYPE;
+  v_notification_payload TEXT := NULL;
+  v_notification_id UUID := NULL;
+  v_dedupe_key TEXT;
+  v_notif_title TEXT;
+  v_notif_message TEXT;
+BEGIN
+  SELECT *
+  INTO v_campaign
+  FROM public.campaigns
+  WHERE id = p_campaign_id;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Campaign not found';
+  END IF;
+
+  INSERT INTO public.notification_events (
+    user_id,
+    event_type,
+    event_id,
+    campaign_id,
+    metadata,
+    dedupe_key
+  )
+  VALUES (
+    v_campaign.creator_id,
+    p_event_type,
+    v_campaign.event_id,
+    p_campaign_id,
+    COALESCE(p_metadata, '{}'::jsonb),
+    CASE
+      WHEN p_visitor_id IS NOT NULL
+      THEN p_event_type || ':' || p_campaign_id::text || ':' || p_visitor_id
+      ELSE NULL
+    END
+  );
+
+  CASE p_event_type
+    WHEN 'view' THEN
+      UPDATE public.campaigns
+      SET views = COALESCE(views, 0) + 1,
+          updated_at = now()
+      WHERE id = p_campaign_id;
+    WHEN 'generation' THEN
+      UPDATE public.campaigns
+      SET generations = COALESCE(generations, 0) + 1,
+          participants = GREATEST(
+            COALESCE(participants, 0),
+            COALESCE(generations, 0) + 1
+          ),
+          updated_at = now()
+      WHERE id = p_campaign_id;
+    WHEN 'download' THEN
+      UPDATE public.campaigns
+      SET downloads = COALESCE(downloads, 0) + 1,
+          updated_at = now()
+      WHERE id = p_campaign_id;
+    WHEN 'share' THEN
+      UPDATE public.campaigns
+      SET shares = COALESCE(shares, 0) + 1,
+          updated_at = now()
+      WHERE id = p_campaign_id;
+    ELSE
+      NULL;
+  END CASE;
+
+  v_dedupe_key :=
+    'campaign_' ||
+    p_event_type ||
+    '_' ||
+    p_campaign_id::text ||
+    '_' ||
+    COALESCE(
+      to_char(now(), 'YYYY-MM-DD-HH24'),
+      ''
+    );
+
+  IF p_event_type IN ('generation', 'download', 'share')
+     AND v_campaign.creator_id IS NOT NULL THEN
+    SELECT
+      CASE p_event_type
+        WHEN 'generation' THEN 'New DP generated'
+        WHEN 'download' THEN 'Your campaign got a download'
+        WHEN 'share' THEN 'Your campaign was shared'
+      END,
+      CASE p_event_type
+        WHEN 'generation' THEN 'Someone just generated a personalized DP from your campaign.'
+        WHEN 'download' THEN 'Someone downloaded a generated DP from your campaign.'
+        WHEN 'share' THEN 'Someone shared a generated DP from your campaign.'
+      END
+    INTO v_notif_title, v_notif_message;
+
+    v_notification_payload := public.create_notification_for_user(
+      v_campaign.creator_id,
+      'campaign_activity',
+      'campaigns',
+      v_notif_title,
+      v_notif_message,
+      '/events/' || v_campaign.event_id::text || '/campaigns',
+      'View campaign',
+      v_campaign.event_id,
+      v_campaign.id,
+      jsonb_build_object(
+        'campaign_id', v_campaign.id,
+        'campaign_title', v_campaign.title,
+        'visitor_id', p_visitor_id
+      ),
+      v_dedupe_key,
+      'normal'
+    );
+
+    v_notification_id := public.extract_notification_id_from_payload(v_notification_payload);
+  END IF;
+
+  RETURN jsonb_build_object(
+    'success', true,
+    'campaign_id', p_campaign_id,
+    'event_type', p_event_type,
+    'notification_id', v_notification_id
+  );
+END;
+$function$;
 
 CREATE OR REPLACE VIEW public.public_event_attendees AS
 SELECT
@@ -76,12 +400,16 @@ WHERE e.status = 'published'
     )
   );
 
-GRANT SELECT ON public.public_event_attendees TO anon, authenticated;
+REVOKE ALL ON TABLE public.public_event_attendees FROM PUBLIC, anon, authenticated;
+GRANT SELECT ON TABLE public.public_event_attendees TO anon, authenticated;
 
--- Fail the migration if privileged notification RPCs remain callable by API roles.
 DO $verify$
 BEGIN
   IF has_function_privilege(
+    'public',
+    'public.create_notification_for_user(uuid,text,text,text,text,text,text,uuid,uuid,jsonb,text,text)',
+    'EXECUTE'
+  ) OR has_function_privilege(
     'anon',
     'public.create_notification_for_user(uuid,text,text,text,text,text,text,uuid,uuid,jsonb,text,text)',
     'EXECUTE'
@@ -102,6 +430,10 @@ BEGIN
   END IF;
 
   IF has_function_privilege(
+    'public',
+    'public.process_smart_notification(uuid,text,text,text,text,text,text,uuid,uuid,jsonb,text,text)',
+    'EXECUTE'
+  ) OR has_function_privilege(
     'anon',
     'public.process_smart_notification(uuid,text,text,text,text,text,text,uuid,uuid,jsonb,text,text)',
     'EXECUTE'
@@ -120,28 +452,65 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'service_role cannot execute process_smart_notification';
   END IF;
+
   IF has_function_privilege(
+    'public',
+    'public.dispatch_profile_update_notification(uuid,uuid,text,text,text,text,text,uuid,uuid,text,text,jsonb)',
+    'EXECUTE'
+  ) OR has_function_privilege(
     'anon',
     'public.dispatch_profile_update_notification(uuid,uuid,text,text,text,text,text,uuid,uuid,text,text,jsonb)',
     'EXECUTE'
-  ) THEN
-    RAISE EXCEPTION 'anon still has EXECUTE on dispatch_profile_update_notification';
-  END IF;
-
-  IF has_function_privilege(
+  ) OR has_function_privilege(
     'authenticated',
     'public.dispatch_profile_update_notification(uuid,uuid,text,text,text,text,text,uuid,uuid,text,text,jsonb)',
     'EXECUTE'
-  ) THEN
-    RAISE EXCEPTION 'authenticated still has EXECUTE on dispatch_profile_update_notification';
-  END IF;
-
-  IF has_function_privilege(
+  ) OR has_function_privilege(
     'service_role',
     'public.dispatch_profile_update_notification(uuid,uuid,text,text,text,text,text,uuid,uuid,text,text,jsonb)',
     'EXECUTE'
   ) THEN
-    RAISE EXCEPTION 'service_role still has EXECUTE on dispatch_profile_update_notification';
+    RAISE EXCEPTION 'dispatch_profile_update_notification remains callable via RPC';
+  END IF;
+
+  IF has_function_privilege(
+    'public',
+    'public.promote_scheduled_notifications()',
+    'EXECUTE'
+  ) OR has_function_privilege(
+    'anon',
+    'public.promote_scheduled_notifications()',
+    'EXECUTE'
+  ) OR has_function_privilege(
+    'authenticated',
+    'public.promote_scheduled_notifications()',
+    'EXECUTE'
+  ) THEN
+    RAISE EXCEPTION 'promote_scheduled_notifications remains callable by API roles';
+  END IF;
+
+  IF NOT has_function_privilege(
+    'service_role',
+    'public.promote_scheduled_notifications()',
+    'EXECUTE'
+  ) THEN
+    RAISE EXCEPTION 'service_role cannot execute promote_scheduled_notifications';
+  END IF;
+
+  IF has_function_privilege(
+    'public',
+    'public.extract_notification_id_from_payload(text)',
+    'EXECUTE'
+  ) OR has_function_privilege(
+    'anon',
+    'public.extract_notification_id_from_payload(text)',
+    'EXECUTE'
+  ) OR has_function_privilege(
+    'authenticated',
+    'public.extract_notification_id_from_payload(text)',
+    'EXECUTE'
+  ) THEN
+    RAISE EXCEPTION 'extract_notification_id_from_payload remains callable by API roles';
   END IF;
 END;
 $verify$;
