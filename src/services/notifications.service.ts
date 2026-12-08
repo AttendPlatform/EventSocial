@@ -34,8 +34,13 @@ async function createNotificationRecord(params: {
   priority?: "low" | "normal" | "high" | "urgent";
   recipientContext: RecipientEligibilityContext;
 }): Promise<boolean> {
-  const notification = await dispatchSmartNotification(params);
-  return notification !== null;
+  try {
+    const notification = await dispatchSmartNotification(params);
+    return notification !== null;
+  } catch (error) {
+    console.error("Failed to dispatch notification record:", error);
+    return false;
+  }
 }
 
 export async function dispatchDateOrVenueChangeNotification(
@@ -290,27 +295,36 @@ async function dispatchVisualRecommendationTrigger(
     return { success: true, dispatchedCount: 0, recipientIds: [] };
   }
 
-  const dispatched = await dispatchVisualEventNotification({
-    eventId: input.eventId,
-    eventTitle: input.eventTitle,
-    coverImage: input.coverImage,
-    shortDescription: input.shortDescription,
-    startAt: input.startAt,
-    city: input.city,
-    venueName: input.venueName,
-    actionUrl: `/events/${input.eventId}`,
-    actionLabel: "View event",
-    whyRecommended,
-    recipientUserIds: recipientIds,
-    dedupeKeyPrefix: `${dedupePrefix}-${input.eventId}`,
-    priority: "normal",
-  });
+  try {
+    const dispatched = await dispatchVisualEventNotification({
+      eventId: input.eventId,
+      eventTitle: input.eventTitle,
+      coverImage: input.coverImage,
+      shortDescription: input.shortDescription,
+      startAt: input.startAt,
+      city: input.city,
+      venueName: input.venueName,
+      actionUrl: `/events/${input.eventId}`,
+      actionLabel: "View event",
+      whyRecommended,
+      recipientUserIds: recipientIds,
+      dedupeKeyPrefix: `${dedupePrefix}-${input.eventId}`,
+      priority: "normal",
+    });
 
-  return {
-    success: true,
-    dispatchedCount: dispatched.length,
-    recipientIds,
-  };
+    return {
+      success: true,
+      dispatchedCount: dispatched.length,
+      recipientIds,
+    };
+  } catch (error) {
+    console.error("Failed to dispatch visual recommendation notification:", error);
+    return {
+      success: false,
+      dispatchedCount: 0,
+      recipientIds,
+    };
+  }
 }
 
 export async function dispatchSavedEventApproachingVisualNotification(
