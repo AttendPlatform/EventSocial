@@ -49,7 +49,10 @@ type SmartDispatchInput = SmartNotificationInput & {
 
 type SupabaseServerClient = ReturnType<typeof createServiceClient>;
 
-function createServiceClient() {
+/**
+ * Creates a server-only Supabase client authenticated with the service role key.
+ */
+export function createServiceClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
@@ -376,6 +379,7 @@ export async function dispatchVisualEventNotification(
     params.shortDescription?.trim() ||
     `${whyRecommended}: ${params.eventTitle}`;
 
+  const supabase = params.supabaseClient ?? createServiceClient();
   const results: CreatedNotification[] = [];
 
   for (const userId of uniqueRecipients) {
@@ -394,7 +398,7 @@ export async function dispatchVisualEventNotification(
       imageAlt: params.eventTitle,
       whyRecommended,
       dedupeKey: `${params.dedupeKeyPrefix}-${userId}`,
-      supabaseClient: params.supabaseClient,
+      supabaseClient: supabase,
       metadata: {
         event_id: params.eventId,
         short_description: params.shortDescription ?? null,
