@@ -34,6 +34,7 @@ import { getSiteHost, getSiteUrl } from "@/lib/site";
 import { CampaignCard } from "@/components/campaigns/CampaignCard";
 import type { CampaignCardData } from "@/types/campaigns";
 import EventCard from "@/components/home/EventCard";
+import SaveButton from "@/components/ui/SaveButton";
 
 type PageProps = {
   params: Promise<{ id: string }>;
@@ -154,6 +155,22 @@ type CampaignRecord = {
     asset_url: string | null;
     is_active: boolean;
   }[] | null;
+  events?: {
+    id: string;
+    title: string;
+    slug: string | null;
+    cover_image: string | null;
+    start_at: string | null;
+    end_at: string | null;
+    venue_name: string | null;
+    address: string | null;
+    city: string | null;
+    state: string | null;
+    country: string | null;
+    is_online: boolean | null;
+    participant_count: number | null;
+    category: { id: string; name: string; slug: string } | null;
+  } | null;
 };
 
 function formatDate(value: string | null | undefined) {
@@ -315,6 +332,26 @@ export default async function PublicEventPage({
             id,
             asset_url,
             is_active
+          ),
+          events (
+            id,
+            title,
+            slug,
+            cover_image,
+            start_at,
+            end_at,
+            venue_name,
+            address,
+            city,
+            state,
+            country,
+            is_online,
+            participant_count,
+            category:event_categories (
+              id,
+              name,
+              slug
+            )
           )
         `)
         .eq("event_id", event.id)
@@ -478,7 +515,7 @@ export default async function PublicEventPage({
         <RegistrationModal />
         <section className="relative mx-auto w-full max-w-5xl bg-slate-950">
           <ExpandableEventCover src={event.cover_image} alt={event.title + " cover photo"} />
-          <Link href="/discover" aria-label="Back to Discover" className="absolute left-4 top-5 z-20 flex h-11 w-11 items-center justify-center rounded-full bg-white text-slate-900 shadow-lg sm:left-6 sm:top-6"><ArrowLeft className="h-5 w-5" /></Link>
+          <Link href="/discover" aria-label="Back to Discover" className="absolute left-4 top-5 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-white/35 bg-white/65 text-slate-900/90 shadow-sm backdrop-blur-md transition-colors hover:bg-white/85 sm:left-6 sm:top-6"><ArrowLeft className="h-4 w-4" /></Link>
         </section>
 
         <div data-event-detail-content className="relative z-10 mx-auto -mt-5 max-w-5xl rounded-t-[1.5rem] border border-slate-100 bg-white px-4 pb-10 pt-5 shadow-[0_-8px_32px_rgba(30,41,59,0.08)] sm:-mt-7 sm:rounded-t-[1.75rem] sm:px-7 sm:pt-7">
@@ -486,20 +523,25 @@ export default async function PublicEventPage({
 
           <section className="border-b border-slate-100 pb-5">
             {category?.name && <span className="inline-flex rounded-full bg-violet-100 px-3 py-1 text-xs font-semibold text-violet-800">{category.name}</span>}
-            <h1 className="mt-3 text-[25px] font-bold leading-tight tracking-tight text-[#111b43] sm:text-3xl">{event.title}</h1>
+            <div className="mt-3 flex items-start justify-between gap-3">
+              <h1 className="min-w-0 flex-1 text-[25px] font-bold leading-tight tracking-tight text-[#111b43] sm:text-3xl">{event.title}</h1>
+              <div className="shrink-0 pt-0.5">
+                <SaveButton targetId={event.id} targetType="event" initialSaved={isSaved} />
+              </div>
+            </div>
             {isCreator && <Link href={"/dashboard/events/" + event.id} className="mt-2 inline-flex rounded-full border border-violet-200 px-3 py-1.5 text-xs font-semibold text-violet-700">Manage event</Link>}
             <div className="mt-3">
               <p className="mb-2 text-xs font-medium text-slate-500">Organized by</p>
               <div className="flex min-w-0 items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-violet-100 text-sm font-bold text-violet-700">
+                <Link href={"/profile/" + event.creator_id} aria-label={`View ${organizerName}'s profile`} className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-violet-100 text-sm font-bold text-violet-700 ring-offset-2 transition hover:ring-2 hover:ring-violet-300">
                   {profile.avatar_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={profile.avatar_url} alt={organizerName} className="h-full w-full object-cover" />
                   ) : organizerInitial}
-                </div>
+                </Link>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <p className="truncate text-sm font-semibold text-[#111b43]">{organizerName}</p>
+                    <Link href={"/profile/" + event.creator_id} className="truncate text-sm font-semibold text-[#111b43] hover:text-violet-700">{organizerName}</Link>
                     {isVerified && <CheckCircle2 className="h-4 w-4 shrink-0 fill-violet-600 text-white" aria-label="Verified organizer" />}
                     {isCreator && <span className="rounded-full bg-violet-100 px-2 py-0.5 text-[10px] font-semibold text-violet-700">You</span>}
                   </div>
@@ -534,11 +576,7 @@ export default async function PublicEventPage({
             <p className="mb-3 text-sm font-semibold text-[#111b43]">Community</p>
             <div className="flex items-center gap-3">
               <AvatarStack eventId={event.id} fallbackCount={event.participant_count} label="attending" />
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold text-[#111b43]">{event.participant_count.toLocaleString("en-NG")} attending</p>
-                <p className="mt-0.5 text-xs text-slate-500">Including your network</p>
-                {friendsAttending.length > 0 && <div className="mt-1"><FriendsAttendingBadge friends={friendsAttending} /></div>}
-              </div>
+              {friendsAttending.length > 0 && <div className="min-w-0 flex-1"><FriendsAttendingBadge friends={friendsAttending} /></div>}
               <span className="text-lg text-slate-400" aria-hidden="true">›</span>
             </div>
           </section>
