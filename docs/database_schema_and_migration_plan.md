@@ -15,7 +15,7 @@ The repository migration history in `supabase/migrations/` was repaired so a com
 - `20261110100000_smart_notifications_foundation.sql` through `20261130100000_align_social_visibility_and_notification_status.sql`: Existing Smart Notifications, Promotions, Social Discovery, and Profile Controls migrations.
 - `20261202000238_grant_authenticated_select_event_participants.sql`: Added missing migration record matching production `20261202000238`.
 - `20261202100000_fix_profile_controls_and_social_visibility.sql`: Pending on production (included via `main` / PR #73).
-- `20261204100000_harden_profile_notification_dispatch_and_blocking.sql`: Pending on production (PR #74: restricts privileged notification RPCs and `promote_scheduled_notifications` to `service_role`, revokes API-role execution on `dispatch_profile_update_notification`, adds bidirectional `profile_blocks` enforcement and least-privilege `SELECT` grants on `public_event_attendees`, pins `search_path` on `increment_campaign_metric`, and fixes `track_campaign_event` JSON payload parsing for `create_notification_for_user`).
+- `20261204100000_harden_profile_notification_dispatch_and_blocking.sql`: Pending on production (PR #74: restricts privileged notification RPCs and `promote_scheduled_notifications` to `service_role`, revokes API-role execution on `dispatch_profile_update_notification`, adds bidirectional `profile_blocks` enforcement and least-privilege `SELECT` grants on `public_event_attendees`, pins `search_path` on `increment_campaign_metric`, fixes `track_campaign_event` JSON payload parsing for `create_notification_for_user`, and resolves ambiguous `connected_user_id` ON CONFLICT reference in `match_user_contacts`).
 
 ## 3. Production Database Structure (`gmkdagcxnxrfaxetqjpc`)
 
