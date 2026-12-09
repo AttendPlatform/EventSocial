@@ -31,6 +31,7 @@ import {
   EventAttendanceProvider,
 } from "@/components/events";
 import { isConversionFunnelVisitor } from "@/lib/campaigns/funnel";
+import { createServiceClient } from "@/lib/notifications/engine";
 import { getSiteHost, getSiteUrl } from "@/lib/site";
 import { CampaignCard } from "@/components/campaigns/CampaignCard";
 import type { CampaignCardData } from "@/types/campaigns";
@@ -360,7 +361,7 @@ export default async function PublicEventPage({
   const user = authResult.data?.user ?? null;
   const isCreator = Boolean(user && user.id === event.creator_id);
 
-  const [isSaved, userAttendance, socialAttendanceMap, shareConnections] = await Promise.all([
+  const [isSaved, userAttendance, socialAttendanceMap, rawShareConnections] = await Promise.all([
     user ? isEventSaved(event.id, user.id) : Promise.resolve(false),
     user ? getUserEventAttendance(event.id, user.id) : Promise.resolve(null),
     user
@@ -368,6 +369,46 @@ export default async function PublicEventPage({
       : Promise.resolve<SocialAttendanceMap>({}),
     user ? getUserConnections(50).catch((): FriendAttendingSummary[] => []) : Promise.resolve<FriendAttendingSummary[]>([]),
   ]);
+
+  let shareConnections = user
+    ? rawShareConnections.filter((connection) => connection.user_id !== user.id)
+    : [];
+
+  if (user && shareConnections.length > 0) {
+    const candidateIds = shareConnections.map((connection) => connection.user_id);
+    try {
+      if (process.env.SUPABASE_SERVICE_ROLE_KEY) {
+        const serviceClient = createServiceClient();
+        const [{ data: blockedByViewer }, { data: blockedViewer }] = await Promise.all([
+          serviceClient
+            .from("profile_blocks")
+            .select("blocked_profile_id")
+            .eq("blocker_id", user.id)
+            .in("blocked_profile_id", candidateIds),
+          serviceClient
+            .from("profile_blocks")
+            .select("blocker_id")
+            .eq("blocked_profile_id", user.id)
+            .in("blocker_id", candidateIds),
+        ]);
+        const blockedIds = new Set<string>([
+          ...(blockedByViewer ?? []).map((row) => row.blocked_profile_id),
+          ...(blockedViewer ?? []).map((row) => row.blocker_id),
+        ]);
+        shareConnections = shareConnections.filter((connection) => !blockedIds.has(connection.user_id));
+      } else {
+        const { data: blockedByViewer } = await supabase
+          .from("profile_blocks")
+          .select("blocked_profile_id")
+          .eq("blocker_id", user.id)
+          .in("blocked_profile_id", candidateIds);
+        const blockedIds = new Set((blockedByViewer ?? []).map((row) => row.blocked_profile_id));
+        shareConnections = shareConnections.filter((connection) => !blockedIds.has(connection.user_id));
+      }
+    } catch {
+      // Keep available connections if block lookup is unavailable.
+    }
+  }
   const friendsAttending = socialAttendanceMap[event.id] ?? [];
 
   const attendanceStatus =
