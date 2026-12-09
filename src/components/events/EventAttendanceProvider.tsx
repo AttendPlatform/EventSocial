@@ -137,47 +137,58 @@ export function EventAttendanceProvider({
   useEffect(() => {
     if (!isLoggedIn || typeof window === "undefined") return;
 
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("resumeRegistration") === "1" && !isAttending) {
-      setIsRegistrationModalOpen(true);
-    }
-
+    let cancelled = false;
+    const url = new URL(window.location.href);
+    const shouldResumeRegistration =
+      url.searchParams.get("resumeRegistration") === "1" && !isAttending;
     const urlIntent = parseGuestIntentFromSearch(window.location.search);
     const storedIntent = getGuestIntent();
     const action =
       urlIntent || (storedIntent?.eventId === eventId ? storedIntent.action : null);
 
-    if (!action) return;
+    if (!shouldResumeRegistration && !action) return;
 
-    clearGuestIntent();
-    if (urlIntent) {
-      const url = new URL(window.location.href);
+    if (action) clearGuestIntent();
+    if (shouldResumeRegistration || urlIntent) {
+      url.searchParams.delete("resumeRegistration");
       url.searchParams.delete("intent");
       window.history.replaceState({}, "", url.pathname + (url.search ? url.search : ""));
     }
 
-    if (action === "register") {
-      if (status !== "registered") {
+    queueMicrotask(() => {
+      if (cancelled) return;
+
+      if (shouldResumeRegistration) {
         setIsRegistrationModalOpen(true);
       }
-    } else if (action === "attend") {
-      if (status !== "attending" && status !== "registered" && status !== "ticketed") {
-        setStatus("attending");
-        startTransition(async () => {
-          const pathname = window.location.pathname;
-          const result = await toggleAttendanceAction(eventId, pathname);
-          if (result.error || !result.status) {
-            setStatus("none");
-            setErrorMessage(result.error ?? "Failed to complete attendance.");
-            return;
-          }
-          setStatus(result.status);
-          maybeOpenSharePrompt();
-          invalidateAttendeeCache(eventId);
-          router.refresh();
-        });
+
+      if (action === "register") {
+        if (status !== "registered") {
+          setIsRegistrationModalOpen(true);
+        }
+      } else if (action === "attend") {
+        if (status !== "attending" && status !== "registered" && status !== "ticketed") {
+          setStatus("attending");
+          startTransition(async () => {
+            const pathname = window.location.pathname;
+            const result = await toggleAttendanceAction(eventId, pathname);
+            if (result.error || !result.status) {
+              setStatus("none");
+              setErrorMessage(result.error ?? "Failed to complete attendance.");
+              return;
+            }
+            setStatus(result.status);
+            maybeOpenSharePrompt();
+            invalidateAttendeeCache(eventId);
+            router.refresh();
+          });
+        }
       }
-    }
+    });
+
+    return () => {
+      cancelled = true;
+    };
   }, [eventId, isAttending, isLoggedIn, maybeOpenSharePrompt, router, status]);
 
   const closeRegistrationModal = useCallback(() => {
