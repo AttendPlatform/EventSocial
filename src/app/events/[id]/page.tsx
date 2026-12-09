@@ -527,10 +527,11 @@ export default async function PublicEventPage({
           <Link href="/discover" aria-label="Back to Discover" className="absolute left-4 top-5 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-slate-950/25 text-white shadow-sm backdrop-blur-sm transition-colors hover:bg-slate-950/45 sm:left-6 sm:top-6"><ArrowLeft className="h-4 w-4" /></Link>
         </section>
 
-        <div data-event-detail-content className="relative z-10 mx-auto -mt-5 max-w-5xl rounded-t-[1.5rem] border border-slate-200 bg-white px-4 pb-10 pt-5 shadow-[0_-8px_32px_rgba(30,41,59,0.08)] sm:-mt-7 sm:rounded-t-[1.75rem] sm:px-7 sm:pt-7 lg:-mt-10 lg:max-w-7xl lg:rounded-t-[2rem] lg:px-12 lg:pb-16 lg:pt-10 lg:shadow-[0_-16px_48px_rgba(15,23,42,0.10)]
+        <div data-event-detail-content className="relative z-10 mx-auto -mt-5 max-w-5xl rounded-t-[1.5rem] border border-slate-200 bg-white px-4 pb-10 pt-5 shadow-[0_-8px_32px_rgba(30,41,59,0.08)] sm:-mt-7 sm:rounded-t-[1.75rem] sm:px-7 sm:pt-7 lg:-mt-10 lg:max-w-7xl lg:rounded-t-[2rem] lg:px-12 lg:pb-16 lg:pt-10 lg:shadow-[0_-16px_48px_rgba(15,23,42,0.10)]">
           {isFromFunnel && <div className="mb-5 rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm text-violet-900">Personalized your campaign graphic? Secure your official RSVP below to confirm attendance.</div>}
 
-          <div className="lg:grid lg:grid-cols-[minmax(0,1.2fr)_minmax(360px,0.8fr)] lg:items-start lg:gap-x-12 xl:gap-x-16">\n          <section className="border-b border-slate-200 pb-5 lg:border-0 lg:pb-0 lg:pt-3">
+          <div className="lg:grid lg:grid-cols-[minmax(0,1.2fr)_minmax(360px,0.8fr)] lg:items-start lg:gap-x-12 xl:gap-x-16">
+          <section className="border-b border-slate-200 pb-5 lg:border-0 lg:pb-0 lg:pt-3">
             {category?.name && <span className="inline-flex rounded-full bg-violet-100 px-3 py-1 text-xs font-semibold text-violet-800">{category.name}</span>}
             <div className="mt-3 flex items-start justify-between gap-3">
               <h1 className="min-w-0 flex-1 text-[25px] font-bold leading-tight tracking-tight text-[#111b43] sm:text-3xl lg:text-4xl lg:leading-[1.08] xl:text-[2.75rem]">{event.title}</h1>
@@ -618,7 +619,10 @@ export default async function PublicEventPage({
             <a href={calendarUrl} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-medium text-slate-700"><ExternalLink className="h-4 w-4" /> Google Calendar</a>
           </div>}
 
-          </div>\n          </div>\n\n          <nav className="sticky top-0 z-20 -mx-4 mt-2 flex border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:-mx-7 sm:px-7 lg:-mx-12 lg:mt-12 lg:px-12" aria-label="Event detail sections">
+          </div>
+          </div>
+
+          <nav className="sticky top-0 z-20 -mx-4 mt-2 flex border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:-mx-7 sm:px-7 lg:-mx-12 lg:mt-12 lg:px-12" aria-label="Event detail sections">
             <a href="#about-event" className="border-b-2 border-violet-600 px-4 py-3 text-xs font-semibold text-violet-700">About</a>
             <a href="#event-campaigns" className="px-4 py-3 text-xs font-medium text-slate-500">Campaigns ({campaigns.length})</a>
             <a href="#related-events" className="px-4 py-3 text-xs font-medium text-slate-500">Related Events ({relatedEvents.length})</a>
