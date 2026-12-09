@@ -562,7 +562,7 @@ export default async function PublicEventPage({
             </div>
           </section>
 
-          <div className="mt-5 space-y-0 rounded-2xl border border-slate-200 bg-slate-50/70 px-4 lg:mt-0 lg:p-6">\n          <section className="space-y-4 border-b border-slate-200 py-4 lg:pt-1">
+          <div className="lg:mt-0 lg:space-y-0 lg:rounded-2xl lg:border lg:border-slate-200 lg:bg-slate-50/70 lg:p-6">\n          <section className="space-y-4 border-b border-slate-200 py-4 lg:pt-1">
             <div className="flex items-center gap-3">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-violet-50 text-violet-700"><CalendarDays className="h-5 w-5" /></div>
               <div className="min-w-0"><p className="text-sm font-semibold text-[#111b43]">{formatDate(event.start_at)}</p><p className="mt-0.5 text-xs text-slate-500">{formatTime(event.start_at)}{event.end_at ? " – " + formatTime(event.end_at) : ""}</p></div>
