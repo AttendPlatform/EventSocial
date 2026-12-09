@@ -6,27 +6,20 @@ import {
   ArrowLeft,
   CalendarDays,
   CheckCircle2,
-  Clock3,
   ExternalLink,
   Globe2,
   MapPin,
-  Share2,
-  Users,
-  Image as ImageIcon,
 } from "lucide-react";
 
 import { createClient } from "@/lib/supabase/server";
-import { getCategory } from "@/lib/utils/home-helpers";
 import { isEventSaved } from "@/services/saved.service";
 import { getUserEventAttendance } from "@/services/attendance.service";
-import { getSocialAttendanceForEvents, getUserConnections } from "@/services/social-discovery.service";
+import { getSocialAttendanceForEvents } from "@/services/social-discovery.service";
 import type { Event } from "@/types/home";
-import type { SocialAttendanceMap, FriendAttendingSummary } from "@/types/social";
+import type { SocialAttendanceMap } from "@/types/social";
 
 import AvatarStack from "@/components/ui/AvatarStack";
 import { FriendsAttendingBadge } from "@/components/social";
-import SaveButton from "@/components/ui/SaveButton";
-import ShareButton from "@/components/ui/ShareButton";
 import { MapPreview } from "@/components/location/MapPreview";
 import {
   ExpandableEventCover,
@@ -38,9 +31,10 @@ import {
 } from "@/components/events";
 import { isConversionFunnelVisitor } from "@/lib/campaigns/funnel";
 import { getSiteHost, getSiteUrl } from "@/lib/site";
-import EventSharePrompt from "@/components/events/EventSharePrompt";
 import { CampaignCard } from "@/components/campaigns/CampaignCard";
 import type { CampaignCardData } from "@/types/campaigns";
+import EventCard from "@/components/home/EventCard";
+import SaveButton from "@/components/ui/SaveButton";
 
 type PageProps = {
   params: Promise<{ id: string }>;
@@ -161,6 +155,22 @@ type CampaignRecord = {
     asset_url: string | null;
     is_active: boolean;
   }[] | null;
+  events?: {
+    id: string;
+    title: string;
+    slug: string | null;
+    cover_image: string | null;
+    start_at: string | null;
+    end_at: string | null;
+    venue_name: string | null;
+    address: string | null;
+    city: string | null;
+    state: string | null;
+    country: string | null;
+    is_online: boolean | null;
+    participant_count: number | null;
+    category: { id: string; name: string; slug: string } | null;
+  } | null;
 };
 
 function formatDate(value: string | null | undefined) {
@@ -171,9 +181,9 @@ function formatDate(value: string | null | undefined) {
   if (Number.isNaN(date.getTime())) return "Date to be announced";
 
   return new Intl.DateTimeFormat("en-NG", {
-    weekday: "long",
+    weekday: "short",
     day: "numeric",
-    month: "long",
+    month: "short",
     year: "numeric",
   }).format(date);
 }
@@ -188,7 +198,6 @@ function formatTime(value: string | null | undefined) {
   return new Intl.DateTimeFormat("en-NG", {
     hour: "numeric",
     minute: "2-digit",
-    timeZoneName: "short",
   }).format(date);
 }
 
@@ -228,6 +237,7 @@ function getExternalUrl(config: Record<string, unknown>) {
 
   return null;
 }
+
 
 export default async function PublicEventPage({
   params,
@@ -281,8 +291,15 @@ export default async function PublicEventPage({
 
   const event = rawEvent as unknown as EventRecord;
 
-  // Fetch category, organizer, campaigns, and authenticated user in parallel.
-  const [categoryResult, profileResult, campaignsResult, authResult] =
+  // Fetch page data in parallel.
+  let relatedEventsQuery = supabase.from("events")
+    .select("id, title, description, cover_image, start_at, city, state, venue_name, is_online, participant_count, category_id")
+    .eq("status", "published").neq("id", event.id)
+    .gte("start_at", new Date().toISOString())
+    .order("start_at", { ascending: true }).limit(6);
+  if (event.category_id) relatedEventsQuery = relatedEventsQuery.eq("category_id", event.category_id);
+
+  const [categoryResult, profileResult, campaignsResult, authResult, relatedEventsResult] =
     await Promise.all([
       event.category_id
         ? supabase
@@ -322,6 +339,7 @@ export default async function PublicEventPage({
         .order("created_at", { ascending: false }),
 
       supabase.auth.getUser(),
+      relatedEventsQuery,
     ]);
 
   const category = categoryResult.data;
@@ -329,13 +347,12 @@ export default async function PublicEventPage({
   const user = authResult.data?.user ?? null;
   const isCreator = Boolean(user && user.id === event.creator_id);
 
-  const [isSaved, userAttendance, socialAttendanceMap, shareConnections] = await Promise.all([
+  const [isSaved, userAttendance, socialAttendanceMap] = await Promise.all([
     user ? isEventSaved(event.id, user.id) : Promise.resolve(false),
     user ? getUserEventAttendance(event.id, user.id) : Promise.resolve(null),
     user
       ? getSocialAttendanceForEvents(user.id, [event.id])
       : Promise.resolve<SocialAttendanceMap>({}),
-    user ? getUserConnections(50).catch((): FriendAttendingSummary[] => []) : Promise.resolve<FriendAttendingSummary[]>([]),
   ]);
   const friendsAttending = socialAttendanceMap[event.id] ?? [];
 
@@ -419,22 +436,12 @@ export default async function PublicEventPage({
     ? `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(event.title)}&dates=${getCalendarDate(startDate)}/${getCalendarDate(calendarEnd)}&details=${encodeURIComponent(event.description ?? "")}&location=${encodeURIComponent(locationLabel)}&sprop=${encodeURIComponent(`website:${eventUrl}`)}`
     : null;
 
-  const displayEvent = {
-    id: event.id,
-    title: event.title,
-    description: event.description,
-    cover_image: event.cover_image,
-    start_at: event.start_at,
-    city: event.city,
-    state: event.state,
-    is_online: event.is_online,
-    event_categories: category ?? null,
-  } as Event;
-
-  const displayCategory = getCategory(displayEvent);
-
   // Campaigns remain separate from event attendance.
   const campaigns = (campaignsResult.data ?? []) as unknown as CampaignRecord[];
+  // The parent event is already loaded for this page. Attach its display
+  // metadata to each campaign so the shared CampaignCard can render its
+  // description, event date/time, location and participation footer without
+  // relying on a second PostgREST relationship lookup.
   const campaignCards = campaigns.map((campaign) => ({
     ...campaign,
     events: {
@@ -451,10 +458,18 @@ export default async function PublicEventPage({
       country: event.country,
       is_online: event.is_online,
       participant_count: event.participant_count,
-      category: category ? { id: category.id, name: category.name, slug: category.slug } : null,
+      category: category
+        ? { id: category.id, name: category.name, slug: category.slug }
+        : null,
     },
   }));
   const campaignsUnavailable = Boolean(campaignsResult.error);
+  const relatedEvents = (relatedEventsResult.data ?? []) as Array<{
+    id: string; title: string; description: string | null; cover_image: string | null;
+    start_at: string | null; city: string | null; state: string | null;
+    venue_name: string | null; is_online: boolean | null; participant_count: number | null;
+    category_id: string | null;
+  }>;
   const eventStructuredData = {
     "@context": "https://schema.org",
     "@type": "Event",
@@ -498,537 +513,129 @@ export default async function PublicEventPage({
   };
 
   return (
-    <main className="min-h-screen bg-neutral-50 pb-40 md:pb-24 lg:pb-12 text-neutral-900">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(eventStructuredData).replace(/</g, "\\u003c"),
-        }}
-      />
-      <EventAttendanceProvider
-        eventId={event.id}
-        eventTitle={event.title}
-        participationModel={participationModel}
-        externalUrl={externalUrl}
-        isLoggedIn={Boolean(user)}
-        initialStatus={attendanceStatus}
-        eventStatus={event.status}
-        participationConfig={event.participation_config as any}
-        userName={user?.user_metadata?.full_name || user?.user_metadata?.name || ""}
-        userEmail={user?.email || ""}
-        shareConnections={shareConnections}
-      >
+    <main className="min-h-screen bg-[#f7f8fc] pb-36 text-slate-900 md:pb-32">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(eventStructuredData).replace(/</g, "\\u003c") }} />
+      <EventAttendanceProvider eventId={event.id} eventTitle={event.title} participationModel={participationModel} externalUrl={externalUrl} isLoggedIn={Boolean(user)} initialStatus={attendanceStatus} eventStatus={event.status} participationConfig={event.participation_config as any} userName={user?.user_metadata?.full_name || user?.user_metadata?.name || ""} userEmail={user?.email || ""}>
         <CancelRsvpModal />
         <RegistrationModal />
-        <EventSharePrompt eventId={event.id} eventTitle={event.title} coverImage={event.cover_image} connections={shareConnections} />
-        {/* Navigation */}
-        <header className="border-b border-neutral-200 bg-white">
-        <div className="mx-auto flex h-16 max-w-6xl items-center px-4 sm:px-6">
-          <Link
-            href="/discover"
-            className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-neutral-600 transition hover:bg-violet-50 hover:text-violet-700"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Back to Discover
-          </Link>
-
-          <div className="ml-auto flex items-center gap-3">
-            {isCreator && (
-              <Link
-                href={`/dashboard/events/${event.id}`}
-                className="inline-flex items-center gap-1.5 rounded-full border border-violet-200 bg-violet-50 px-3.5 py-1.5 text-xs font-semibold text-violet-700 transition hover:bg-violet-100"
-              >
-                Manage event
-              </Link>
-            )}
-            <div className="text-sm font-bold tracking-tight text-violet-700">
-              EventSocial
-            </div>
-          </div>
-        </div>
-      </header>
-
-      <div className="mx-auto max-w-6xl px-4 pt-5 sm:px-6 sm:pt-8">
-        {isFromFunnel && (
-          <div className="mb-5 flex items-center justify-between gap-3 rounded-2xl border border-violet-200 bg-violet-50/90 px-4 py-3 text-sm text-violet-900 shadow-xs sm:px-5">
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-violet-600 text-xs font-bold text-white">
-                ✓
-              </span>
-              <span>
-                Personalized your campaign graphic? Secure your official RSVP below to confirm attendance.
-              </span>
-            </div>
-          </div>
-        )}
-
-        {/* Expandable event cover */}
-        <section className="relative overflow-hidden rounded-2xl bg-violet-950 sm:rounded-3xl">
-          <div className="relative">
-            <ExpandableEventCover
-              src={event.cover_image}
-              alt={`${event.title} cover photo`}
-            />
-
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-black/10" />
-
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 p-5 sm:p-8 lg:p-10">
-              {displayCategory?.name && (
-                <span className="mb-3 inline-flex rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold text-violet-800">
-                  {displayCategory.name}
-                </span>
-              )}
-
-              <h1 className="max-w-4xl text-2xl font-bold leading-tight text-white sm:text-4xl lg:text-5xl">
-                {event.title}
-              </h1>
-
-              <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-white/90">
-                <span className="inline-flex items-center gap-2">
-                  <CalendarDays className="h-4 w-4" />
-                  {formatDate(event.start_at)}
-                </span>
-
-                <span className="inline-flex items-center gap-2">
-                  {event.is_online ? (
-                    <Globe2 className="h-4 w-4" />
-                  ) : (
-                    <MapPin className="h-4 w-4" />
-                  )}
-                  {event.is_online ? "Online event" : event.city || "Venue TBA"}
-                </span>
-              </div>
-            </div>
-          </div>
+        <section className="relative mx-auto w-full max-w-5xl bg-slate-950">
+          <ExpandableEventCover src={event.cover_image} alt={event.title + " cover photo"} />
+          <Link href="/discover" aria-label="Back to Discover" className="absolute left-4 top-5 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-white/35 bg-white/65 text-slate-900/90 shadow-sm backdrop-blur-md transition-colors hover:bg-white/85 sm:left-6 sm:top-6"><ArrowLeft className="h-4 w-4" /></Link>
         </section>
 
-        {/* Main content */}
-        <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-8">
-          <div className="min-w-0 space-y-6">
-            {/* Organizer */}
-            <section className="rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6">
-              <p className="mb-4 text-xs font-semibold uppercase tracking-wider text-neutral-500">
-                Organized by
-              </p>
+        <div data-event-detail-content className="relative z-10 mx-auto -mt-5 max-w-5xl rounded-t-[1.5rem] border border-slate-100 bg-white px-4 pb-10 pt-5 shadow-[0_-8px_32px_rgba(30,41,59,0.08)] sm:-mt-7 sm:rounded-t-[1.75rem] sm:px-7 sm:pt-7">
+          {isFromFunnel && <div className="mb-5 rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm text-violet-900">Personalized your campaign graphic? Secure your official RSVP below to confirm attendance.</div>}
 
+          <section className="border-b border-slate-100 pb-5">
+            {category?.name && <span className="inline-flex rounded-full bg-violet-100 px-3 py-1 text-xs font-semibold text-violet-800">{category.name}</span>}
+            <div className="mt-3 flex items-start justify-between gap-3">
+              <h1 className="min-w-0 flex-1 text-[25px] font-bold leading-tight tracking-tight text-[#111b43] sm:text-3xl">{event.title}</h1>
+              <div className="shrink-0 pt-0.5">
+                <SaveButton targetId={event.id} targetType="event" initialSaved={isSaved} />
+              </div>
+            </div>
+            {isCreator && <Link href={"/dashboard/events/" + event.id} className="mt-2 inline-flex rounded-full border border-violet-200 px-3 py-1.5 text-xs font-semibold text-violet-700">Manage event</Link>}
+            <div className="mt-3">
+              <p className="mb-2 text-xs font-medium text-slate-500">Organized by</p>
               <div className="flex min-w-0 items-center gap-3">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-violet-100 text-lg font-bold text-violet-700">
+                <Link href={"/profile/" + event.creator_id} aria-label={`View ${organizerName}'s profile`} className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-violet-100 text-sm font-bold text-violet-700 ring-offset-2 transition hover:ring-2 hover:ring-violet-300">
                   {profile.avatar_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={profile.avatar_url}
-                      alt={organizerName}
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    organizerInitial
-                  )}
-                </div>
-
+                    <img src={profile.avatar_url} alt={organizerName} className="h-full w-full object-cover" />
+                  ) : organizerInitial}
+                </Link>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <h2 className="truncate font-semibold text-neutral-900">
-                      {organizerName}
-                    </h2>
-
-                    {isVerified && (
-                      <CheckCircle2
-                        className="h-4 w-4 shrink-0 fill-violet-600 text-white"
-                        aria-label="Verified organizer"
-                      />
-                    )}
-
-                    {isCreator && (
-                      <span className="rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-semibold text-violet-700">
-                        You
-                      </span>
-                    )}
+                    <Link href={"/profile/" + event.creator_id} className="truncate text-sm font-semibold text-[#111b43] hover:text-violet-700">{organizerName}</Link>
+                    {isVerified && <CheckCircle2 className="h-4 w-4 shrink-0 fill-violet-600 text-white" aria-label="Verified organizer" />}
+                    {isCreator && <span className="rounded-full bg-violet-100 px-2 py-0.5 text-[10px] font-semibold text-violet-700">You</span>}
                   </div>
-
-                  {profile.username && (
-                    <p className="mt-0.5 text-sm text-neutral-500">
-                      @{profile.username.replace(/^@/, "")}
-                    </p>
-                  )}
+                  {profile.username && <p className="mt-0.5 text-xs text-slate-500">@{profile.username.replace(/^@/, "")}</p>}
                 </div>
-
-                <Link
-                  href={`/profile/${event.creator_id}`}
-                  className="shrink-0 rounded-full border border-neutral-200 px-4 py-2 text-sm font-medium transition hover:border-violet-300 hover:bg-violet-50 hover:text-violet-700"
-                >
-                  {isCreator ? "Your profile" : "View profile"}
-                </Link>
+                <Link href={"/profile/" + event.creator_id} className="shrink-0 text-xs font-semibold text-violet-700">{isCreator ? "Your profile" : "View profile"}</Link>
               </div>
-            </section>
-
-            {/* Quick actions */}
-            <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-neutral-200 bg-white p-4">
-              <div>
-                <h2 className="font-semibold">Share the experience</h2>
-                <p className="mt-1 text-sm text-neutral-500">
-                  Save this event or invite someone to join you.
-                </p>
-              </div>
-
-              <div className="flex shrink-0 items-center gap-2">
-                <SaveButton
-                  targetId={event.id}
-                  targetType="event"
-                  initialSaved={isSaved}
-                />
-                <ShareButton
-                  title={event.title}
-                  path={`/events/${event.id}`}
-                  sourceType="event"
-                />
-              </div>
-            </section>
-
-            {/* Description */}
-            <section className="rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6">
-              <h2 className="text-xl font-bold">About this event</h2>
-
-              {event.description ? (
-                <div className="mt-4 whitespace-pre-wrap break-words text-sm leading-7 text-neutral-700 [overflow-wrap:anywhere] sm:text-base">
-                  {event.description}
-                </div>
-              ) : (
-                <p className="mt-4 text-sm leading-6 text-neutral-500">
-                  The organizer has not added an event description yet.
-                </p>
-              )}
-            </section>
-
-            {/* Location */}
-            <section className="rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6">
-              <div className="mb-4 flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-700">
-                  {event.is_online ? (
-                    <Globe2 className="h-5 w-5" />
-                  ) : (
-                    <MapPin className="h-5 w-5" />
-                  )}
-                </div>
-
-                <div>
-                  <h2 className="font-bold">
-                    {event.is_online ? "Online event" : "Event location"}
-                  </h2>
-                  <p className="mt-0.5 text-sm text-neutral-500">
-                    {event.is_online
-                      ? "Join from wherever you are."
-                      : "Plan your journey ahead of time."}
-                  </p>
-                </div>
-              </div>
-
-              <p className="mb-4 text-sm leading-6 text-neutral-700">
-                {event.is_online ? "Join from wherever you are." : locationLabel}
-              </p>
-
-              {event.is_online ? (
-                getSafeHttpUrl(event.online_url) ? (
-                  <a href={getSafeHttpUrl(event.online_url)!} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-violet-300 px-4 py-2.5 text-sm font-semibold text-violet-700 transition hover:bg-violet-50">
-                    <ExternalLink className="h-4 w-4" /> View link
-                  </a>
-                ) : (
-                  <p className="rounded-xl bg-neutral-50 px-4 py-3 text-sm text-neutral-500">The organizer has not added an online event link yet.</p>
-                )
-              ) : (
-                <MapPreview
-                  location={{
-                    venue_name: event.venue_name,
-                    address: event.address,
-                    city: event.city,
-                    state: event.state,
-                    country: event.country,
-                    latitude: event.latitude,
-                    longitude: event.longitude,
-                    place_id: event.location_place_id ?? null,
-                    is_online: event.is_online,
-                    online_url: event.online_url,
-                  }}
-                  height={280}
-                  className="border-neutral-200"
-                />
-              )}
-            </section>
-          </div>
-
-          {/* Event information sidebar */}
-          <aside className="min-w-0 space-y-5 lg:sticky lg:top-6">
-            <section className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm sm:p-6">
-              <p className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
-                Event details
-              </p>
-
-              <div className="mt-5 flex gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-700">
-                  <CalendarDays className="h-5 w-5" />
-                </div>
-
-                <div className="min-w-0">
-                  <p className="font-semibold">Date</p>
-                  <p className="mt-1 text-sm leading-6 text-neutral-600">
-                    {formatDate(event.start_at)}
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-5 flex gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-700">
-                  <Clock3 className="h-5 w-5" />
-                </div>
-
-                <div className="min-w-0">
-                  <p className="font-semibold">Time</p>
-                  <p className="mt-1 text-sm text-neutral-600">
-                    {formatTime(event.start_at)}
-                  </p>
-
-                  {event.end_at && (
-                    <p className="mt-1 text-sm text-neutral-500">
-                      Ends {formatTime(event.end_at)}
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              <div className="mt-5 flex gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-700">
-                  <Users className="h-5 w-5" />
-                </div>
-
-                <div className="min-w-0 flex-1">
-                  <p className="font-semibold">Community</p>
-                  <div className="mt-2 space-y-2">
-                    <AvatarStack
-                      eventId={event.id}
-                      fallbackCount={event.participant_count}
-                      label="attending"
-                    />
-                    {friendsAttending.length > 0 && (
-                      <FriendsAttendingBadge friends={friendsAttending} />
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-6 border-t border-neutral-100 pt-5">
-                <EventPrimaryAction
-                  eventId={event.id}
-                  eventTitle={event.title}
-                  participationModel={participationModel}
-                  externalUrl={externalUrl}
-                  isLoggedIn={Boolean(user)}
-                  initialStatus={attendanceStatus}
-                  eventStatus={event.status}
-                  participationConfig={event.participation_config as any}
-                  userName={user?.user_metadata?.full_name || user?.user_metadata?.name || ""}
-                  userEmail={user?.email || ""}
-                />
-
-                <p className="mt-3 text-center text-xs leading-5 text-neutral-500">
-                  {participationModel === "paid"
-                    ? "Ticket availability and pricing depend on the organizer's setup."
-                    : participationModel === "registration"
-                      ? "Registration requirements may apply."
-                      : "Check the event details before making plans."}
-                </p>
-              </div>
-
-              {calendarContent && calendarUrl && (
-                <div className="mt-4 grid grid-cols-2 gap-2">
-                  <a
-                    href={`data:text/calendar;charset=utf-8,${encodeURIComponent(calendarContent)}`}
-                    download={`${event.slug || event.id}.ics`}
-                    className="flex items-center justify-center gap-2 rounded-xl border border-neutral-200 px-3 py-3 text-xs font-medium text-neutral-700 transition hover:bg-neutral-50"
-                  >
-                    <CalendarDays className="h-4 w-4" />
-                    Download .ics
-                  </a>
-
-                  <a
-                    href={calendarUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-2 rounded-xl border border-neutral-200 px-3 py-3 text-xs font-medium text-neutral-700 transition hover:bg-neutral-50"
-                  >
-                    <ExternalLink className="h-4 w-4" />
-                    Google Calendar
-                  </a>
-                </div>
-              )}
-            </section>
-
-            <section className="rounded-2xl border border-violet-100 bg-violet-50/70 p-5">
-              <h2 className="font-bold text-neutral-900">
-                Know someone who would love this?
-              </h2>
-              <p className="mt-2 text-sm leading-6 text-neutral-600">
-                Share this event with friends and make the experience better
-                together.
-              </p>
-
-              <div className="mt-4">
-                <ShareButton
-                  title={event.title}
-                  path={`/events/${event.id}`}
-                  sourceType="event"
-                />
-              </div>
-            </section>
-          </aside>
-        </div>
-
-        {/* Day 12: campaigns connected to this event */}
-        <section className="mt-12">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="text-xs font-bold tracking-[0.18em] text-violet-700">
-                CONNECTED CAMPAIGNS
-              </p>
-              <h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
-                Be part of the story
-              </h2>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-neutral-600">
-                Discover campaigns connected to this event and create a graphic
-                you can personalize and share.
-              </p>
             </div>
+            {event.description && <p className="mt-4 line-clamp-3 text-sm leading-[1.55] text-slate-600 sm:text-base">{event.description}</p>}
+          </section>
 
-            {(event.allow_participant_campaigns || isCreator) && (
-              <Link
-                href={`/events/${event.id}/campaigns/create`}
-                className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-violet-600 px-4 text-sm font-semibold text-white shadow-xs transition hover:bg-violet-700"
-              >
-                <Share2 className="h-4 w-4" />
-                {isCreator && !event.allow_participant_campaigns
-                  ? "Create Official Campaign"
-                  : "Create a Campaign"}
-              </Link>
+          <section className="space-y-4 border-b border-slate-100 py-4">
+            <div className="flex items-center gap-3">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-violet-50 text-violet-700"><CalendarDays className="h-5 w-5" /></div>
+              <div className="min-w-0"><p className="text-sm font-semibold text-[#111b43]">{formatDate(event.start_at)}</p><p className="mt-0.5 text-xs text-slate-500">{formatTime(event.start_at)}{event.end_at ? " – " + formatTime(event.end_at) : ""}</p></div>
+            </div>
+            <div className="flex items-center gap-3">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-violet-50 text-violet-700">{event.is_online ? <Globe2 className="h-5 w-5" /> : <MapPin className="h-5 w-5" />}</div>
+              <div className="min-w-0 flex-1"><p className="text-sm font-semibold text-[#111b43]">{event.is_online ? "Online event" : [event.city, event.state].filter(Boolean).join(", ") || event.venue_name || "Location to be announced"}</p><p className="mt-0.5 truncate text-xs text-slate-500">{locationLabel}</p></div>
+            </div>
+            {!event.is_online && (
+              <details id="event-map" className="pl-14">
+                <summary className="cursor-pointer list-none text-xs font-semibold text-violet-700">View map</summary>
+                <div className="mt-3">
+                  <MapPreview location={{ venue_name: event.venue_name, address: event.address, city: event.city, state: event.state, country: event.country, latitude: event.latitude, longitude: event.longitude, place_id: event.location_place_id ?? null, is_online: event.is_online, online_url: event.online_url }} height={250} className="border-slate-200" />
+                </div>
+              </details>
             )}
-          </div>
+          </section>
 
-          {campaignsUnavailable ? (
-            <div className="mt-5 rounded-2xl border border-neutral-200 bg-white p-6">
-              <p className="text-sm text-neutral-600">
-                Campaigns are temporarily unavailable. Please try again later.
-              </p>
-            </div>
-          ) : campaigns.length > 0 ? (
-            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {campaignCards.map((campaign) => (
-                <CampaignCard key={campaign.id} campaign={campaign as unknown as CampaignCardData} layout="horizontal" ctaVariant="participate" showParentEvent={false} showSaveButton={false} showParticipantBadge={false} />
-              ))}
-            </div>
-          ) : isCreator ? (
-            <div className="mt-5 rounded-2xl border-2 border-dashed border-violet-200 bg-gradient-to-b from-violet-50/60 to-white px-5 py-10 text-center sm:px-8">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-100 text-violet-700 ring-8 ring-violet-50">
-                <Share2 className="h-6 w-6" />
-              </div>
-
-              <div className="mt-4 flex items-center justify-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-violet-100 px-3 py-1 text-xs font-semibold text-violet-800">
-                  Organizer Controls
-                </span>
-                <span
-                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                    event.allow_participant_campaigns
-                      ? "border border-emerald-200 bg-emerald-50 text-emerald-700"
-                      : "border border-amber-200 bg-amber-50 text-amber-700"
-                  }`}
-                >
-                  <span
-                    className={`h-1.5 w-1.5 rounded-full ${
-                      event.allow_participant_campaigns
-                        ? "bg-emerald-500"
-                        : "bg-amber-500"
-                    }`}
-                  />
-                  {event.allow_participant_campaigns
-                    ? "Participant Campaigns: Enabled"
-                    : "Participant Campaigns: Disabled"}
-                </span>
-              </div>
-
-              <h3 className="mt-3 text-lg font-bold text-neutral-900">
-                No campaigns published yet
-              </h3>
-
-              <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-neutral-600">
-                {event.allow_participant_campaigns
-                  ? "Participant campaigns are enabled for this event. Launch an official campaign or template so attendees can personalize and share event graphics."
-                  : "Participant campaigns are currently disabled in event settings. As the organizer, only you can create and publish official graphics for this event."}
-              </p>
-
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-                <Link
-                  href={`/events/${event.id}/campaigns/create`}
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-violet-600 px-6 text-sm font-semibold text-white shadow-xs transition hover:bg-violet-700"
-                >
-                  <Share2 className="h-4 w-4" />
-                  {event.allow_participant_campaigns
-                    ? "Launch Official Campaign"
-                    : "Create Official Campaign"}
-                </Link>
-              </div>
-            </div>
-          ) : (
-            <div className="mt-5 rounded-2xl border border-dashed border-neutral-300 bg-white px-5 py-10 text-center sm:px-8">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-50 text-violet-700">
-                <Share2 className="h-5 w-5" />
-              </div>
-
-              <h3 className="mt-4 font-semibold text-neutral-900">
-                No published campaigns yet
-              </h3>
-
-              <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-neutral-500">
-                {event.allow_participant_campaigns
-                  ? "Be the first to create a campaign and personalized graphic connected to this event."
-                  : "The organizer has not published an official campaign for this event yet, and attendee campaigns are disabled."}
-              </p>
-
-              {event.allow_participant_campaigns && (
-                <Link
-                  href={`/events/${event.id}/campaigns/create`}
-                  className="mt-5 inline-flex h-11 items-center justify-center rounded-xl bg-violet-600 px-5 text-sm font-semibold text-white shadow-xs transition hover:bg-violet-700"
-                >
-                  Create the first campaign
-                </Link>
-              )}
-            </div>
-          )}
-        </section>
-
-        {(event.allow_participant_campaigns || isCreator) && (
-          <section className="mt-6 overflow-hidden rounded-3xl border border-violet-200 bg-gradient-to-br from-violet-50 via-white to-purple-50 p-6 shadow-sm sm:p-8">
-            <div className="max-w-3xl">
-              <span className="inline-flex rounded-full bg-violet-100 px-3 py-1 text-xs font-semibold text-violet-800">MAKE IT YOURS</span>
-              <h2 className="mt-3 text-xl font-bold tracking-tight text-slate-950 sm:text-2xl">Your story deserves to be seen.</h2>
-              <p className="mt-2 text-sm leading-6 text-slate-600 sm:text-base">
-                Be part of the movement. Create your own version of a campaign for this event, share your perspective, and inspire others to participate. Every story adds something meaningful to the community.
-              </p>
-              <Link href={"/events/" + event.id + "/campaigns/create"} className="mt-5 inline-flex items-center justify-center gap-2 rounded-full bg-violet-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700">
-                Create your version <Share2 className="h-4 w-4" />
-              </Link>
+          <section className="border-b border-slate-100 py-4">
+            <p className="mb-3 text-sm font-semibold text-[#111b43]">Community</p>
+            <div className="flex items-center gap-3">
+              <AvatarStack eventId={event.id} fallbackCount={event.participant_count} label="attending" />
+              {friendsAttending.length > 0 && <div className="min-w-0 flex-1"><FriendsAttendingBadge friends={friendsAttending} /></div>}
+              <span className="text-lg text-slate-400" aria-hidden="true">›</span>
             </div>
           </section>
-        )}
-      </div>
 
-      <MobileEventActionBar
-        eventId={event.id}
-        eventTitle={event.title}
-        startDate={event.start_at}
-        participationModel={participationModel}
-        externalUrl={externalUrl}
-        isLoggedIn={Boolean(user)}
-        eventStatus={event.status}
-        isSaved={isSaved}
-      />
-    </EventAttendanceProvider>
-  </main>
-);
+          <div className="border-b border-slate-100 py-4">
+            <EventPrimaryAction
+              eventId={event.id}
+              eventTitle={event.title}
+              participationModel={participationModel}
+              externalUrl={externalUrl}
+              isLoggedIn={Boolean(user)}
+              initialStatus={attendanceStatus}
+              eventStatus={event.status}
+              participationConfig={event.participation_config as any}
+              userName={user?.user_metadata?.full_name || user?.user_metadata?.name || ""}
+              userEmail={user?.email || ""}
+            />
+          </div>
+
+          {calendarContent && calendarUrl && <div className="grid grid-cols-2 gap-2 border-b border-slate-100 py-4">
+            <a href={"data:text/calendar;charset=utf-8," + encodeURIComponent(calendarContent)} download={(event.slug || event.id) + ".ics"} className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-medium text-slate-700"><CalendarDays className="h-4 w-4" /> Download .ics</a>
+            <a href={calendarUrl} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-medium text-slate-700"><ExternalLink className="h-4 w-4" /> Google Calendar</a>
+          </div>}
+
+          <nav className="sticky top-0 z-20 -mx-4 mt-2 flex border-b border-slate-100 bg-white/95 px-4 backdrop-blur sm:-mx-7 sm:px-7" aria-label="Event detail sections">
+            <a href="#about-event" className="border-b-2 border-violet-600 px-4 py-3 text-xs font-semibold text-violet-700">About</a>
+            <a href="#event-campaigns" className="px-4 py-3 text-xs font-medium text-slate-500">Campaigns ({campaigns.length})</a>
+            <a href="#related-events" className="px-4 py-3 text-xs font-medium text-slate-500">Related Events ({relatedEvents.length})</a>
+          </nav>
+
+          <section id="about-event" className="scroll-mt-20 pt-5">
+            <h2 className="text-lg font-bold text-[#111b43]">About this event</h2>
+            {event.description ? <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-slate-600 [overflow-wrap:anywhere]">{event.description}</p> : <p className="mt-2 text-sm leading-6 text-slate-500">The organizer has not added an event description yet.</p>}
+          </section>
+
+          <section id="event-campaigns" className="scroll-mt-20 mt-7 border-t border-slate-100 pt-5">
+            <div className="flex items-center justify-between gap-3"><h2 className="text-lg font-bold text-[#111b43]">Campaigns</h2>{(event.allow_participant_campaigns || isCreator) && <Link href={"/events/" + event.id + "/campaigns/create"} className="text-xs font-semibold text-violet-700">Create campaign</Link>}</div>
+            {campaignsUnavailable ? <p className="mt-3 rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Campaigns are temporarily unavailable. Please try again later.</p> : campaigns.length > 0 ? (
+              <div className="mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3">
+                {campaignCards.map((campaign) => <div key={campaign.id} className="w-[min(88vw,370px)] shrink-0 snap-start"><CampaignCard campaign={campaign as unknown as CampaignCardData} layout="horizontal" ctaVariant="participate" showParentEvent={false} showSaveButton={false} showParticipantBadge={false} /></div>)}
+              </div>
+            ) : <div className="mt-3 rounded-xl border border-dashed border-slate-200 px-4 py-6 text-center"><p className="text-sm font-semibold text-slate-800">No published campaigns yet</p><p className="mt-1 text-xs text-slate-500">{event.allow_participant_campaigns ? "Be the first to create a campaign for this event." : "The organizer has not published a campaign for this event yet."}</p>{(event.allow_participant_campaigns || isCreator) && <Link href={"/events/" + event.id + "/campaigns/create"} className="mt-3 inline-flex rounded-full bg-violet-600 px-4 py-2 text-xs font-semibold text-white">Create a campaign</Link>}</div>}
+          </section>
+
+          {relatedEvents.length > 0 && <section id="related-events" className="scroll-mt-20 mt-7 border-t border-slate-100 pt-5">
+            <div className="flex items-center justify-between gap-3"><h2 className="text-lg font-bold text-[#111b43]">Related Events</h2><Link href="/discover" className="text-xs font-semibold text-violet-700">See all ›</Link></div>
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {relatedEvents.map((relatedEvent) => <EventCard key={relatedEvent.id} event={{ ...relatedEvent, event_categories: category ?? null } as Event} />)}
+            </div>
+          </section>}
+        </div>
+
+        <MobileEventActionBar eventId={event.id} eventTitle={event.title} startDate={event.start_at} participationModel={participationModel} externalUrl={externalUrl} isLoggedIn={Boolean(user)} eventStatus={event.status} isSaved={isSaved} />
+      </EventAttendanceProvider>
+    </main>
+  );
 }
