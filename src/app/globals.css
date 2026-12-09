@@ -203,3 +203,144 @@
 .dark [class~="border-violet-100"] {
   border-color: #3b2b58;
 }
+
+
+/* Legacy page surfaces: dark-mode equivalents for existing Tailwind utilities. */
+.dark [class~="bg-white"],
+.dark [class~="bg-white/80"],
+.dark [class~="bg-white/90"],
+.dark [class~="bg-white/95"],
+.dark [class~="bg-neutral-50"],
+.dark [class~="bg-neutral-50/40"],
+.dark [class~="bg-neutral-50/70"],
+.dark [class~="bg-neutral-100"],
+.dark [class~="bg-gray-50"],
+.dark [class~="bg-gray-100"],
+.dark [class~="bg-slate-50"],
+.dark [class~="bg-slate-100"] {
+  background-color: #1c1c24;
+}
+
+.dark [class~="bg-neutral-200"],
+.dark [class~="bg-gray-200"],
+.dark [class~="bg-slate-200"] {
+  background-color: #292933;
+}
+
+.dark [class~="text-neutral-950"],
+.dark [class~="text-neutral-900"],
+.dark [class~="text-neutral-800"],
+.dark [class~="text-gray-950"],
+.dark [class~="text-gray-900"],
+.dark [class~="text-gray-800"],
+.dark [class~="text-slate-950"],
+.dark [class~="text-slate-900"],
+.dark [class~="text-slate-800"] {
+  color: #f4f4f5;
+}
+
+.dark [class~="text-neutral-700"],
+.dark [class~="text-neutral-600"],
+.dark [class~="text-gray-700"],
+.dark [class~="text-gray-600"],
+.dark [class~="text-slate-700"],
+.dark [class~="text-slate-600"] {
+  color: #d4d4d8;
+}
+
+.dark [class~="text-neutral-500"],
+.dark [class~="text-gray-500"],
+.dark [class~="text-slate-500"] {
+  color: #a1a1aa;
+}
+
+.dark [class~="text-neutral-400"],
+.dark [class~="text-gray-400"],
+.dark [class~="text-slate-400"] {
+  color: #a1a1aa;
+}
+
+.dark [class~="border-neutral-100"],
+.dark [class~="border-neutral-200"],
+.dark [class~="border-neutral-300"],
+.dark [class~="border-gray-100"],
+.dark [class~="border-gray-200"],
+.dark [class~="border-gray-300"],
+.dark [class~="border-slate-100"],
+.dark [class~="border-slate-200"],
+.dark [class~="border-slate-300"] {
+  border-color: #343440;
+}
+
+.dark [class~="divide-neutral-100"] > :not([hidden]) ~ :not([hidden]),
+.dark [class~="divide-neutral-200"] > :not([hidden]) ~ :not([hidden]),
+.dark [class~="divide-gray-100"] > :not([hidden]) ~ :not([hidden]),
+.dark [class~="divide-gray-200"] > :not([hidden]) ~ :not([hidden]) {
+  border-color: #343440;
+}
+
+/* Auth and event-builder canvases use custom light hex values. */
+.dark [class~="bg-[#faf9fc]"],
+.dark [class~="bg-[#faf9ff]"] {
+  background-color: #111116;
+}
+
+/* Keep soft brand tints visible without turning them into bright light panels. */
+.dark [class~="bg-violet-50"],
+.dark [class~="bg-violet-50/80"],
+.dark [class~="bg-violet-100"],
+.dark [class~="bg-indigo-50"],
+.dark [class~="bg-purple-50"] {
+  background-color: rgb(124 58 237 / 0.16);
+}
+
+.dark [class~="text-violet-800"],
+.dark [class~="text-violet-700"] {
+  color: #c4b5fd;
+}
+
+.dark [class~="border-violet-100"],
+.dark [class~="border-violet-200"] {
+  border-color: #493568;
+}
+
+/* Neutralize light hero gradients while preserving their original layout and imagery. */
+.dark [class~="from-violet-50"] {
+  --tw-gradient-from: #17131f var(--tw-gradient-from-position);
+  --tw-gradient-to: rgb(23 19 31 / 0) var(--tw-gradient-to-position);
+}
+.dark [class~="via-white"] {
+  --tw-gradient-via: #111116 var(--tw-gradient-via-position);
+}
+.dark [class~="to-white"] {
+  --tw-gradient-to: #111116 var(--tw-gradient-to-position);
+}
+.dark [class~="bg-violet-50/50"] {
+  background-color: rgb(124 58 237 / 0.08);
+}
+
+.dark [class~="hover:bg-white"]:hover,
+.dark [class~="hover:bg-neutral-50"]:hover,
+.dark [class~="hover:bg-neutral-100"]:hover,
+.dark [class~="hover:bg-gray-50"]:hover {
+  background-color: #292933;
+}
+
+.dark input:not([type="checkbox"]):not([type="radio"]),
+.dark textarea,
+.dark select {
+  background-color: #1c1c24;
+  border-color: #3a3a46;
+  color: #f4f4f5;
+}
+
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: #858592;
+}
+
+.dark input:focus,
+.dark textarea:focus,
+.dark select:focus {
+  border-color: #8b5cf6;
+}
