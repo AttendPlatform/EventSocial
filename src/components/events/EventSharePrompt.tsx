@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Check, Loader2, Share2, X } from "lucide-react";
 import { shareEventWithConnectionsAction } from "@/app/actions/social";
 import { useEventAttendance } from "./EventAttendanceProvider";
@@ -20,25 +20,45 @@ export default function EventSharePrompt({
   connections,
 }: EventSharePromptProps) {
   const attendance = useEventAttendance();
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const [isSending, setIsSending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [successCount, setSuccessCount] = useState<number | null>(null);
+  const uniqueConnections = useMemo(() => {
+    const seen = new Set<string>();
+    return connections.filter((connection) => {
+      if (!connection.user_id || seen.has(connection.user_id)) return false;
+      seen.add(connection.user_id);
+      return true;
+    });
+  }, [connections]);
 
+  if (!attendance?.isSharePromptOpen || uniqueConnections.length === 0) {
+    return null;
+  }
+
+  return (
+    <EventSharePromptDialog
+      eventId={eventId}
+      eventTitle={eventTitle}
+      coverImage={coverImage}
+      connections={uniqueConnections}
+      onClose={attendance.closeSharePrompt}
+    />
+  );
+}
+
+function EventSharePromptDialog({
+  eventId,
+  eventTitle,
+  coverImage,
+  connections,
+  onClose,
+}: EventSharePromptProps & { onClose: () => void }) {
   const connectionIds = useMemo(
     () => connections.map((connection) => connection.user_id),
     [connections]
   );
-
-  useEffect(() => {
-    if (attendance?.isSharePromptOpen) {
-      setSelectedIds(connectionIds);
-      setError(null);
-      setSuccessCount(null);
-    }
-  }, [attendance?.isSharePromptOpen, connectionIds]);
-
-  if (!attendance?.isSharePromptOpen || connections.length === 0) return null;
+  const [selectedIds, setSelectedIds] = useState<string[]>(connectionIds);
+  const [isSending, setIsSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [successCount, setSuccessCount] = useState<number | null>(null);
 
   const toggleSelected = (userId: string) => {
     setSelectedIds((current) =>
@@ -52,21 +72,26 @@ export default function EventSharePrompt({
     if (selectedIds.length === 0 || isSending) return;
     setIsSending(true);
     setError(null);
-    const result = await shareEventWithConnectionsAction({
-      eventId,
-      recipientUserIds: selectedIds,
-    });
-    setIsSending(false);
+    try {
+      const result = await shareEventWithConnectionsAction({
+        eventId,
+        recipientUserIds: selectedIds,
+      });
 
-    if (!result.ok) {
-      setError(result.error || "Unable to share this event.");
-      return;
+      if (!result.ok) {
+        setError(result.error || "Unable to share this event.");
+        return;
+      }
+
+      setSuccessCount(result.sharedCount);
+    } catch {
+      setError("Unable to share this event right now.");
+    } finally {
+      setIsSending(false);
     }
-
-    setSuccessCount(result.sharedCount);
   };
 
-  const close = () => attendance.closeSharePrompt();
+  const close = () => onClose();
 
   return (
     <div
