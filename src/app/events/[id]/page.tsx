@@ -672,7 +672,7 @@ export default async function PublicEventPage({
           </div>
 
           {calendarContent && calendarUrl && <div className="grid grid-cols-2 gap-2 border-b border-slate-200 py-4">
-            <a href={"data:text/calendar;charset=utf-8," + encodeURIComponent(calendarContent)} download={(event.slug || event.id) + ".ics"} className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-medium text-slate-700"><CalendarDays className="h-4 w-4" /> Download .ics</a>
+            <a href={"data:text/calendar;charset=utf-8," + encodeURIComponent(calendarContent)} download={`${(event.slug || event.id).replace(/[^a-zA-Z0-9-_]/g, "-")}.ics`} className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-medium text-slate-700"><CalendarDays className="h-4 w-4" /> Download .ics</a>
             <a href={calendarUrl} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-medium text-slate-700"><ExternalLink className="h-4 w-4" /> Google Calendar</a>
           </div>}
 
