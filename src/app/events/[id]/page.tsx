@@ -679,9 +679,9 @@ export default async function PublicEventPage({
           </div>
           </div>
 
-          <nav className="sticky top-0 z-20 -mx-4 mt-2 flex border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:-mx-7 sm:px-7 lg:-mx-12 lg:mt-12 lg:px-12" aria-label="Event detail sections">
-            <a href="#about-event" className="border-b-2 border-violet-600 px-4 py-3 text-xs font-semibold text-violet-700">About</a>
-            <a href="#event-campaigns" className="px-4 py-3 text-xs font-medium text-slate-500">Campaigns ({campaigns.length})</a>
+          <nav className="sticky top-0 z-20 -mx-4 mt-2 flex overflow-x-auto border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:-mx-7 sm:px-7 lg:-mx-12 lg:mt-12 lg:px-12" aria-label="Event detail sections">
+            <a href="#about-event" className="shrink-0 whitespace-nowrap border-b-2 border-violet-600 px-4 py-3 text-xs font-semibold text-violet-700">About</a>
+            <a href="#event-campaigns" className="shrink-0 whitespace-nowrap px-4 py-3 text-xs font-medium text-slate-500">Campaigns ({campaigns.length})</a>
             {relatedEvents.length > 0 && (
               <a href="#related-events" className="px-4 py-3 text-xs font-medium text-slate-500">Related Events ({relatedEvents.length})</a>
             )}
