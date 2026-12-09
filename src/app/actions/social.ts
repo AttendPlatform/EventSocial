@@ -2,7 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { dispatchVisualEventNotification } from "@/lib/notifications/engine";
+import {
+  createServiceClient,
+  dispatchVisualEventNotification,
+} from "@/lib/notifications/engine";
 import {
   disconnectContactDiscovery,
   getSocialAttendanceForEvents,
@@ -233,7 +236,7 @@ export async function shareEventWithConnectionsAction(input: {
       };
     }
 
-    const [{ data: event }, { data: attendance }, connections] = await Promise.all([
+    const [{ data: event }, { data: attendance }, { data: matchingConnections }] = await Promise.all([
       supabase.from("events")
         .select("id, title, cover_image, start_at, city, venue_name, status")
         .eq("id", eventId)
@@ -244,7 +247,10 @@ export async function shareEventWithConnectionsAction(input: {
         .eq("event_id", eventId)
         .eq("user_id", user.id)
         .maybeSingle(),
-      getUserConnections(100),
+      supabase.from("user_connections")
+        .select("connected_user_id")
+        .eq("user_id", user.id)
+        .in("connected_user_id", requestedIds),
     ]);
 
     if (!event) {
@@ -254,17 +260,61 @@ export async function shareEventWithConnectionsAction(input: {
       return { ok: false, sharedCount: 0, error: "Confirm your attendance before sharing this event." };
     }
 
-    const allowedIds = new Set(connections.map((connection) => connection.user_id));
-    const recipientUserIds = requestedIds.filter((id) => allowedIds.has(id));
-    if (recipientUserIds.length === 0) {
+    const allowedIds = new Set((matchingConnections ?? []).map((connection) => connection.connected_user_id));
+    const connectedRecipientIds = requestedIds.filter((id) => allowedIds.has(id));
+    if (connectedRecipientIds.length === 0) {
       return { ok: false, sharedCount: 0, error: "Choose one of your EventSocial connections." };
     }
 
-    const { data: actorProfile } = await supabase
-      .from("profiles")
-      .select("display_name, full_name, username")
-      .eq("id", user.id)
-      .maybeSingle();
+    const serviceClient = createServiceClient();
+    const [
+      { data: blockedByActor },
+      { data: blockedActor },
+      { data: recipientProfiles },
+      { data: actorProfile },
+    ] = await Promise.all([
+      serviceClient
+        .from("profile_blocks")
+        .select("blocked_profile_id")
+        .eq("blocker_id", user.id)
+        .in("blocked_profile_id", connectedRecipientIds),
+      serviceClient
+        .from("profile_blocks")
+        .select("blocker_id")
+        .eq("blocked_profile_id", user.id)
+        .in("blocker_id", connectedRecipientIds),
+      serviceClient
+        .from("profiles")
+        .select("id, allow_social_notifications")
+        .in("id", connectedRecipientIds),
+      supabase
+        .from("profiles")
+        .select("display_name, full_name, username")
+        .eq("id", user.id)
+        .maybeSingle(),
+    ]);
+
+    const blockedIds = new Set<string>([
+      ...(blockedByActor ?? []).map((row) => row.blocked_profile_id),
+      ...(blockedActor ?? []).map((row) => row.blocker_id),
+    ]);
+    const disabledSocialIds = new Set<string>(
+      (recipientProfiles ?? [])
+        .filter((profile) => profile.allow_social_notifications === false)
+        .map((profile) => profile.id)
+    );
+    const recipientUserIds = connectedRecipientIds.filter(
+      (id) => !blockedIds.has(id) && !disabledSocialIds.has(id)
+    );
+
+    if (recipientUserIds.length === 0) {
+      return {
+        ok: false,
+        sharedCount: 0,
+        error: "Selected connections cannot receive event shares right now.",
+      };
+    }
+
     const actorName = actorProfile?.display_name || actorProfile?.full_name ||
       (actorProfile?.username ? `@${actorProfile.username}` : "Someone you know");
 
@@ -280,12 +330,21 @@ export async function shareEventWithConnectionsAction(input: {
       actionLabel: "View event",
       whyRecommended: "A connection shared this event with you",
       recipientUserIds,
-      dedupeKeyPrefix: `event-share-${event.id}-${user.id}-${Date.now()}`,
+      dedupeKeyPrefix: `event-share-${event.id}-${user.id}-${Math.floor(Date.now() / 60000)}`,
       priority: "normal",
       type: "event_shared_by_connection",
       category: "social",
       presentationFormat: "social",
+      supabaseClient: serviceClient,
     });
+
+    if (created.length === 0) {
+      return {
+        ok: false,
+        sharedCount: 0,
+        error: "Selected connections have notifications paused or unavailable right now.",
+      };
+    }
 
     return { ok: true, sharedCount: created.length };
   } catch (error) {
