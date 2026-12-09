@@ -161,7 +161,7 @@ export default function NotificationsPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 self-start sm:self-auto">
+          <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
             <Link
               href="/settings/notifications"
               className="inline-flex items-center gap-1.5 rounded-xl border border-neutral-200 bg-white px-3.5 py-2 text-xs font-medium text-neutral-700 shadow-xs transition hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800"
@@ -184,7 +184,7 @@ export default function NotificationsPage() {
         </div>
 
         {/* Category Filter Pills */}
-        <div className="mb-6 flex items-center gap-2 overflow-x-auto pb-1">
+        <div className="mb-6 flex items-center gap-2 overflow-x-auto pb-2">
           {filterTabs.map((tab) => {
             const isActive = categoryFilter === tab.id;
             return (
@@ -270,9 +270,9 @@ export default function NotificationsPage() {
                       )}
 
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-start justify-between gap-4">
-                          <div className="space-y-1">
-                            <div className="flex items-center gap-2 flex-wrap">
+                        <div className="flex min-w-0 items-start justify-between gap-2 sm:gap-4">
+                          <div className="min-w-0 space-y-1">
+                            <div className="flex flex-wrap items-center gap-2">
                               <h2
                                 className={`text-xs sm:text-sm ${
                                   unread
