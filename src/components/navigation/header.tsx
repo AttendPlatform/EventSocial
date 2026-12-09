@@ -17,7 +17,6 @@ import {
 } from "lucide-react";
 
 import { NotificationBell } from "@/components/notifications/NotificationBell";
-import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { toast } from "@/hooks/use-toast";
 import { createClient } from "@/lib/supabase/client";
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -196,7 +195,6 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <ThemeToggle />
           {user || isLoggingOut ? (
             <>
               <NotificationBell />
