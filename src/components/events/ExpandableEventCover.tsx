@@ -22,6 +22,8 @@ export default function ExpandableEventCover({
   const activeTouchId = useRef<number | null>(null);
   const startY = useRef<number | null>(null);
   const currentPull = useRef(0);
+  const measuredHeight = useRef(0);
+  const settleTimer = useRef<number | null>(null);
 
   const openImage = useCallback(() => setExpanded(true), []);
   const closeImage = useCallback(() => setExpanded(false), []);
@@ -35,12 +37,29 @@ export default function ExpandableEventCover({
     const coverFrame = document.querySelector<HTMLElement>("[data-event-cover-frame]");
     if (!detailSurface || !coverFrame) return;
 
+    const clearSettleTimer = () => {
+      if (settleTimer.current !== null) {
+        window.clearTimeout(settleTimer.current);
+        settleTimer.current = null;
+      }
+    };
+
     const resetPull = () => {
+      const hadPull = currentPull.current > 0;
       activeTouchId.current = null;
       startY.current = null;
       currentPull.current = 0;
       setIsDragging(false);
       setPullDistance(0);
+      clearSettleTimer();
+      if (!hadPull) {
+        setBaseHeight(0);
+        return;
+      }
+      settleTimer.current = window.setTimeout(() => {
+        settleTimer.current = null;
+        setBaseHeight(0);
+      }, 460);
     };
 
     const onTouchStart = (event: TouchEvent) => {
@@ -51,10 +70,11 @@ export default function ExpandableEventCover({
 
       const touch = event.changedTouches[0];
       if (!touch) return;
+      clearSettleTimer();
       activeTouchId.current = touch.identifier;
       startY.current = touch.clientY;
       currentPull.current = 0;
-      setBaseHeight(coverFrame.getBoundingClientRect().height);
+      measuredHeight.current = coverFrame.getBoundingClientRect().height;
     };
 
     const onTouchMove = (event: TouchEvent) => {
@@ -83,6 +103,7 @@ export default function ExpandableEventCover({
       event.preventDefault();
       const resisted = Math.min(MAX_PULL, delta * PULL_RESISTANCE);
       currentPull.current = resisted;
+      setBaseHeight(measuredHeight.current);
       setIsDragging(true);
       setPullDistance(resisted);
     };
@@ -101,6 +122,7 @@ export default function ExpandableEventCover({
     detailSurface.addEventListener("touchcancel", resetPull, { passive: true });
 
     return () => {
+      clearSettleTimer();
       detailSurface.removeEventListener("touchstart", onTouchStart);
       detailSurface.removeEventListener("touchmove", onTouchMove);
       detailSurface.removeEventListener("touchend", onTouchEnd);
@@ -140,6 +162,15 @@ export default function ExpandableEventCover({
         style={{
           height: baseHeight > 0 ? baseHeight + pullDistance : undefined,
           transition: isDragging ? "none" : "height 420ms cubic-bezier(0.2, 0.8, 0.25, 1)",
+        }}
+        onTransitionEnd={(event) => {
+          if (event.propertyName === "height" && !isDragging && pullDistance === 0) {
+            if (settleTimer.current !== null) {
+              window.clearTimeout(settleTimer.current);
+              settleTimer.current = null;
+            }
+            setBaseHeight(0);
+          }
         }}
       >
         <img
