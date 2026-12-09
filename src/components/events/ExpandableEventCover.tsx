@@ -26,9 +26,16 @@ export default function ExpandableEventCover({
   const currentPull = useRef(0);
   const measuredHeight = useRef(0);
   const settleTimer = useRef<number | null>(null);
+  const coverButtonRef = useRef<HTMLButtonElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   const openImage = useCallback(() => setExpanded(true), []);
-  const closeImage = useCallback(() => setExpanded(false), []);
+  const closeImage = useCallback(() => {
+    setExpanded(false);
+    requestAnimationFrame(() => {
+      coverButtonRef.current?.focus();
+    });
+  }, []);
 
   const handleKeyDown = useCallback((event: KeyboardEvent) => {
     if (event.key === "Escape") closeImage();
@@ -171,8 +178,12 @@ export default function ExpandableEventCover({
     window.addEventListener("keydown", handleKeyDown);
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    const focusTimer = window.setTimeout(() => {
+      closeButtonRef.current?.focus();
+    }, 30);
 
     return () => {
+      window.clearTimeout(focusTimer);
       window.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = originalOverflow;
     };
@@ -180,7 +191,7 @@ export default function ExpandableEventCover({
 
   if (!src) {
     return (
-      <div className="flex aspect-[16/7] items-center justify-center rounded-xl bg-gray-100 text-sm text-gray-500">
+      <div className="flex aspect-[16/7] w-full items-center justify-center bg-slate-200 text-sm text-slate-600 lg:aspect-[21/8]">
         No cover photo uploaded
       </div>
     );
@@ -189,6 +200,7 @@ export default function ExpandableEventCover({
   return (
     <>
       <button
+        ref={coverButtonRef}
         type="button"
         onClick={openImage}
         aria-label="Open event cover photo"
@@ -246,6 +258,7 @@ export default function ExpandableEventCover({
             }
           `}</style>
           <button
+            ref={closeButtonRef}
             type="button"
             onClick={closeImage}
             aria-label="Close expanded photo"
