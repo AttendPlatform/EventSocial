@@ -19,9 +19,9 @@ import { createClient } from "@/lib/supabase/server";
 import { getCategory } from "@/lib/utils/home-helpers";
 import { isEventSaved } from "@/services/saved.service";
 import { getUserEventAttendance } from "@/services/attendance.service";
-import { getSocialAttendanceForEvents } from "@/services/social-discovery.service";
+import { getSocialAttendanceForEvents, getUserConnections } from "@/services/social-discovery.service";
 import type { Event } from "@/types/home";
-import type { SocialAttendanceMap } from "@/types/social";
+import type { SocialAttendanceMap, FriendAttendingSummary } from "@/types/social";
 
 import AvatarStack from "@/components/ui/AvatarStack";
 import { FriendsAttendingBadge } from "@/components/social";
@@ -38,6 +38,9 @@ import {
 } from "@/components/events";
 import { isConversionFunnelVisitor } from "@/lib/campaigns/funnel";
 import { getSiteHost, getSiteUrl } from "@/lib/site";
+import EventSharePrompt from "@/components/events/EventSharePrompt";
+import { CampaignCard } from "@/components/campaigns/CampaignCard";
+import type { CampaignCardData } from "@/types/campaigns";
 
 type PageProps = {
   params: Promise<{ id: string }>;
@@ -334,12 +337,13 @@ export default async function PublicEventPage({
   const user = authResult.data?.user ?? null;
   const isCreator = Boolean(user && user.id === event.creator_id);
 
-  const [isSaved, userAttendance, socialAttendanceMap] = await Promise.all([
+  const [isSaved, userAttendance, socialAttendanceMap, shareConnections] = await Promise.all([
     user ? isEventSaved(event.id, user.id) : Promise.resolve(false),
     user ? getUserEventAttendance(event.id, user.id) : Promise.resolve(null),
     user
       ? getSocialAttendanceForEvents(user.id, [event.id])
       : Promise.resolve<SocialAttendanceMap>({}),
+    user ? getUserConnections(50).catch((): FriendAttendingSummary[] => []) : Promise.resolve<FriendAttendingSummary[]>([]),
   ]);
   const friendsAttending = socialAttendanceMap[event.id] ?? [];
 
@@ -439,6 +443,25 @@ export default async function PublicEventPage({
 
   // Campaigns remain separate from event attendance.
   const campaigns = (campaignsResult.data ?? []) as unknown as CampaignRecord[];
+  const campaignCards = campaigns.map((campaign) => ({
+    ...campaign,
+    events: {
+      id: event.id,
+      title: event.title,
+      slug: event.slug,
+      cover_image: event.cover_image,
+      start_at: event.start_at,
+      end_at: event.end_at,
+      venue_name: event.venue_name,
+      address: event.address,
+      city: event.city,
+      state: event.state,
+      country: event.country,
+      is_online: event.is_online,
+      participant_count: event.participant_count,
+      category: category ? { id: category.id, name: category.name, slug: category.slug } : null,
+    },
+  }));
   const campaignsUnavailable = Boolean(campaignsResult.error);
   const eventStructuredData = {
     "@context": "https://schema.org",
@@ -501,9 +524,11 @@ export default async function PublicEventPage({
         participationConfig={event.participation_config as any}
         userName={user?.user_metadata?.full_name || user?.user_metadata?.name || ""}
         userEmail={user?.email || ""}
+        shareConnections={shareConnections}
       >
         <CancelRsvpModal />
         <RegistrationModal />
+        <EventSharePrompt eventId={event.id} eventTitle={event.title} coverImage={event.cover_image} connections={shareConnections} />
         {/* Navigation */}
         <header className="border-b border-neutral-200 bg-white">
         <div className="mx-auto flex h-16 max-w-6xl items-center px-4 sm:px-6">
@@ -706,25 +731,35 @@ export default async function PublicEventPage({
               </div>
 
               <p className="mb-4 text-sm leading-6 text-neutral-700">
-                {locationLabel}
+                {event.is_online ? "Join from wherever you are." : locationLabel}
               </p>
 
-              <MapPreview
-                location={{
-                  venue_name: event.venue_name,
-                  address: event.address,
-                  city: event.city,
-                  state: event.state,
-                  country: event.country,
-                  latitude: event.latitude,
-                  longitude: event.longitude,
-                  place_id: event.location_place_id ?? null,
-                  is_online: event.is_online,
-                  online_url: event.online_url,
-                }}
-                height={280}
-                className="border-neutral-200"
-              />
+              {event.is_online ? (
+                getSafeHttpUrl(event.online_url) ? (
+                  <a href={getSafeHttpUrl(event.online_url)!} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-violet-300 px-4 py-2.5 text-sm font-semibold text-violet-700 transition hover:bg-violet-50">
+                    <ExternalLink className="h-4 w-4" /> View link
+                  </a>
+                ) : (
+                  <p className="rounded-xl bg-neutral-50 px-4 py-3 text-sm text-neutral-500">The organizer has not added an online event link yet.</p>
+                )
+              ) : (
+                <MapPreview
+                  location={{
+                    venue_name: event.venue_name,
+                    address: event.address,
+                    city: event.city,
+                    state: event.state,
+                    country: event.country,
+                    latitude: event.latitude,
+                    longitude: event.longitude,
+                    place_id: event.location_place_id ?? null,
+                    is_online: event.is_online,
+                    online_url: event.online_url,
+                  }}
+                  height={280}
+                  className="border-neutral-200"
+                />
+              )}
             </section>
           </div>
 
@@ -890,77 +925,10 @@ export default async function PublicEventPage({
               </p>
             </div>
           ) : campaigns.length > 0 ? (
-            <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {campaigns.map((campaign) => {
-                const campaignImage = getCampaignImage(campaign);
-
-                return (
-                  <article
-                    key={campaign.id}
-                    className="group relative flex flex-col overflow-hidden rounded-2xl border border-neutral-200/90 bg-white shadow-xs transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-violet-300 hover:shadow-xl hover:shadow-violet-500/10 focus-within:ring-2 focus-within:ring-violet-500 focus-within:ring-offset-2"
-                  >
-                    <Link
-                      href={`/campaign/${campaign.slug}`}
-                      className="flex flex-1 flex-col focus:outline-none"
-                      aria-label={`Explore campaign: ${campaign.title}`}
-                    >
-                      <div className="relative flex aspect-[16/10] items-center justify-center overflow-hidden bg-gradient-to-br from-violet-100 via-white to-violet-200">
-                        {campaignImage ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={campaignImage}
-                            alt={campaign.title}
-                            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                          />
-                        ) : (
-                          <div className="flex flex-col items-center gap-2 text-violet-700">
-                            <ImageIcon className="h-8 w-8 transition-transform duration-300 group-hover:scale-110" />
-                            <span className="text-xs font-medium">
-                              Event campaign
-                            </span>
-                          </div>
-                        )}
-
-                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-
-                        <span className="absolute left-3 top-3 rounded-full border border-white/40 bg-white/90 px-2.5 py-1 text-xs font-semibold text-violet-700 shadow-xs backdrop-blur-md">
-                          Campaign
-                        </span>
-
-                        {(campaign.generations > 0 || campaign.participants > 0) && (
-                          <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full border border-black/10 bg-black/60 px-2.5 py-1 text-xs font-medium text-white shadow-xs backdrop-blur-md">
-                            <Users className="h-3 w-3" />
-                            {campaign.generations > 0 ? campaign.generations : campaign.participants} shared
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="flex flex-1 flex-col p-4">
-                        <h3 className="line-clamp-2 font-semibold text-neutral-900 transition-colors duration-200 group-hover:text-violet-700">
-                          {campaign.title}
-                        </h3>
-
-                        {campaign.description && (
-                          <p className="mt-2 line-clamp-2 text-sm leading-6 text-neutral-600">
-                            {campaign.description}
-                          </p>
-                        )}
-
-                        <div className="mt-auto flex items-center justify-between border-t border-neutral-100 pt-3 text-xs text-neutral-500">
-                          <span className="inline-flex items-center gap-1.5 font-medium">
-                            <Users className="h-3.5 w-3.5 text-neutral-400" />
-                            {campaign.participants ?? 0} participants
-                          </span>
-                          <span className="inline-flex items-center gap-1 font-semibold text-violet-700 transition-transform duration-200 group-hover:translate-x-0.5">
-                            Explore
-                            <ExternalLink className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
-                          </span>
-                        </div>
-                      </div>
-                    </Link>
-                  </article>
-                );
-              })}
+            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {campaignCards.map((campaign) => (
+                <CampaignCard key={campaign.id} campaign={campaign as unknown as CampaignCardData} layout="horizontal" ctaVariant="participate" showParentEvent={false} showSaveButton={false} showParticipantBadge={false} />
+              ))}
             </div>
           ) : isCreator ? (
             <div className="mt-5 rounded-2xl border-2 border-dashed border-violet-200 bg-gradient-to-b from-violet-50/60 to-white px-5 py-10 text-center sm:px-8">
@@ -1041,6 +1009,21 @@ export default async function PublicEventPage({
             </div>
           )}
         </section>
+
+        {(event.allow_participant_campaigns || isCreator) && (
+          <section className="mt-6 overflow-hidden rounded-3xl border border-violet-200 bg-gradient-to-br from-violet-50 via-white to-purple-50 p-6 shadow-sm sm:p-8">
+            <div className="max-w-3xl">
+              <span className="inline-flex rounded-full bg-violet-100 px-3 py-1 text-xs font-semibold text-violet-800">MAKE IT YOURS</span>
+              <h2 className="mt-3 text-xl font-bold tracking-tight text-slate-950 sm:text-2xl">Your story deserves to be seen.</h2>
+              <p className="mt-2 text-sm leading-6 text-slate-600 sm:text-base">
+                Be part of the movement. Create your own version of a campaign for this event, share your perspective, and inspire others to participate. Every story adds something meaningful to the community.
+              </p>
+              <Link href={"/events/" + event.id + "/campaigns/create"} className="mt-5 inline-flex items-center justify-center gap-2 rounded-full bg-violet-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700">
+                Create your version <Share2 className="h-4 w-4" />
+              </Link>
+            </div>
+          </section>
+        )}
       </div>
 
       <MobileEventActionBar
