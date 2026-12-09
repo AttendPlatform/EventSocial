@@ -59,7 +59,7 @@ export function CampaignCard({
     return (
       <article
         onClick={onClick}
-        className={`group relative flex flex-row overflow-hidden rounded-2xl border border-neutral-200 bg-white p-2.5 sm:p-3 shadow-sm transition-all duration-300 hover:border-violet-300 hover:shadow-md ${className}`}
+        className={`group relative flex flex-row overflow-hidden rounded-2xl border border-neutral-200 bg-white p-2.5 shadow-sm transition-all duration-300 hover:border-violet-300 hover:shadow-md dark:border-neutral-800 dark:bg-neutral-900 sm:p-3 ${className}`}
       >
         {/* LEFT COLUMN: ARTWORK PREVIEW */}
         <div className="relative aspect-square w-28 sm:w-44 md:w-52 shrink-0 overflow-hidden rounded-xl bg-violet-800">
@@ -105,14 +105,14 @@ export function CampaignCard({
         {/* RIGHT COLUMN: DETAILS & ACTIONS */}
         <div className="flex min-w-0 flex-1 flex-col justify-between pl-2.5 sm:pl-4">
           <div>
-            <h3 className="line-clamp-1 sm:line-clamp-2 font-serif text-xs sm:text-base font-bold leading-snug text-neutral-900 group-hover:text-violet-700">
+            <h3 className="line-clamp-1 sm:line-clamp-2 font-serif text-xs sm:text-base font-bold leading-snug text-neutral-900 group-hover:text-violet-700 dark:text-neutral-100 dark:group-hover:text-violet-300">
               <Link href={`/campaign/${campaign.slug}`} className="hover:underline">
                 {campaign.title}
               </Link>
             </h3>
 
             {descriptionText && (
-              <p className="mt-1 line-clamp-2 text-[10px] sm:text-xs leading-4 sm:leading-5 text-neutral-500">
+              <p className="mt-1 line-clamp-2 text-[10px] sm:text-xs leading-4 sm:leading-5 text-neutral-500 dark:text-neutral-400">
                 {descriptionText}
               </p>
             )}
@@ -139,7 +139,7 @@ export function CampaignCard({
           </div>
 
           {/* FOOTER: ATTENDEES/PARTICIPANTS + PARTICIPATE CTA */}
-          <div className="mt-2 sm:mt-3 flex items-center justify-between gap-1.5 border-t border-neutral-100 pt-1.5 sm:pt-2.5">
+          <div className="mt-2 sm:mt-3 flex items-center justify-between gap-1.5 border-t border-neutral-100 pt-1.5 sm:pt-2.5 dark:border-neutral-800">
             <div className="min-w-0 flex-1">
               {parentEvent?.id ? (
                 <AvatarStack
@@ -171,10 +171,10 @@ export function CampaignCard({
   return (
     <article
       onClick={onClick}
-      className={`group relative flex flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-violet-300 hover:shadow-xl hover:shadow-violet-500/10 focus-within:ring-2 focus-within:ring-violet-500 focus-within:ring-offset-2 ${className}`}
+      className={`group relative flex flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-violet-300 hover:shadow-xl hover:shadow-violet-500/10 focus-within:ring-2 dark:border-neutral-800 dark:bg-neutral-900 focus-within:ring-violet-500 focus-within:ring-offset-2 ${className}`}
     >
       {/* ARTWORK PREVIEW */}
-      <div className="relative aspect-square w-full overflow-hidden bg-neutral-100">
+      <div className="relative aspect-square w-full overflow-hidden bg-neutral-100 dark:bg-neutral-800">
         <Link
           href={`/campaign/${campaign.slug}`}
           className="block h-full w-full"
@@ -190,7 +190,7 @@ export function CampaignCard({
               className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
             />
           ) : (
-            <div className="flex h-full items-center justify-center bg-gradient-to-br from-violet-50 via-white to-violet-100">
+            <div className="flex h-full items-center justify-center bg-gradient-to-br from-violet-50 via-white to-violet-100 dark:from-violet-950 dark:via-neutral-900 dark:to-violet-900">
               <Sparkles className="h-10 w-10 text-violet-300" />
             </div>
           )}
@@ -236,7 +236,7 @@ export function CampaignCard({
 
         {/* EXPLICIT PARENT EVENT LINK */}
         {showParentEvent && parentEvent && (
-          <div className="mt-2 flex items-center gap-1.5 text-xs text-neutral-600">
+          <div className="mt-2 flex items-center gap-1.5 text-xs text-neutral-600 dark:text-neutral-300">
             <span className="font-medium text-neutral-400">For:</span>
             <Link
               href={`/events/${parentEvent.id}`}
