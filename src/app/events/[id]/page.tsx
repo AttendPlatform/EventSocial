@@ -596,7 +596,7 @@ export default async function PublicEventPage({
                 <SaveButton targetId={event.id} targetType="event" initialSaved={isSaved} />
               </div>
             </div>
-            {event.description && <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-[1.6] text-slate-600 sm:text-base lg:mt-5 lg:max-w-2xl lg:text-base lg:leading-7">{event.description}</p>}
+            {event.description && <p className="mt-3 line-clamp-3 whitespace-pre-wrap break-words text-sm leading-[1.6] text-slate-600 sm:text-base lg:mt-5 lg:max-w-2xl lg:text-base lg:leading-7">{event.description}</p>}
             {isCreator && <Link href={"/dashboard/events/" + event.id} className="mt-2 inline-flex rounded-full border border-violet-200 px-3 py-1.5 text-xs font-semibold text-violet-700">Manage event</Link>}
             <div className="mt-4">
               <p className="mb-2 text-xs font-medium text-slate-500">Organized by</p>
