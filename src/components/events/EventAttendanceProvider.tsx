@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { useRouter } from "next/navigation";
+import type { FriendAttendingSummary } from "@/types/social";
 import { toggleAttendanceAction } from "@/app/actions/attendance";
 import { completeAbandonedActionAction } from "@/app/actions/abandoned-actions";
 import { invalidateAttendeeCache } from "@/components/ui/AvatarStack";
@@ -45,6 +46,8 @@ interface EventAttendanceContextValue {
   participationConfig?: Record<string, unknown> | null;
   userName?: string;
   userEmail?: string;
+  isSharePromptOpen: boolean;
+  closeSharePrompt: () => void;
   openCancelModal: (trigger?: HTMLElement | null) => void;
   closeCancelModal: () => void;
   openRegistrationModal: () => void;
@@ -68,6 +71,7 @@ export interface EventAttendanceProviderProps {
   participationConfig?: Record<string, unknown> | null;
   userName?: string;
   userEmail?: string;
+  shareConnections?: FriendAttendingSummary[];
   children: ReactNode;
 }
 
@@ -82,6 +86,7 @@ export function EventAttendanceProvider({
   participationConfig,
   userName = "",
   userEmail = "",
+  shareConnections = [],
   children,
 }: EventAttendanceProviderProps) {
   const [status, setStatus] = useState<AttendanceStatus>(initialStatus);
@@ -89,6 +94,7 @@ export function EventAttendanceProvider({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
   const [isRegistrationModalOpen, setIsRegistrationModalOpen] = useState(false);
+  const [isSharePromptOpen, setIsSharePromptOpen] = useState(false);
   const [triggerElement, setTriggerElement] = useState<HTMLElement | null>(null);
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
@@ -102,6 +108,14 @@ export function EventAttendanceProvider({
     status === "attending" ||
     status === "registered" ||
     status === "ticketed";
+
+  const maybeOpenSharePrompt = useCallback(() => {
+    if (shareConnections.length > 0) setIsSharePromptOpen(true);
+  }, [shareConnections.length]);
+
+  const closeSharePrompt = useCallback(() => {
+    setIsSharePromptOpen(false);
+  }, []);
 
   const openCancelModal = useCallback((trigger?: HTMLElement | null) => {
     if (trigger) {
@@ -123,47 +137,61 @@ export function EventAttendanceProvider({
   useEffect(() => {
     if (!isLoggedIn || typeof window === "undefined") return;
 
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("resumeRegistration") === "1" && !isAttending) {
-      setIsRegistrationModalOpen(true);
-    }
-
+    let cancelled = false;
+    const url = new URL(window.location.href);
+    const shouldResumeRegistration =
+      url.searchParams.get("resumeRegistration") === "1" && !isAttending;
     const urlIntent = parseGuestIntentFromSearch(window.location.search);
     const storedIntent = getGuestIntent();
     const action =
       urlIntent || (storedIntent?.eventId === eventId ? storedIntent.action : null);
 
-    if (!action) return;
+    if (!shouldResumeRegistration && !action) return;
 
-    clearGuestIntent();
-    if (urlIntent) {
-      const url = new URL(window.location.href);
+    if (action) clearGuestIntent();
+    if (shouldResumeRegistration || urlIntent) {
+      url.searchParams.delete("resumeRegistration");
       url.searchParams.delete("intent");
       window.history.replaceState({}, "", url.pathname + (url.search ? url.search : ""));
     }
 
-    if (action === "register") {
-      if (status !== "registered") {
+    queueMicrotask(() => {
+      if (cancelled) return;
+
+      if (shouldResumeRegistration) {
         setIsRegistrationModalOpen(true);
       }
-    } else if (action === "attend") {
-      if (status !== "attending" && status !== "registered" && status !== "ticketed") {
-        setStatus("attending");
-        startTransition(async () => {
-          const pathname = window.location.pathname;
-          const result = await toggleAttendanceAction(eventId, pathname);
-          if (result.error || !result.status) {
-            setStatus("none");
-            setErrorMessage(result.error ?? "Failed to complete attendance.");
-            return;
-          }
-          setStatus(result.status);
-          invalidateAttendeeCache(eventId);
-          router.refresh();
-        });
+
+      if (action === "register") {
+        if (status !== "registered") {
+          setIsRegistrationModalOpen(true);
+        }
+      } else if (action === "attend") {
+        if (status !== "attending" && status !== "registered" && status !== "ticketed") {
+          setStatus("attending");
+          startTransition(async () => {
+            const pathname = window.location.pathname;
+            const result = await toggleAttendanceAction(eventId, pathname);
+            if (result.error || !result.status) {
+              setStatus("none");
+              setErrorMessage(result.error ?? "Failed to complete attendance.");
+              return;
+            }
+            setStatus(result.status);
+            if (result.status === "attending") {
+              maybeOpenSharePrompt();
+            }
+            invalidateAttendeeCache(eventId);
+            router.refresh();
+          });
+        }
       }
-    }
-  }, [eventId, isAttending, isLoggedIn, router, status]);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [eventId, isAttending, isLoggedIn, maybeOpenSharePrompt, router, status]);
 
   const closeRegistrationModal = useCallback(() => {
     setIsRegistrationModalOpen(false);
@@ -172,13 +200,14 @@ export function EventAttendanceProvider({
   const handleRegistrationSuccess = useCallback(() => {
     setStatus("registered");
     setIsRegistrationModalOpen(false);
+    maybeOpenSharePrompt();
     invalidateAttendeeCache(eventId);
     void completeAbandonedActionAction({
       actionType: "incomplete_registration",
       eventId,
     });
     router.refresh();
-  }, [eventId, router]);
+  }, [eventId, maybeOpenSharePrompt, router]);
 
   const handleToggleRSVP = useCallback(
     (trigger?: HTMLElement | null) => {
@@ -223,11 +252,14 @@ export function EventAttendanceProvider({
         }
 
         setStatus(result.status);
+        if (result.status === "attending") {
+          maybeOpenSharePrompt();
+        }
         invalidateAttendeeCache(eventId);
         router.refresh();
       });
     },
-    [eventId, isAttending, isLoggedIn, isPending, openCancelModal, openRegistrationModal, participationModel, router, status]
+    [eventId, isAttending, isLoggedIn, isPending, maybeOpenSharePrompt, openCancelModal, openRegistrationModal, participationModel, router, status]
   );
 
   const handleConfirmCancel = useCallback(() => {
@@ -275,6 +307,8 @@ export function EventAttendanceProvider({
         errorMessage,
         isCancelModalOpen,
         isRegistrationModalOpen,
+        isSharePromptOpen,
+        closeSharePrompt,
         triggerElement,
         participationConfig,
         userName,
