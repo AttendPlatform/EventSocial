@@ -22,6 +22,7 @@ export default function ExpandableEventCover({
   const startY = useRef<number | null>(null);
   const currentPull = useRef(0);
   const activePointer = useRef<number | null>(null);
+  const suppressClick = useRef(false);
 
   const openImage = useCallback(() => {
     setPullDistance(0);
@@ -48,6 +49,7 @@ export default function ExpandableEventCover({
   const handlePointerMove = useCallback((event: React.PointerEvent<HTMLButtonElement>) => {
     if (activePointer.current !== event.pointerId || startY.current === null) return;
     const delta = event.clientY - startY.current;
+    if (Math.abs(delta) > 8) suppressClick.current = true;
     if (delta <= 0) {
       currentPull.current = 0;
       setPullDistance(0);
@@ -108,7 +110,14 @@ export default function ExpandableEventCover({
     <>
       <button
         type="button"
-        onClick={openImage}
+        onClick={(event) => {
+          if (suppressClick.current) {
+            suppressClick.current = false;
+            event.preventDefault();
+            return;
+          }
+          openImage();
+        }}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
