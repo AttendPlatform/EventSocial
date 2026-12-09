@@ -589,7 +589,7 @@ export default async function PublicEventPage({
         <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-8">
           <div className="min-w-0 space-y-6">
             {/* Organizer */}
-            <section className="rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6">
+            <section className="rounded-2xl border border-neutral-300 bg-white p-5 sm:p-6">
               <p className="mb-4 text-xs font-semibold uppercase tracking-wider text-neutral-500">
                 Organized by
               </p>
@@ -645,7 +645,7 @@ export default async function PublicEventPage({
             </section>
 
             {/* Quick actions */}
-            <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-neutral-200 bg-white p-4">
+            <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-neutral-300 bg-white p-4">
               <div>
                 <h2 className="font-semibold">Share the experience</h2>
                 <p className="mt-1 text-sm text-neutral-500">
@@ -730,7 +730,7 @@ export default async function PublicEventPage({
 
           {/* Event information sidebar */}
           <aside className="min-w-0 space-y-5 lg:sticky lg:top-6">
-            <section className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm sm:p-6">
+            <section className="rounded-2xl border border-neutral-300 bg-white p-5 shadow-sm sm:p-6">
               <p className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
                 Event details
               </p>
@@ -787,7 +787,7 @@ export default async function PublicEventPage({
                 </div>
               </div>
 
-              <div className="mt-6 border-t border-neutral-100 pt-5">
+              <div className="mt-6 border-t border-neutral-200 pt-5">
                 <EventPrimaryAction
                   eventId={event.id}
                   eventTitle={event.title}
