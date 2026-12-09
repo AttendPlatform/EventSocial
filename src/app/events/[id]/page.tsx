@@ -9,6 +9,7 @@ import {
   ExternalLink,
   Globe2,
   MapPin,
+  Share2,
 } from "lucide-react";
 
 import { createClient } from "@/lib/supabase/server";
