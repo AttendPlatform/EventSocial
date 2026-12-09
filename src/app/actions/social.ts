@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { dispatchVisualEventNotification } from "@/lib/notifications/engine";
 import {
   disconnectContactDiscovery,
   getSocialAttendanceForEvents,
@@ -187,5 +188,89 @@ export async function getSocialAttendanceForEventsAction(
     return { ok: true, attendance };
   } catch {
     return { ok: false, attendance: {} };
+  }
+}
+
+
+export async function shareEventWithConnectionsAction(input: {
+  eventId: string;
+  recipientUserIds: string[];
+}): Promise<{ ok: boolean; sharedCount: number; error?: string }> {
+  try {
+    const supabase = await createClient();
+    const { data: { user }, error: authError } = await supabase.auth.getUser();
+    if (authError || !user) {
+      return { ok: false, sharedCount: 0, error: "Please sign in to share this event." };
+    }
+
+    const eventId = input?.eventId?.trim();
+    const requestedIds = Array.isArray(input?.recipientUserIds)
+      ? Array.from(new Set(input.recipientUserIds.filter((id) => typeof id === "string")))
+      : [];
+    if (!eventId || requestedIds.length === 0 || requestedIds.length > 30) {
+      return { ok: false, sharedCount: 0, error: "Choose at least one connection to share with." };
+    }
+
+    const [{ data: event }, { data: attendance }, connections] = await Promise.all([
+      supabase.from("events")
+        .select("id, title, cover_image, start_at, city, venue_name, status")
+        .eq("id", eventId)
+        .eq("status", "published")
+        .maybeSingle(),
+      supabase.from("event_participants")
+        .select("status")
+        .eq("event_id", eventId)
+        .eq("user_id", user.id)
+        .maybeSingle(),
+      getUserConnections(100),
+    ]);
+
+    if (!event) {
+      return { ok: false, sharedCount: 0, error: "This event is no longer available." };
+    }
+    if (!attendance || !["attending", "registered", "ticketed", "attended"].includes(attendance.status)) {
+      return { ok: false, sharedCount: 0, error: "Confirm your attendance before sharing this event." };
+    }
+
+    const allowedIds = new Set(connections.map((connection) => connection.user_id));
+    const recipientUserIds = requestedIds.filter((id) => allowedIds.has(id));
+    if (recipientUserIds.length === 0) {
+      return { ok: false, sharedCount: 0, error: "Choose one of your EventSocial connections." };
+    }
+
+    const { data: actorProfile } = await supabase
+      .from("profiles")
+      .select("display_name, full_name, username")
+      .eq("id", user.id)
+      .maybeSingle();
+    const actorName = actorProfile?.display_name || actorProfile?.full_name ||
+      (actorProfile?.username ? `@${actorProfile.username}` : "Someone you know");
+
+    const created = await dispatchVisualEventNotification({
+      eventId: event.id,
+      eventTitle: event.title,
+      coverImage: event.cover_image,
+      shortDescription: `${actorName} shared this event with you.`,
+      startAt: event.start_at,
+      city: event.city,
+      venueName: event.venue_name,
+      actionUrl: `/events/${event.id}`,
+      actionLabel: "View event",
+      whyRecommended: "A connection shared this event with you",
+      recipientUserIds,
+      dedupeKeyPrefix: `event-share-${event.id}-${user.id}-${Date.now()}`,
+      priority: "normal",
+      type: "event_shared_by_connection",
+      category: "social",
+      presentationFormat: "social",
+    });
+
+    return { ok: true, sharedCount: created.length };
+  } catch (error) {
+    return {
+      ok: false,
+      sharedCount: 0,
+      error: extractErrorMessage(error, "Unable to share this event right now."),
+    };
   }
 }
