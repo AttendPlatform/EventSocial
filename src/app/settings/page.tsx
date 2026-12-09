@@ -10,6 +10,7 @@ import {
   Loader2,
   Lock,
   Mail,
+  Monitor,
   Shield,
   User,
 } from "lucide-react";
@@ -22,7 +23,7 @@ export default function SettingsPage() {
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [activeTab, setActiveTab] = useState<"account" | "notifications" | "security">("account");
+  const [activeTab, setActiveTab] = useState<"account" | "notifications" | "security" | "appearance">("account");
   const [userId, setUserId] = useState<string | null>(null);
   const [email, setEmail] = useState("");
   const [fullName, setFullName] = useState("");
@@ -72,12 +73,12 @@ export default function SettingsPage() {
 
   if (loading) return <div className="flex min-h-screen items-center justify-center bg-neutral-50 dark:bg-neutral-950"><Loader2 className="h-6 w-6 animate-spin text-violet-600" /></div>;
 
-  const tabClass = (tab: "account" | "notifications" | "security") => `flex items-center gap-2.5 rounded-xl px-4 py-2.5 text-sm font-semibold transition ${activeTab === tab ? "bg-violet-600 text-white" : "text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800"}`;
+  const tabClass = (tab: "account" | "notifications" | "security" | "appearance") => `flex shrink-0 items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold transition sm:px-4 sm:text-sm ${activeTab === tab ? "bg-violet-600 text-white shadow-sm" : "text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800"}`;
   const fieldClass = "mt-1.5 w-full rounded-xl border border-neutral-200 bg-white px-4 py-2.5 text-sm text-neutral-900 outline-none focus:border-violet-600 focus:ring-1 focus:ring-violet-600 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100";
   const cardClass = "space-y-6 rounded-3xl border border-neutral-200 bg-white p-6 shadow-sm dark:border-neutral-800 dark:bg-neutral-900";
 
   return (
-    <main className="min-h-screen bg-neutral-50 pb-16 dark:bg-neutral-950">
+    <main className="min-h-screen bg-neutral-50 pb-16 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
       <header className="sticky top-0 z-40 border-b border-neutral-200 bg-white/90 backdrop-blur dark:border-neutral-800 dark:bg-neutral-950/90">
         <div className="mx-auto flex h-16 max-w-4xl items-center justify-between px-5">
           <Link href="/profile" className="flex items-center gap-2 text-sm font-semibold text-neutral-600 hover:text-neutral-900 dark:text-neutral-300 dark:hover:text-white"><ArrowLeft className="h-4 w-4" /> Back to Profile</Link>
@@ -85,16 +86,16 @@ export default function SettingsPage() {
         </div>
       </header>
 
-      <div className="mx-auto max-w-4xl space-y-6 px-5 pt-8">
-        <ThemePreferenceControl />
-        <div className="grid gap-8 md:grid-cols-4">
-          <nav className="flex flex-row gap-1 md:flex-col">
+      <div className="mx-auto max-w-4xl space-y-6 px-4 pt-6 sm:px-5 sm:pt-8">
+        <div className="grid gap-5 md:grid-cols-[190px_minmax(0,1fr)] md:gap-8">
+          <nav aria-label="Settings sections" className="-mx-1 flex min-w-0 gap-1 overflow-x-auto px-1 pb-1 md:mx-0 md:flex-col md:overflow-visible md:px-0">
             <button onClick={() => setActiveTab("account")} className={tabClass("account")}><User className="h-4 w-4" /> Account</button>
             <button onClick={() => setActiveTab("notifications")} className={tabClass("notifications")}><Bell className="h-4 w-4" /> Notifications</button>
             <button onClick={() => setActiveTab("security")} className={tabClass("security")}><Shield className="h-4 w-4" /> Security</button>
+            <button onClick={() => setActiveTab("appearance")} className={tabClass("appearance")}><Monitor className="h-4 w-4" /> Appearance</button>
           </nav>
 
-          <div className="md:col-span-3">
+          <div className="min-w-0">
             {activeTab === "account" && (
               <form onSubmit={handleSaveProfile} className={cardClass}>
                 <div><h2 className="text-lg font-bold text-neutral-900 dark:text-neutral-100">Account Preferences</h2><p className="text-xs text-neutral-500 dark:text-neutral-400">Manage your basic account identity details.</p></div>
@@ -116,6 +117,8 @@ export default function SettingsPage() {
                 </div>
               </div>
             )}
+
+            {activeTab === "appearance" && <ThemePreferenceControl />}
 
             {activeTab === "security" && (
               <form onSubmit={handleUpdatePassword} className={cardClass}>
