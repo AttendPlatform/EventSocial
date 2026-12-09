@@ -38,6 +38,7 @@ import type { CampaignCardData } from "@/types/campaigns";
 import EventSharePrompt from "@/components/events/EventSharePrompt";
 import EventCard from "@/components/home/EventCard";
 import SaveButton from "@/components/ui/SaveButton";
+import ShareButton from "@/components/ui/ShareButton";
 
 type PageProps = {
   params: Promise<{ id: string }>;
@@ -587,7 +588,10 @@ export default async function PublicEventPage({
             {category?.name && <span className="inline-flex rounded-full bg-violet-100 px-3 py-1 text-xs font-semibold text-violet-800">{category.name}</span>}
             <div className="mt-3 flex items-start justify-between gap-3">
               <h1 className="min-w-0 flex-1 text-[25px] font-bold leading-tight tracking-tight text-[#111b43] sm:text-3xl lg:text-4xl lg:leading-[1.08] xl:text-[2.75rem]">{event.title}</h1>
-              <div className="shrink-0 pt-0.5">
+              <div className="flex shrink-0 items-center gap-2 pt-0.5">
+                <div className="hidden lg:inline-flex">
+                  <ShareButton title={event.title} path={`/events/${event.id}`} sourceType="event" />
+                </div>
                 <SaveButton targetId={event.id} targetType="event" initialSaved={isSaved} />
               </div>
             </div>
@@ -648,7 +652,6 @@ export default async function PublicEventPage({
             <div className="flex items-center gap-3">
               <AvatarStack eventId={event.id} fallbackCount={event.participant_count} label="attending" />
               {friendsAttending.length > 0 && <div className="min-w-0 flex-1"><FriendsAttendingBadge friends={friendsAttending} /></div>}
-              <span className="text-lg text-slate-400" aria-hidden="true">›</span>
             </div>
           </section>
 
@@ -678,7 +681,9 @@ export default async function PublicEventPage({
           <nav className="sticky top-0 z-20 -mx-4 mt-2 flex border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:-mx-7 sm:px-7 lg:-mx-12 lg:mt-12 lg:px-12" aria-label="Event detail sections">
             <a href="#about-event" className="border-b-2 border-violet-600 px-4 py-3 text-xs font-semibold text-violet-700">About</a>
             <a href="#event-campaigns" className="px-4 py-3 text-xs font-medium text-slate-500">Campaigns ({campaigns.length})</a>
-            <a href="#related-events" className="px-4 py-3 text-xs font-medium text-slate-500">Related Events ({relatedEvents.length})</a>
+            {relatedEvents.length > 0 && (
+              <a href="#related-events" className="px-4 py-3 text-xs font-medium text-slate-500">Related Events ({relatedEvents.length})</a>
+            )}
           </nav>
 
           <section id="about-event" className="scroll-mt-20 pt-5">
