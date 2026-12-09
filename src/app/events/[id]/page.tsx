@@ -450,9 +450,10 @@ export default async function PublicEventPage({
   const startDate = new Date(event.start_at);
   const validStartDate = !Number.isNaN(startDate.getTime());
   const endDate = event.end_at ? new Date(event.end_at) : null;
+  const hasValidEndDate = Boolean(endDate && !Number.isNaN(endDate.getTime()));
 
   const calendarEnd =
-    endDate && !Number.isNaN(endDate.getTime())
+    hasValidEndDate
       ? endDate
       : validStartDate
         ? new Date(startDate.getTime() + 2 * 60 * 60 * 1000)
@@ -623,7 +624,7 @@ export default async function PublicEventPage({
           <section className="space-y-4 border-b border-slate-200 py-4 lg:pt-1">
             <div className="flex items-center gap-3">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-violet-50 text-violet-700"><CalendarDays className="h-5 w-5" /></div>
-              <div className="min-w-0"><p className="text-sm font-semibold text-[#111b43]">{formatDate(event.start_at)}</p><p className="mt-0.5 text-xs text-slate-500">{formatTime(event.start_at)}{event.end_at ? " – " + formatTime(event.end_at) : ""}</p></div>
+              <div className="min-w-0"><p className="text-sm font-semibold text-[#111b43]">{formatDate(event.start_at)}</p><p className="mt-0.5 text-xs text-slate-500">{formatTime(event.start_at)}{hasValidEndDate ? " - " + formatTime(event.end_at) : ""}</p></div>
             </div>
             <div className="flex items-center gap-3">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-violet-50 text-violet-700">{event.is_online ? <Globe2 className="h-5 w-5" /> : <MapPin className="h-5 w-5" />}</div>
