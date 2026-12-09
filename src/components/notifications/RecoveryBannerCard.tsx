@@ -42,17 +42,17 @@ export function RecoveryBannerCard({
   };
 
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-violet-200 bg-violet-50/70 p-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-3 rounded-2xl border border-violet-200 bg-violet-50/70 p-4 dark:border-violet-500/30 dark:bg-violet-500/10 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 items-start gap-3">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-100 text-violet-700">
           <FileEdit className="h-5 w-5" />
         </div>
 
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-neutral-950">
+          <p className="text-sm font-semibold text-neutral-950 dark:text-neutral-100">
             {action.draft_title || copy.title}
           </p>
-          <p className="mt-0.5 text-sm text-neutral-600">{copy.message}</p>
+          <p className="mt-0.5 text-sm text-neutral-600 dark:text-neutral-300">{copy.message}</p>
         </div>
       </div>
 
@@ -70,7 +70,7 @@ export function RecoveryBannerCard({
           onClick={handleDismiss}
           disabled={dismissing}
           aria-label="Dismiss reminder"
-          className="inline-flex items-center gap-1 rounded-xl border border-neutral-200 bg-white px-2.5 py-2 text-xs font-medium text-neutral-600 transition hover:bg-neutral-50 hover:text-neutral-900 disabled:opacity-50"
+          className="inline-flex items-center gap-1 rounded-xl border border-neutral-200 bg-white px-2.5 py-2 text-xs font-medium text-neutral-600 transition hover:bg-neutral-50 hover:text-neutral-900 disabled:opacity-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white"
         >
           <X className="h-3.5 w-3.5" />
           Dismiss
