@@ -130,14 +130,14 @@ export default function NotificationsPage() {
   ] as const;
 
   return (
-    <main className="min-h-screen bg-neutral-50/50">
+    <main data-notifications-page className="min-h-screen bg-neutral-50/50 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
       <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
         {/* Header Section */}
         <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <Link
               href="/"
-              className="mb-4 inline-flex items-center gap-2 text-xs font-medium text-neutral-500 hover:text-neutral-900 transition"
+              className="mb-4 inline-flex items-center gap-2 text-xs font-medium text-neutral-500 transition hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
             >
               <ArrowLeft className="h-4 w-4" />
               Back to dashboard
@@ -149,10 +149,10 @@ export default function NotificationsPage() {
               </div>
 
               <div>
-                <h1 className="text-2xl font-bold tracking-tight text-neutral-900">
+                <h1 className="text-2xl font-bold tracking-tight text-neutral-900 dark:text-neutral-100">
                   Notifications
                 </h1>
-                <p className="text-xs text-neutral-500">
+                <p className="text-xs text-neutral-500 dark:text-neutral-400">
                   {unreadCount > 0
                     ? `${unreadCount} unread notification${unreadCount === 1 ? "" : "s"}`
                     : "You're all caught up"}
@@ -164,7 +164,7 @@ export default function NotificationsPage() {
           <div className="flex items-center gap-2 self-start sm:self-auto">
             <Link
               href="/settings/notifications"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-neutral-200 bg-white px-3.5 py-2 text-xs font-medium text-neutral-700 shadow-xs transition hover:bg-neutral-50"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-neutral-200 bg-white px-3.5 py-2 text-xs font-medium text-neutral-700 shadow-xs transition hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800"
             >
               <Settings className="h-3.5 w-3.5 text-neutral-500" />
               Settings
@@ -174,7 +174,7 @@ export default function NotificationsPage() {
               <button
                 type="button"
                 onClick={markAllRead}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-violet-200 bg-violet-50 px-3.5 py-2 text-xs font-medium text-violet-700 shadow-xs transition hover:bg-violet-100"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-violet-200 bg-violet-50 px-3.5 py-2 text-xs font-medium text-violet-700 shadow-xs transition hover:bg-violet-100 dark:border-violet-500/40 dark:bg-violet-500/10 dark:text-violet-300 dark:hover:bg-violet-500/20"
               >
                 <CheckCheck className="h-3.5 w-3.5" />
                 Mark all read
@@ -195,7 +195,7 @@ export default function NotificationsPage() {
                 className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
                   isActive
                     ? "bg-violet-600 text-white shadow-xs"
-                    : "bg-white text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 border border-neutral-200/80"
+                    : "border border-neutral-200/80 bg-white text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white"
                 }`}
               >
                 {tab.label}
@@ -223,21 +223,21 @@ export default function NotificationsPage() {
 
         {/* Content Section */}
         {loading ? (
-          <div className="py-20 text-center text-xs text-neutral-400">
+          <div className="py-20 text-center text-xs text-neutral-400 dark:text-neutral-500">
             Loading notifications...
           </div>
         ) : activeNotifications.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-neutral-200 bg-white py-16 text-center shadow-xs">
+          <div className="rounded-3xl border border-dashed border-neutral-200 bg-white py-16 text-center shadow-xs dark:border-neutral-800 dark:bg-neutral-900">
             <Bell className="mx-auto mb-3 h-8 w-8 text-neutral-300" />
-            <h2 className="text-sm font-semibold text-neutral-900">
+            <h2 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
               No notifications in this view
             </h2>
-            <p className="mt-1 text-xs text-neutral-500">
+            <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
               Activity from your events, campaigns, and reminders will appear here.
             </p>
           </div>
         ) : (
-          <div className="overflow-hidden rounded-3xl border border-neutral-200 bg-white shadow-xs">
+          <div className="overflow-hidden rounded-3xl border border-neutral-200 bg-white shadow-xs dark:border-neutral-800 dark:bg-neutral-900">
             {activeNotifications.map((notification) => {
               const unread =
                 notification.status === "unread" || notification.status === "sent";
@@ -246,7 +246,7 @@ export default function NotificationsPage() {
                 <div
                   key={notification.id}
                   className={`border-b border-neutral-100 last:border-b-0 transition ${
-                    unread ? "bg-violet-50/40" : "bg-white hover:bg-neutral-50/50"
+                    unread ? "bg-violet-50/40 dark:bg-violet-500/[0.09]" : "bg-white hover:bg-neutral-50/50 dark:bg-neutral-900 dark:hover:bg-neutral-800/80"
                   }`}
                 >
                   <Link
@@ -276,40 +276,40 @@ export default function NotificationsPage() {
                               <h2
                                 className={`text-xs sm:text-sm ${
                                   unread
-                                    ? "font-semibold text-neutral-900"
-                                    : "font-medium text-neutral-800"
+                                    ? "font-semibold text-neutral-900 dark:text-neutral-100"
+                                    : "font-medium text-neutral-800 dark:text-neutral-200"
                                 }`}
                               >
                                 {notification.title}
                               </h2>
 
                               {notification.priority === "urgent" && (
-                                <span className="rounded-md bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-700 uppercase tracking-wider">
+                                <span className="rounded-md bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-700 uppercase tracking-wider dark:bg-rose-500/15 dark:text-rose-300">
                                   Urgent
                                 </span>
                               )}
 
                               {notification.priority === "high" && (
-                                <span className="rounded-md bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-700 uppercase tracking-wider">
+                                <span className="rounded-md bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-700 uppercase tracking-wider dark:bg-amber-500/15 dark:text-amber-300">
                                   High
                                 </span>
                               )}
 
                               {notification.category === "recovery" && (
-                                <span className="rounded-md bg-violet-100 px-2 py-0.5 text-[10px] font-bold text-violet-700">
+                                <span className="rounded-md bg-violet-100 px-2 py-0.5 text-[10px] font-bold text-violet-700 dark:bg-violet-500/15 dark:text-violet-300">
                                   Draft recovery
                                 </span>
                               )}
                             </div>
 
                             {notification.message && (
-                              <p className="text-xs leading-relaxed text-neutral-600">
+                              <p className="text-xs leading-relaxed text-neutral-600 dark:text-neutral-300">
                                 {notification.message}
                               </p>
                             )}
 
                             {notification.why_recommended && (
-                              <p className="text-[11px] font-medium text-violet-600">
+                              <p className="text-[11px] font-medium text-violet-600 dark:text-violet-300">
                                 {notification.why_recommended}
                               </p>
                             )}
@@ -324,7 +324,7 @@ export default function NotificationsPage() {
                               type="button"
                               onClick={(e) => handleDismiss(e, notification.id)}
                               aria-label="Dismiss notification"
-                              className="rounded-lg p-1.5 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-600 transition"
+                              className="rounded-lg p-1.5 text-neutral-400 transition hover:bg-neutral-100 hover:text-neutral-600 dark:hover:bg-neutral-700 dark:hover:text-neutral-200"
                             >
                               <X className="h-4 w-4" />
                             </button>
@@ -332,12 +332,12 @@ export default function NotificationsPage() {
                         </div>
 
                         <div className="mt-3 flex items-center justify-between gap-4">
-                          <span className="text-[11px] text-neutral-400">
+                          <span className="text-[11px] text-neutral-400 dark:text-neutral-500">
                             {formatNotificationDate(notification.created_at)}
                           </span>
 
                           {notification.action_label && (
-                            <span className="text-xs font-medium text-violet-600">
+                            <span className="text-xs font-medium text-violet-600 dark:text-violet-300">
                               {notification.action_label} &rarr;
                             </span>
                           )}
