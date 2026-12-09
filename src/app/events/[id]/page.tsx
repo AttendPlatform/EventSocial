@@ -538,8 +538,9 @@ export default async function PublicEventPage({
                 <SaveButton targetId={event.id} targetType="event" initialSaved={isSaved} />
               </div>
             </div>
+            {event.description && <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-[1.6] text-slate-600 sm:text-base">{event.description}</p>}
             {isCreator && <Link href={"/dashboard/events/" + event.id} className="mt-2 inline-flex rounded-full border border-violet-200 px-3 py-1.5 text-xs font-semibold text-violet-700">Manage event</Link>}
-            <div className="mt-3">
+            <div className="mt-4">
               <p className="mb-2 text-xs font-medium text-slate-500">Organized by</p>
               <div className="flex min-w-0 items-center gap-3">
                 <Link href={"/profile/" + event.creator_id} aria-label={`View ${organizerName}'s profile`} className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-violet-100 text-sm font-bold text-violet-700 ring-offset-2 transition hover:ring-2 hover:ring-violet-300">
@@ -559,7 +560,6 @@ export default async function PublicEventPage({
                 <Link href={"/profile/" + event.creator_id} className="shrink-0 text-xs font-semibold text-violet-700">{isCreator ? "Your profile" : "View profile"}</Link>
               </div>
             </div>
-            {event.description && <p className="mt-4 line-clamp-3 text-sm leading-[1.55] text-slate-600 sm:text-base">{event.description}</p>}
           </section>
 
           <section className="space-y-4 border-b border-slate-100 py-4">
@@ -641,12 +641,10 @@ export default async function PublicEventPage({
           {(event.allow_participant_campaigns || isCreator) && (
             <section className="mt-5 overflow-hidden rounded-2xl border border-violet-200 bg-gradient-to-br from-violet-50 via-white to-purple-50 p-5 sm:p-6">
               <span className="inline-flex rounded-full bg-violet-100 px-3 py-1 text-[10px] font-semibold uppercase tracking-wide text-violet-800">Make it yours</span>
-              <h3 className="mt-3 text-lg font-bold tracking-tight text-[#111b43] sm:text-xl">Your story deserves to be seen.</h3>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
-                Be part of the movement. Create your own version of a campaign for this event, share your perspective, and inspire others to participate. Every story adds something meaningful to the community.
-              </p>
-              <Link href={"/events/" + event.id + "/campaigns/create"} className="mt-4 inline-flex items-center justify-center gap-2 rounded-full bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-700">
-                Create your version <Share2 className="h-4 w-4" />
+              <h3 className="mt-2 text-lg font-bold tracking-tight text-[#111b43] sm:text-xl">Create your version of this event</h3>
+              <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-600">Create a campaign and share this event with your connections.</p>
+              <Link href={"/events/" + event.id + "/campaigns/create"} className="mt-3 inline-flex items-center justify-center gap-2 rounded-full bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-700">
+                Create campaign <Share2 className="h-4 w-4" />
               </Link>
             </section>
           )}
