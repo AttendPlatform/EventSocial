@@ -46,17 +46,20 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     applyTheme(initial);
     setResolvedTheme(initial === "system" ? getSystemTheme() : initial);
 
+  }, []);
+
+  useEffect(() => {
+    if (theme !== "system") return;
+
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     const handleSystemChange = () => {
-      if (initial === "system") {
-        applyTheme("system");
-        setResolvedTheme(getSystemTheme());
-      }
+      applyTheme("system");
+      setResolvedTheme(getSystemTheme());
     };
 
     media.addEventListener("change", handleSystemChange);
     return () => media.removeEventListener("change", handleSystemChange);
-  }, []);
+  }, [theme]);
 
   const setTheme = useCallback((nextTheme: ThemePreference) => {
     window.localStorage.setItem(STORAGE_KEY, nextTheme);
