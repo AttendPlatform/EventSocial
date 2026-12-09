@@ -20,7 +20,9 @@ export default function ExpandableEventCover({
   const [isDragging, setIsDragging] = useState(false);
   const [baseHeight, setBaseHeight] = useState(0);
   const activeTouchId = useRef<number | null>(null);
+  const startX = useRef<number | null>(null);
   const startY = useRef<number | null>(null);
+  const isPullGesture = useRef(false);
   const currentPull = useRef(0);
   const measuredHeight = useRef(0);
   const settleTimer = useRef<number | null>(null);
@@ -47,7 +49,9 @@ export default function ExpandableEventCover({
     const resetPull = () => {
       const hadPull = currentPull.current > 0;
       activeTouchId.current = null;
+      startX.current = null;
       startY.current = null;
+      isPullGesture.current = false;
       currentPull.current = 0;
       setIsDragging(false);
       setPullDistance(0);
@@ -63,45 +67,76 @@ export default function ExpandableEventCover({
     };
 
     const onTouchStart = (event: TouchEvent) => {
+      if (event.touches.length > 1) {
+        resetPull();
+        return;
+      }
       if (expanded || window.scrollY > 2 || document.documentElement.scrollTop > 2) return;
       const target = event.target;
       if (!(target instanceof Element)) return;
-      if (target.closest("a, button, input, textarea, select, summary, [role='button'], [data-no-cover-pull]")) return;
+      if (
+        target.closest(
+          "a, button, input, textarea, select, summary, label, iframe, [contenteditable='true'], [role='button'], [data-no-cover-pull]"
+        )
+      ) {
+        return;
+      }
 
       const touch = event.changedTouches[0];
       if (!touch) return;
       clearSettleTimer();
       activeTouchId.current = touch.identifier;
+      startX.current = touch.clientX;
       startY.current = touch.clientY;
+      isPullGesture.current = false;
       currentPull.current = 0;
       measuredHeight.current = coverFrame.getBoundingClientRect().height;
     };
 
     const onTouchMove = (event: TouchEvent) => {
-      if (activeTouchId.current === null || startY.current === null) return;
+      if (event.touches.length > 1) {
+        resetPull();
+        return;
+      }
+      if (activeTouchId.current === null || startX.current === null || startY.current === null) {
+        return;
+      }
       const touch = Array.from(event.changedTouches).find(
         (item) => item.identifier === activeTouchId.current
       );
       if (!touch) return;
 
-      const delta = touch.clientY - startY.current;
-      if (delta <= 0) {
+      const deltaY = touch.clientY - startY.current;
+      const deltaX = touch.clientX - startX.current;
+
+      if (!isPullGesture.current) {
+        if (Math.abs(deltaX) > 6 && Math.abs(deltaX) >= Math.abs(deltaY)) {
+          resetPull();
+          return;
+        }
+        if (deltaY <= 6) {
+          return;
+        }
+        isPullGesture.current = true;
+      }
+
+      if (deltaY <= 0) {
         if (currentPull.current > 0) {
           event.preventDefault();
           currentPull.current = 0;
+          setIsDragging(false);
           setPullDistance(0);
         }
         return;
       }
 
-      // Only intercept a downward pull while the document is already at its top.
       if (window.scrollY > 2 || document.documentElement.scrollTop > 2) {
         resetPull();
         return;
       }
 
       event.preventDefault();
-      const resisted = Math.min(MAX_PULL, delta * PULL_RESISTANCE);
+      const resisted = Math.min(MAX_PULL, (deltaY - 6) * PULL_RESISTANCE);
       currentPull.current = resisted;
       setBaseHeight(measuredHeight.current);
       setIsDragging(true);
