@@ -522,23 +522,23 @@ export default async function PublicEventPage({
         <CancelRsvpModal />
         <RegistrationModal />
         <EventSharePrompt eventId={event.id} eventTitle={event.title} coverImage={event.cover_image} connections={shareConnections} />
-        <section className="relative mx-auto w-full max-w-5xl bg-slate-950">
+        <section className="relative mx-auto w-full max-w-5xl bg-slate-950 lg:max-w-7xl lg:overflow-hidden lg:rounded-b-2xl">
           <ExpandableEventCover src={event.cover_image} alt={event.title + " cover photo"} />
           <Link href="/discover" aria-label="Back to Discover" className="absolute left-4 top-5 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-slate-950/25 text-white shadow-sm backdrop-blur-sm transition-colors hover:bg-slate-950/45 sm:left-6 sm:top-6"><ArrowLeft className="h-4 w-4" /></Link>
         </section>
 
-        <div data-event-detail-content className="relative z-10 mx-auto -mt-5 max-w-5xl rounded-t-[1.5rem] border border-slate-200 bg-white px-4 pb-10 pt-5 shadow-[0_-8px_32px_rgba(30,41,59,0.08)] sm:-mt-7 sm:rounded-t-[1.75rem] sm:px-7 sm:pt-7">
+        <div data-event-detail-content className="relative z-10 mx-auto -mt-5 max-w-5xl rounded-t-[1.5rem] border border-slate-200 bg-white px-4 pb-10 pt-5 shadow-[0_-8px_32px_rgba(30,41,59,0.08)] sm:-mt-7 sm:rounded-t-[1.75rem] sm:px-7 sm:pt-7 lg:-mt-10 lg:max-w-7xl lg:rounded-t-[2rem] lg:px-12 lg:pb-16 lg:pt-10 lg:shadow-[0_-16px_48px_rgba(15,23,42,0.10)]
           {isFromFunnel && <div className="mb-5 rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm text-violet-900">Personalized your campaign graphic? Secure your official RSVP below to confirm attendance.</div>}
 
-          <section className="border-b border-slate-200 pb-5">
+          <div className="lg:grid lg:grid-cols-[minmax(0,1.2fr)_minmax(360px,0.8fr)] lg:items-start lg:gap-x-12 xl:gap-x-16">\n          <section className="border-b border-slate-200 pb-5 lg:border-0 lg:pb-0 lg:pt-3">
             {category?.name && <span className="inline-flex rounded-full bg-violet-100 px-3 py-1 text-xs font-semibold text-violet-800">{category.name}</span>}
             <div className="mt-3 flex items-start justify-between gap-3">
-              <h1 className="min-w-0 flex-1 text-[25px] font-bold leading-tight tracking-tight text-[#111b43] sm:text-3xl">{event.title}</h1>
+              <h1 className="min-w-0 flex-1 text-[25px] font-bold leading-tight tracking-tight text-[#111b43] sm:text-3xl lg:text-4xl lg:leading-[1.08] xl:text-[2.75rem]">{event.title}</h1>
               <div className="shrink-0 pt-0.5">
                 <SaveButton targetId={event.id} targetType="event" initialSaved={isSaved} />
               </div>
             </div>
-            {event.description && <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-[1.6] text-slate-600 sm:text-base">{event.description}</p>}
+            {event.description && <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-[1.6] text-slate-600 sm:text-base lg:mt-5 lg:max-w-2xl lg:text-base lg:leading-7">{event.description}</p>}
             {isCreator && <Link href={"/dashboard/events/" + event.id} className="mt-2 inline-flex rounded-full border border-violet-200 px-3 py-1.5 text-xs font-semibold text-violet-700">Manage event</Link>}
             <div className="mt-4">
               <p className="mb-2 text-xs font-medium text-slate-500">Organized by</p>
@@ -562,7 +562,7 @@ export default async function PublicEventPage({
             </div>
           </section>
 
-          <section className="space-y-4 border-b border-slate-200 py-4">
+          <div className="mt-5 space-y-0 rounded-2xl border border-slate-200 bg-slate-50/70 px-4 lg:mt-0 lg:p-6">\n          <section className="space-y-4 border-b border-slate-200 py-4 lg:pt-1">
             <div className="flex items-center gap-3">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-violet-50 text-violet-700"><CalendarDays className="h-5 w-5" /></div>
               <div className="min-w-0"><p className="text-sm font-semibold text-[#111b43]">{formatDate(event.start_at)}</p><p className="mt-0.5 text-xs text-slate-500">{formatTime(event.start_at)}{event.end_at ? " – " + formatTime(event.end_at) : ""}</p></div>
@@ -618,7 +618,7 @@ export default async function PublicEventPage({
             <a href={calendarUrl} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-medium text-slate-700"><ExternalLink className="h-4 w-4" /> Google Calendar</a>
           </div>}
 
-          <nav className="sticky top-0 z-20 -mx-4 mt-2 flex border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:-mx-7 sm:px-7" aria-label="Event detail sections">
+          </div>\n          </div>\n\n          <nav className="sticky top-0 z-20 -mx-4 mt-2 flex border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:-mx-7 sm:px-7 lg:-mx-12 lg:mt-12 lg:px-12" aria-label="Event detail sections">
             <a href="#about-event" className="border-b-2 border-violet-600 px-4 py-3 text-xs font-semibold text-violet-700">About</a>
             <a href="#event-campaigns" className="px-4 py-3 text-xs font-medium text-slate-500">Campaigns ({campaigns.length})</a>
             <a href="#related-events" className="px-4 py-3 text-xs font-medium text-slate-500">Related Events ({relatedEvents.length})</a>
