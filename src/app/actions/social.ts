@@ -192,6 +192,10 @@ export async function getSocialAttendanceForEventsAction(
 }
 
 
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const MAX_SHARE_RECIPIENTS = 50;
+
 export async function shareEventWithConnectionsAction(input: {
   eventId: string;
   recipientUserIds: string[];
@@ -203,12 +207,30 @@ export async function shareEventWithConnectionsAction(input: {
       return { ok: false, sharedCount: 0, error: "Please sign in to share this event." };
     }
 
-    const eventId = input?.eventId?.trim();
+    const eventId = typeof input?.eventId === "string" ? input.eventId.trim() : "";
+    if (!UUID_PATTERN.test(eventId)) {
+      return { ok: false, sharedCount: 0, error: "Invalid event." };
+    }
+
     const requestedIds = Array.isArray(input?.recipientUserIds)
-      ? Array.from(new Set(input.recipientUserIds.filter((id) => typeof id === "string")))
+      ? Array.from(
+          new Set(
+            input.recipientUserIds
+              .filter((id): id is string => typeof id === "string")
+              .map((id) => id.trim())
+              .filter((id) => UUID_PATTERN.test(id) && id !== user.id)
+          )
+        )
       : [];
-    if (!eventId || requestedIds.length === 0 || requestedIds.length > 30) {
+    if (requestedIds.length === 0) {
       return { ok: false, sharedCount: 0, error: "Choose at least one connection to share with." };
+    }
+    if (requestedIds.length > MAX_SHARE_RECIPIENTS) {
+      return {
+        ok: false,
+        sharedCount: 0,
+        error: `You can share with up to ${MAX_SHARE_RECIPIENTS} connections at a time.`,
+      };
     }
 
     const [{ data: event }, { data: attendance }, connections] = await Promise.all([
