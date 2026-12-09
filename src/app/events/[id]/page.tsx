@@ -524,7 +524,7 @@ export default async function PublicEventPage({
         <EventSharePrompt eventId={event.id} eventTitle={event.title} coverImage={event.cover_image} connections={shareConnections} />
         <section className="relative mx-auto w-full max-w-5xl bg-slate-950">
           <ExpandableEventCover src={event.cover_image} alt={event.title + " cover photo"} />
-          <Link href="/discover" aria-label="Back to Discover" className="absolute left-4 top-5 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-white/35 bg-white/65 text-slate-900/90 shadow-sm backdrop-blur-md transition-colors hover:bg-white/85 sm:left-6 sm:top-6"><ArrowLeft className="h-4 w-4" /></Link>
+          <Link href="/discover" aria-label="Back to Discover" className="absolute left-4 top-5 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-slate-950/25 text-white shadow-sm backdrop-blur-sm transition-colors hover:bg-slate-950/45 sm:left-6 sm:top-6"><ArrowLeft className="h-4 w-4" /></Link>
         </section>
 
         <div data-event-detail-content className="relative z-10 mx-auto -mt-5 max-w-5xl rounded-t-[1.5rem] border border-slate-100 bg-white px-4 pb-10 pt-5 shadow-[0_-8px_32px_rgba(30,41,59,0.08)] sm:-mt-7 sm:rounded-t-[1.75rem] sm:px-7 sm:pt-7">
