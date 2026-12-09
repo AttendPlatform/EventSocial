@@ -527,10 +527,10 @@ export default async function PublicEventPage({
           <Link href="/discover" aria-label="Back to Discover" className="absolute left-4 top-5 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-slate-950/25 text-white shadow-sm backdrop-blur-sm transition-colors hover:bg-slate-950/45 sm:left-6 sm:top-6"><ArrowLeft className="h-4 w-4" /></Link>
         </section>
 
-        <div data-event-detail-content className="relative z-10 mx-auto -mt-5 max-w-5xl rounded-t-[1.5rem] border border-slate-100 bg-white px-4 pb-10 pt-5 shadow-[0_-8px_32px_rgba(30,41,59,0.08)] sm:-mt-7 sm:rounded-t-[1.75rem] sm:px-7 sm:pt-7">
+        <div data-event-detail-content className="relative z-10 mx-auto -mt-5 max-w-5xl rounded-t-[1.5rem] border border-slate-200 bg-white px-4 pb-10 pt-5 shadow-[0_-8px_32px_rgba(30,41,59,0.08)] sm:-mt-7 sm:rounded-t-[1.75rem] sm:px-7 sm:pt-7">
           {isFromFunnel && <div className="mb-5 rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm text-violet-900">Personalized your campaign graphic? Secure your official RSVP below to confirm attendance.</div>}
 
-          <section className="border-b border-slate-100 pb-5">
+          <section className="border-b border-slate-200 pb-5">
             {category?.name && <span className="inline-flex rounded-full bg-violet-100 px-3 py-1 text-xs font-semibold text-violet-800">{category.name}</span>}
             <div className="mt-3 flex items-start justify-between gap-3">
               <h1 className="min-w-0 flex-1 text-[25px] font-bold leading-tight tracking-tight text-[#111b43] sm:text-3xl">{event.title}</h1>
@@ -562,7 +562,7 @@ export default async function PublicEventPage({
             </div>
           </section>
 
-          <section className="space-y-4 border-b border-slate-100 py-4">
+          <section className="space-y-4 border-b border-slate-200 py-4">
             <div className="flex items-center gap-3">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-violet-50 text-violet-700"><CalendarDays className="h-5 w-5" /></div>
               <div className="min-w-0"><p className="text-sm font-semibold text-[#111b43]">{formatDate(event.start_at)}</p><p className="mt-0.5 text-xs text-slate-500">{formatTime(event.start_at)}{event.end_at ? " – " + formatTime(event.end_at) : ""}</p></div>
@@ -589,7 +589,7 @@ export default async function PublicEventPage({
             )}
           </section>
 
-          <section className="border-b border-slate-100 py-4">
+          <section className="border-b border-slate-200 py-4">
             <p className="mb-3 text-sm font-semibold text-[#111b43]">Community</p>
             <div className="flex items-center gap-3">
               <AvatarStack eventId={event.id} fallbackCount={event.participant_count} label="attending" />
@@ -598,7 +598,7 @@ export default async function PublicEventPage({
             </div>
           </section>
 
-          <div className="border-b border-slate-100 py-4">
+          <div className="border-b border-slate-200 py-4">
             <EventPrimaryAction
               eventId={event.id}
               eventTitle={event.title}
@@ -613,12 +613,12 @@ export default async function PublicEventPage({
             />
           </div>
 
-          {calendarContent && calendarUrl && <div className="grid grid-cols-2 gap-2 border-b border-slate-100 py-4">
+          {calendarContent && calendarUrl && <div className="grid grid-cols-2 gap-2 border-b border-slate-200 py-4">
             <a href={"data:text/calendar;charset=utf-8," + encodeURIComponent(calendarContent)} download={(event.slug || event.id) + ".ics"} className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-medium text-slate-700"><CalendarDays className="h-4 w-4" /> Download .ics</a>
             <a href={calendarUrl} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-medium text-slate-700"><ExternalLink className="h-4 w-4" /> Google Calendar</a>
           </div>}
 
-          <nav className="sticky top-0 z-20 -mx-4 mt-2 flex border-b border-slate-100 bg-white/95 px-4 backdrop-blur sm:-mx-7 sm:px-7" aria-label="Event detail sections">
+          <nav className="sticky top-0 z-20 -mx-4 mt-2 flex border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:-mx-7 sm:px-7" aria-label="Event detail sections">
             <a href="#about-event" className="border-b-2 border-violet-600 px-4 py-3 text-xs font-semibold text-violet-700">About</a>
             <a href="#event-campaigns" className="px-4 py-3 text-xs font-medium text-slate-500">Campaigns ({campaigns.length})</a>
             <a href="#related-events" className="px-4 py-3 text-xs font-medium text-slate-500">Related Events ({relatedEvents.length})</a>
@@ -629,7 +629,7 @@ export default async function PublicEventPage({
             {event.description ? <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-slate-600 [overflow-wrap:anywhere]">{event.description}</p> : <p className="mt-2 text-sm leading-6 text-slate-500">The organizer has not added an event description yet.</p>}
           </section>
 
-          <section id="event-campaigns" className="scroll-mt-20 mt-7 border-t border-slate-100 pt-5">
+          <section id="event-campaigns" className="scroll-mt-20 mt-7 border-t border-slate-200 pt-5">
             <div className="flex items-center justify-between gap-3"><h2 className="text-lg font-bold text-[#111b43]">Campaigns</h2>{(event.allow_participant_campaigns || isCreator) && <Link href={"/events/" + event.id + "/campaigns/create"} className="text-xs font-semibold text-violet-700">Create campaign</Link>}</div>
             {campaignsUnavailable ? <p className="mt-3 rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Campaigns are temporarily unavailable. Please try again later.</p> : campaigns.length > 0 ? (
               <div className="mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3">
@@ -649,7 +649,7 @@ export default async function PublicEventPage({
             </section>
           )}
 
-          {relatedEvents.length > 0 && <section id="related-events" className="scroll-mt-20 mt-7 border-t border-slate-100 pt-5">
+          {relatedEvents.length > 0 && <section id="related-events" className="scroll-mt-20 mt-7 border-t border-slate-200 pt-5">
             <div className="flex items-center justify-between gap-3"><h2 className="text-lg font-bold text-[#111b43]">Related Events</h2><Link href="/discover" className="text-xs font-semibold text-violet-700">See all ›</Link></div>
             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
               {relatedEvents.map((relatedEvent) => <EventCard key={relatedEvent.id} event={{ ...relatedEvent, event_categories: category ?? null } as Event} />)}
