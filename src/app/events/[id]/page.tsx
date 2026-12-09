@@ -527,9 +527,9 @@ export default async function PublicEventPage({
   };
 
   return (
-    <main className="min-h-screen bg-[#f7f8fc] pb-36 text-slate-900 md:pb-32">
+    <main className="min-h-screen bg-[#f7f8fc] pb-40 text-slate-900 md:pb-24 lg:pb-12">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(eventStructuredData).replace(/</g, "\\u003c") }} />
-      <EventAttendanceProvider eventId={event.id} eventTitle={event.title} participationModel={participationModel} externalUrl={externalUrl} isLoggedIn={Boolean(user)} initialStatus={attendanceStatus} eventStatus={event.status} participationConfig={event.participation_config as any} userName={user?.user_metadata?.full_name || user?.user_metadata?.name || ""} userEmail={user?.email || ""} shareConnections={shareConnections}>
+      <EventAttendanceProvider eventId={event.id} eventTitle={event.title} participationModel={participationModel} externalUrl={externalUrl} isLoggedIn={Boolean(user)} initialStatus={attendanceStatus} eventStatus={event.status} participationConfig={participationConfig} userName={user?.user_metadata?.full_name || user?.user_metadata?.name || ""} userEmail={user?.email || ""} shareConnections={shareConnections}>
         <CancelRsvpModal />
         <RegistrationModal />
         <EventSharePrompt eventId={event.id} eventTitle={event.title} coverImage={event.cover_image} connections={shareConnections} />
@@ -620,7 +620,7 @@ export default async function PublicEventPage({
               isLoggedIn={Boolean(user)}
               initialStatus={attendanceStatus}
               eventStatus={event.status}
-              participationConfig={event.participation_config as any}
+              participationConfig={participationConfig}
               userName={user?.user_metadata?.full_name || user?.user_metadata?.name || ""}
               userEmail={user?.email || ""}
             />
