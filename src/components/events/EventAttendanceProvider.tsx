@@ -178,7 +178,9 @@ export function EventAttendanceProvider({
               return;
             }
             setStatus(result.status);
-            maybeOpenSharePrompt();
+            if (result.status === "attending") {
+              maybeOpenSharePrompt();
+            }
             invalidateAttendeeCache(eventId);
             router.refresh();
           });
@@ -250,7 +252,9 @@ export function EventAttendanceProvider({
         }
 
         setStatus(result.status);
-        maybeOpenSharePrompt();
+        if (result.status === "attending") {
+          maybeOpenSharePrompt();
+        }
         invalidateAttendeeCache(eventId);
         router.refresh();
       });
