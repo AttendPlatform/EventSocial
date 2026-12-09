@@ -43,6 +43,9 @@ type PageProps = {
   searchParams?: Promise<{ [key: string]: string | string[] | undefined }>;
 };
 
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
 function getSafeHttpUrl(value: string | null | undefined) {
   if (!value) return null;
 
@@ -63,6 +66,11 @@ export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { id } = await params;
+  if (!UUID_PATTERN.test(id)) {
+    return {
+      title: "Event Details | EventSocial",
+    };
+  }
   const supabase = await createClient();
   const { data: event } = await supabase
     .from("events")
@@ -246,6 +254,9 @@ export default async function PublicEventPage({
   searchParams,
 }: PageProps) {
   const { id } = await params;
+  if (!UUID_PATTERN.test(id)) {
+    notFound();
+  }
   const resolvedSearchParams = searchParams ? await searchParams : {};
   const isFromFunnel = isConversionFunnelVisitor(resolvedSearchParams);
   const supabase = await createClient();
