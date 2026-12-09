@@ -344,3 +344,32 @@
 .dark select:focus {
   border-color: #8b5cf6;
 }
+
+
+/* Existing bespoke page colors used by Create, authentication and About pages. */
+.dark [class~="bg-[#faf9fc]"],
+.dark [class~="bg-[#faf9ff]"],
+.dark [class~="bg-[#faf9fc]/90"],
+.dark [class~="bg-[#f5f3ff]"],
+.dark [class~="bg-[#f8fafc]"] {
+  background-color: #111116;
+}
+
+.dark [class~="text-[#171717]"],
+.dark [class~="text-[#111827]"],
+.dark [class~="text-[#0f172a]"] {
+  color: #f4f4f5;
+}
+
+.dark [class~="border-[#e5e5e5]"],
+.dark [class~="border-[#d4d4d4]"] {
+  border-color: #343440;
+}
+
+.dark [class~="bg-violet-50/30"],
+.dark [class~="bg-violet-50/50"],
+.dark [class~="bg-violet-50/80"],
+.dark [class~="bg-indigo-50/30"],
+.dark [class~="bg-purple-50/30"] {
+  background-color: rgb(124 58 237 / 0.10);
+}
