@@ -18,7 +18,7 @@ export default function ExpandableEventCover({
   const [expanded, setExpanded] = useState(false);
   const [pullDistance, setPullDistance] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
-  const baseHeight = useRef(0);
+  const [baseHeight, setBaseHeight] = useState(0);
   const activeTouchId = useRef<number | null>(null);
   const startY = useRef<number | null>(null);
   const currentPull = useRef(0);
@@ -54,7 +54,7 @@ export default function ExpandableEventCover({
       activeTouchId.current = touch.identifier;
       startY.current = touch.clientY;
       currentPull.current = 0;
-      baseHeight.current = coverFrame.getBoundingClientRect().height;
+      setBaseHeight(coverFrame.getBoundingClientRect().height);
     };
 
     const onTouchMove = (event: TouchEvent) => {
@@ -138,7 +138,7 @@ export default function ExpandableEventCover({
         data-event-cover-frame
         className="group relative block aspect-[16/7] w-full overflow-hidden text-left lg:aspect-[21/8]"
         style={{
-          height: pullDistance > 0 ? baseHeight.current + pullDistance : undefined,
+          height: baseHeight > 0 ? baseHeight + pullDistance : undefined,
           transition: isDragging ? "none" : "height 420ms cubic-bezier(0.2, 0.8, 0.25, 1)",
         }}
       >
