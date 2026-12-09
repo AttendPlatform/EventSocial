@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Check, Loader2, Share2, X } from "lucide-react";
 import { shareEventWithConnectionsAction } from "@/app/actions/social";
 import { useEventAttendance } from "./EventAttendanceProvider";
@@ -91,7 +91,27 @@ function EventSharePromptDialog({
     }
   };
 
-  const close = () => onClose();
+  const close = useCallback(() => {
+    if (!isSending) onClose();
+  }, [isSending, onClose]);
+
+  useEffect(() => {
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        close();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = originalOverflow;
+    };
+  }, [close]);
 
   return (
     <div
@@ -117,7 +137,7 @@ function EventSharePromptDialog({
               You’re going. Who else should be part of it?
             </p>
           </div>
-          <button type="button" onClick={close} aria-label="Close" className="rounded-full p-2 text-slate-500 transition hover:bg-slate-100">
+          <button type="button" onClick={close} disabled={isSending} aria-label="Close" className="rounded-full p-2 text-slate-500 transition hover:bg-slate-100 disabled:opacity-50">
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -155,7 +175,7 @@ function EventSharePromptDialog({
               </button>
             </div>
 
-            <div className="mt-3 grid max-h-52 grid-cols-4 gap-3 overflow-y-auto">
+            <div className="mt-3 grid max-h-52 grid-cols-3 gap-2.5 overflow-y-auto sm:grid-cols-4 sm:gap-3">
               {connections.map((connection) => {
                 const selected = selectedIds.includes(connection.user_id);
                 const name = connection.display_name || connection.username || "Connection";
@@ -190,9 +210,11 @@ function EventSharePromptDialog({
               className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-violet-600 px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isSending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Share2 className="h-4 w-4" />}
-              Share with {selectedIds.length || "connections"}
+              {selectedIds.length > 0
+                ? `Share with ${selectedIds.length} ${selectedIds.length === 1 ? "connection" : "connections"}`
+                : "Select connections"}
             </button>
-            <button type="button" onClick={close} className="mt-2 w-full rounded-full px-5 py-2.5 text-sm font-medium text-slate-500 hover:bg-slate-50">Maybe later</button>
+            <button type="button" onClick={close} disabled={isSending} className="mt-2 w-full rounded-full px-5 py-2.5 text-sm font-medium text-slate-500 hover:bg-slate-50 disabled:opacity-50">Maybe later</button>
           </>
         )}
       </section>
