@@ -8,8 +8,8 @@ interface ExpandableEventCoverProps {
   alt: string;
 }
 
-const MAX_PULL = 144;
-const OPEN_THRESHOLD = 78;
+const MAX_PULL = 132;
+const PULL_RESISTANCE = 0.62;
 
 export default function ExpandableEventCover({
   src,
@@ -18,70 +18,95 @@ export default function ExpandableEventCover({
   const [expanded, setExpanded] = useState(false);
   const [pullDistance, setPullDistance] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
-  const [baseHeight, setBaseHeight] = useState(0);
+  const baseHeight = useRef(0);
+  const activeTouchId = useRef<number | null>(null);
   const startY = useRef<number | null>(null);
   const currentPull = useRef(0);
-  const activePointer = useRef<number | null>(null);
-  const suppressClick = useRef(false);
 
-  const openImage = useCallback(() => {
-    setPullDistance(0);
-    currentPull.current = 0;
-    setExpanded(true);
-  }, []);
-
+  const openImage = useCallback(() => setExpanded(true), []);
   const closeImage = useCallback(() => setExpanded(false), []);
 
   const handleKeyDown = useCallback((event: KeyboardEvent) => {
     if (event.key === "Escape") closeImage();
   }, [closeImage]);
 
-  const handlePointerDown = useCallback((event: React.PointerEvent<HTMLButtonElement>) => {
-    if (event.pointerType === "mouse" || expanded) return;
-    startY.current = event.clientY;
-    activePointer.current = event.pointerId;
-    currentPull.current = 0;
-    setBaseHeight(event.currentTarget.getBoundingClientRect().height);
-    setIsDragging(true);
-    event.currentTarget.setPointerCapture(event.pointerId);
-  }, [expanded]);
+  useEffect(() => {
+    const detailSurface = document.querySelector<HTMLElement>("[data-event-detail-content]");
+    const coverFrame = document.querySelector<HTMLElement>("[data-event-cover-frame]");
+    if (!detailSurface || !coverFrame) return;
 
-  const handlePointerMove = useCallback((event: React.PointerEvent<HTMLButtonElement>) => {
-    if (activePointer.current !== event.pointerId || startY.current === null) return;
-    const delta = event.clientY - startY.current;
-    if (Math.abs(delta) > 8) suppressClick.current = true;
-    if (delta <= 0) {
+    const resetPull = () => {
+      activeTouchId.current = null;
+      startY.current = null;
       currentPull.current = 0;
+      setIsDragging(false);
       setPullDistance(0);
-      return;
-    }
-    const resistedPull = Math.min(MAX_PULL, delta * 0.72);
-    currentPull.current = resistedPull;
-    setPullDistance(resistedPull);
-  }, []);
+    };
 
-  const finishPull = useCallback((cancelled = false) => {
-    const shouldOpen = !cancelled && currentPull.current >= OPEN_THRESHOLD;
-    startY.current = null;
-    activePointer.current = null;
-    setIsDragging(false);
-    if (shouldOpen) {
-      openImage();
-      return;
-    }
-    currentPull.current = 0;
-    setPullDistance(0);
-  }, [openImage]);
+    const onTouchStart = (event: TouchEvent) => {
+      if (expanded || window.scrollY > 2 || document.documentElement.scrollTop > 2) return;
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      if (target.closest("a, button, input, textarea, select, summary, [role='button'], [data-no-cover-pull]")) return;
 
-  const handlePointerUp = useCallback((event: React.PointerEvent<HTMLButtonElement>) => {
-    if (activePointer.current !== event.pointerId) return;
-    finishPull(false);
-  }, [finishPull]);
+      const touch = event.changedTouches[0];
+      if (!touch) return;
+      activeTouchId.current = touch.identifier;
+      startY.current = touch.clientY;
+      currentPull.current = 0;
+      baseHeight.current = coverFrame.getBoundingClientRect().height;
+    };
 
-  const handlePointerCancel = useCallback((event: React.PointerEvent<HTMLButtonElement>) => {
-    if (activePointer.current !== event.pointerId) return;
-    finishPull(true);
-  }, [finishPull]);
+    const onTouchMove = (event: TouchEvent) => {
+      if (activeTouchId.current === null || startY.current === null) return;
+      const touch = Array.from(event.changedTouches).find(
+        (item) => item.identifier === activeTouchId.current
+      );
+      if (!touch) return;
+
+      const delta = touch.clientY - startY.current;
+      if (delta <= 0) {
+        if (currentPull.current > 0) {
+          event.preventDefault();
+          currentPull.current = 0;
+          setPullDistance(0);
+        }
+        return;
+      }
+
+      // Only intercept a downward pull while the document is already at its top.
+      if (window.scrollY > 2 || document.documentElement.scrollTop > 2) {
+        resetPull();
+        return;
+      }
+
+      event.preventDefault();
+      const resisted = Math.min(MAX_PULL, delta * PULL_RESISTANCE);
+      currentPull.current = resisted;
+      setIsDragging(true);
+      setPullDistance(resisted);
+    };
+
+    const onTouchEnd = (event: TouchEvent) => {
+      if (activeTouchId.current === null) return;
+      const ended = Array.from(event.changedTouches).some(
+        (item) => item.identifier === activeTouchId.current
+      );
+      if (ended) resetPull();
+    };
+
+    detailSurface.addEventListener("touchstart", onTouchStart, { passive: true });
+    detailSurface.addEventListener("touchmove", onTouchMove, { passive: false });
+    detailSurface.addEventListener("touchend", onTouchEnd, { passive: true });
+    detailSurface.addEventListener("touchcancel", resetPull, { passive: true });
+
+    return () => {
+      detailSurface.removeEventListener("touchstart", onTouchStart);
+      detailSurface.removeEventListener("touchmove", onTouchMove);
+      detailSurface.removeEventListener("touchend", onTouchEnd);
+      detailSurface.removeEventListener("touchcancel", resetPull);
+    };
+  }, [expanded]);
 
   useEffect(() => {
     if (!expanded) return;
@@ -104,42 +129,28 @@ export default function ExpandableEventCover({
     );
   }
 
-  const frameHeight = baseHeight > 0 ? baseHeight + pullDistance : undefined;
-
   return (
     <>
       <button
         type="button"
-        onClick={(event) => {
-          if (suppressClick.current) {
-            suppressClick.current = false;
-            event.preventDefault();
-            return;
-          }
-          openImage();
-        }}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerCancel}
-        aria-label="Pull down to reveal and open event cover photo"
-        className="group relative block w-full overflow-hidden text-left touch-none"
+        onClick={openImage}
+        aria-label="Open event cover photo"
+        data-event-cover-frame
+        className="group relative block aspect-[16/7] w-full overflow-hidden text-left lg:aspect-[21/8]"
         style={{
-          height: frameHeight,
-          aspectRatio: pullDistance === 0 ? "16 / 7" : undefined,
-          transition: isDragging ? "none" : "height 320ms cubic-bezier(0.2, 0.75, 0.25, 1)",
+          height: pullDistance > 0 ? baseHeight.current + pullDistance : undefined,
+          transition: isDragging ? "none" : "height 420ms cubic-bezier(0.2, 0.8, 0.25, 1)",
         }}
       >
         <img
           src={src}
           alt={alt}
           draggable={false}
-          className="absolute inset-0 h-full w-full select-none object-cover transition-transform duration-300 ease-out"
-          style={{ transform: pullDistance > 0 ? `scale(${1 + Math.min(pullDistance / 1440, 0.045)})` : undefined }}
+          className="absolute inset-0 h-full w-full select-none object-cover"
         />
-        {pullDistance > 18 && (
+        {pullDistance > 14 && (
           <span className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full border border-white/30 bg-black/45 px-3 py-1.5 text-[11px] font-medium text-white shadow-sm backdrop-blur-md">
-            {pullDistance >= OPEN_THRESHOLD ? "Release to view photo" : "Keep pulling"}
+            Release to settle
           </span>
         )}
       </button>
