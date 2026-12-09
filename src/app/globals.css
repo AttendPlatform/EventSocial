@@ -373,3 +373,33 @@
 .dark [class~="bg-purple-50/30"] {
   background-color: rgb(124 58 237 / 0.10);
 }
+
+
+/* Preserve translucency on sticky navigation and header surfaces. */
+.dark [class~="bg-white/80"] { background-color: rgb(28 28 36 / 0.80); }
+.dark [class~="bg-white/90"] { background-color: rgb(28 28 36 / 0.90); }
+.dark [class~="bg-white/95"] { background-color: rgb(28 28 36 / 0.95); }
+.dark [class~="border-white"] { border-color: #343440; }
+
+/* Feedback and validation states need dark surfaces as well as readable text. */
+.dark [class~="bg-emerald-50"],
+.dark [class~="bg-green-50"] { background-color: rgb(16 185 129 / 0.12); }
+.dark [class~="text-emerald-700"],
+.dark [class~="text-green-700"] { color: #6ee7b7; }
+.dark [class~="border-emerald-100"],
+.dark [class~="border-green-100"] { border-color: rgb(16 185 129 / 0.28); }
+
+.dark [class~="bg-rose-50"],
+.dark [class~="bg-red-50"] { background-color: rgb(244 63 94 / 0.12); }
+.dark [class~="text-rose-600"],
+.dark [class~="text-rose-700"],
+.dark [class~="text-red-700"] { color: #fda4af; }
+.dark [class~="border-rose-100"],
+.dark [class~="border-red-100"] { border-color: rgb(244 63 94 / 0.28); }
+
+.dark [class~="bg-amber-50"],
+.dark [class~="bg-yellow-50"] { background-color: rgb(245 158 11 / 0.12); }
+.dark [class~="text-amber-700"],
+.dark [class~="text-yellow-700"] { color: #fcd34d; }
+.dark [class~="border-amber-100"],
+.dark [class~="border-yellow-100"] { border-color: rgb(245 158 11 / 0.28); }
