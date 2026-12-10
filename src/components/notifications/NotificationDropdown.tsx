@@ -29,20 +29,30 @@ export function NotificationDropdown({
   // Handle click / touch outside to fold the dropdown
   useEffect(() => {
     function handleClickOutside(event: MouseEvent | TouchEvent) {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
-      ) {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+
+      // The bell is the dropdown trigger. Let its click handler toggle the
+      // panel instead of treating the trigger as an outside click first.
+      if (target.closest('[aria-label="Notifications"]')) return;
+
+      if (dropdownRef.current && !dropdownRef.current.contains(target)) {
         onClose();
       }
     }
 
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") onClose();
+    }
+
     document.addEventListener("mousedown", handleClickOutside);
     document.addEventListener("touchstart", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
 
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
       document.removeEventListener("touchstart", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
     };
   }, [onClose]);
 
@@ -191,7 +201,7 @@ export function NotificationDropdown({
                       </div>
 
                       {item.message && (
-                        <p className="mt-1 text-xs leading-relaxed text-neutral-600 line-clamp-2 dark:text-neutral-300 dark:text-neutral-600">
+                        <p className="mt-1 text-xs leading-relaxed text-neutral-600 line-clamp-2 dark:text-neutral-300">
                           {item.message}
                         </p>
                       )}
