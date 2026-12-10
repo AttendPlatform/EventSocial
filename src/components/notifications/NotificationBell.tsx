@@ -137,7 +137,7 @@ export function NotificationBell() {
           aria-label="Notifications"
           aria-expanded={open}
           onClick={() => setOpen((current) => !current)}
-          className="relative flex h-9 w-9 items-center justify-center rounded-full bg-neutral-50 text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-900 focus:outline-none focus:ring-2 focus:ring-violet-500/20"
+          className="relative flex h-9 w-9 items-center justify-center rounded-full bg-neutral-50 text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-900 focus:outline-none focus:ring-2 focus:ring-violet-500/20 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700 dark:hover:text-white"
         >
           <Bell className="h-4 w-4" />
 
@@ -145,7 +145,7 @@ export function NotificationBell() {
             <span className="absolute right-1.5 top-1.5 flex h-2.5 w-2.5">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-violet-400 opacity-50" />
 
-              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-violet-600 ring-2 ring-white" />
+              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-violet-600 ring-2 ring-white dark:ring-neutral-950" />
             </span>
           )}
         </button>
