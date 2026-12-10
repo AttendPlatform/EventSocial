@@ -38,7 +38,12 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [resolvedTheme, setResolvedTheme] = useState<"light" | "dark">("light");
 
   useEffect(() => {
-    const stored = window.localStorage.getItem(STORAGE_KEY);
+    let stored: string | null = null;
+    try {
+      stored = window.localStorage.getItem(STORAGE_KEY);
+    } catch {
+      // Theme selection still works for this session when storage is blocked.
+    }
     const initial: ThemePreference =
       stored === "light" || stored === "dark" || stored === "system" ? stored : "system";
 
@@ -62,7 +67,11 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, [theme]);
 
   const setTheme = useCallback((nextTheme: ThemePreference) => {
-    window.localStorage.setItem(STORAGE_KEY, nextTheme);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, nextTheme);
+    } catch {
+      // Apply the selection for this session even if persistence is unavailable.
+    }
     setThemeState(nextTheme);
     applyTheme(nextTheme);
     setResolvedTheme(nextTheme === "system" ? getSystemTheme() : nextTheme);
