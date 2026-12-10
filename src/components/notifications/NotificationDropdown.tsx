@@ -64,17 +64,18 @@ export function NotificationDropdown({
     onClose();
   };
 
-  const filteredNotifications = notifications.filter((item) => {
-    if (
-      item.status === "dismissed" ||
-      item.status === "suppressed" ||
-      item.status === "expired"
-    ) {
-      return false;
-    }
-    if (filter === "unread") return item.status === "unread" || item.status === "sent";
-    return true;
-  });
+  const visibleNotifications = notifications.filter(
+    (item) =>
+      item.status !== "dismissed" &&
+      item.status !== "suppressed" &&
+      item.status !== "expired"
+  );
+  const filteredNotifications =
+    filter === "unread"
+      ? visibleNotifications.filter(
+          (item) => item.status === "unread" || item.status === "sent"
+        )
+      : visibleNotifications;
 
   return (
     <>
@@ -122,7 +123,7 @@ export function NotificationDropdown({
                   : "text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100"
               }`}
             >
-              All ({notifications.length})
+              All ({visibleNotifications.length})
             </button>
             <button
               onClick={() => setFilter("unread")}
