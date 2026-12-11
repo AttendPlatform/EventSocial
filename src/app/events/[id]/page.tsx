@@ -683,7 +683,7 @@ export default async function PublicEventPage({
             <a href="#about-event" className="shrink-0 whitespace-nowrap border-b-2 border-violet-600 px-4 py-3 text-xs font-semibold text-violet-700">About</a>
             <a href="#event-campaigns" className="shrink-0 whitespace-nowrap px-4 py-3 text-xs font-medium text-slate-500">Campaigns ({campaigns.length})</a>
             {relatedEvents.length > 0 && (
-              <a href="#related-events" className="px-4 py-3 text-xs font-medium text-slate-500">Related Events ({relatedEvents.length})</a>
+              <a href="#related-events" className="shrink-0 whitespace-nowrap px-4 py-3 text-xs font-medium text-slate-500">Related Events ({relatedEvents.length})</a>
             )}
           </nav>
 
