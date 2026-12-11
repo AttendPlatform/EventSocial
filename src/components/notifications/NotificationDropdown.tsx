@@ -70,12 +70,11 @@ export function NotificationDropdown({
       item.status !== "suppressed" &&
       item.status !== "expired"
   );
+  const unreadVisibleNotifications = visibleNotifications.filter(
+    (item) => item.status === "unread" || item.status === "sent"
+  );
   const filteredNotifications =
-    filter === "unread"
-      ? visibleNotifications.filter(
-          (item) => item.status === "unread" || item.status === "sent"
-        )
-      : visibleNotifications;
+    filter === "unread" ? unreadVisibleNotifications : visibleNotifications;
 
   return (
     <>
@@ -116,6 +115,7 @@ export function NotificationDropdown({
           {/* FILTER TABS */}
           <div className="mt-3 flex gap-1 rounded-xl bg-neutral-200/60 p-1 dark:bg-neutral-800">
             <button
+              type="button"
               onClick={() => setFilter("all")}
               className={`flex-1 rounded-lg py-1 text-xs font-medium transition ${
                 filter === "all"
@@ -126,14 +126,15 @@ export function NotificationDropdown({
               All ({visibleNotifications.length})
             </button>
             <button
+              type="button"
               onClick={() => setFilter("unread")}
               className={`flex-1 rounded-lg py-1 text-xs font-medium transition ${
                 filter === "unread"
-                  ? "bg-white text-neutral-900 shadow-xs"
-                  : "text-neutral-600 hover:text-neutral-900"
+                  ? "bg-white text-neutral-900 shadow-xs dark:bg-neutral-700 dark:text-white"
+                  : "text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100"
               }`}
             >
-              Unread ({unreadCount})
+              Unread ({unreadVisibleNotifications.length})
             </button>
           </div>
         </div>
@@ -146,7 +147,7 @@ export function NotificationDropdown({
             </div>
           ) : filteredNotifications.length > 0 ? (
             filteredNotifications.map((item) => {
-              const isUnread = item.status !== "read";
+              const isUnread = item.status === "unread" || item.status === "sent";
 
               return (
                 <Link
