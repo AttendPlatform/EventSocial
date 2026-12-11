@@ -582,7 +582,7 @@ export default async function PublicEventPage({
         </section>
 
         <div data-event-detail-content className="relative z-10 mx-auto -mt-5 max-w-5xl rounded-t-[1.5rem] border border-slate-200 bg-white px-4 pb-10 pt-5 shadow-[0_-8px_32px_rgba(30,41,59,0.08)] sm:-mt-7 sm:rounded-t-[1.75rem] sm:px-7 sm:pt-7 lg:-mt-10 lg:max-w-7xl lg:rounded-t-[2rem] lg:px-12 lg:pb-16 lg:pt-10 lg:shadow-[0_-16px_48px_rgba(15,23,42,0.10)] dark:border-neutral-800 dark:bg-neutral-900">
-          {isFromFunnel && <div className="mb-5 rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm text-violet-900">Personalized your campaign graphic? Secure your official RSVP below to confirm attendance.</div>}
+          {isFromFunnel && <div className="mb-5 rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm text-violet-900 dark:text-violet-200">Personalized your campaign graphic? Secure your official RSVP below to confirm attendance.</div>}
 
           <div className="lg:grid lg:grid-cols-[minmax(0,1.2fr)_minmax(360px,0.8fr)] lg:items-start lg:gap-x-12 xl:gap-x-16">
           <section className="border-b border-slate-200 pb-5 lg:border-0 lg:pb-0 lg:pt-3">
