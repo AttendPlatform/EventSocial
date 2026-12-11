@@ -44,7 +44,7 @@ export const viewport: Viewport = {
   themeColor: "#7C3AED",
 };
 
-const themeBootstrap = `(function(){try{var t=localStorage.getItem("eventsocial-theme")||"system";var d=t==="dark"||(t==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches);var r=document.documentElement;r.classList.toggle("dark",d);r.style.colorScheme=d?"dark":"light";r.dataset.theme=t;}catch(e){}})();`;
+const themeBootstrap = `(function(){try{var raw=localStorage.getItem("eventsocial-theme");var t=raw==="light"||raw==="dark"||raw==="system"?raw:"system";var d=t==="dark"||(t==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches);var r=document.documentElement;r.classList.toggle("dark",d);r.style.colorScheme=d?"dark":"light";r.dataset.theme=t;}catch(e){}})();`;
 
 export default function RootLayout({
   children,
