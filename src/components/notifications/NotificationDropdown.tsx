@@ -5,6 +5,7 @@ import Link from "next/link";
 import { CheckCheck, Inbox } from "lucide-react";
 import type { Notification } from "@/lib/notifications/types";
 import { recordNotificationInteraction } from "@/lib/notifications/client";
+import { sanitizeNotificationActionUrl } from "@/lib/notifications/visual-rules";
 
 interface NotificationDropdownProps {
   notifications: Notification[];
@@ -79,7 +80,11 @@ export function NotificationDropdown({
   return (
     <>
       {/* Mobile Backdrop Overlay */}
-      <div className="fixed inset-0 z-40 bg-neutral-950/50 backdrop-blur-sm sm:hidden" />
+      <div
+        aria-hidden="true"
+        onClick={onClose}
+        className="fixed inset-0 z-40 bg-neutral-950/50 backdrop-blur-sm sm:hidden"
+      />
 
       {/* Dropdown Container */}
       <div
@@ -148,11 +153,12 @@ export function NotificationDropdown({
           ) : filteredNotifications.length > 0 ? (
             filteredNotifications.map((item) => {
               const isUnread = item.status === "unread" || item.status === "sent";
+              const targetHref = sanitizeNotificationActionUrl(item.action_url) || "/notifications";
 
               return (
                 <Link
                   key={item.id}
-                  href={item.action_url || "/notifications"}
+                  href={targetHref}
                   onClick={() => handleNotificationClick(item)}
                   className={`block px-5 py-3.5 transition hover:bg-neutral-50/80 dark:hover:bg-neutral-800/70 ${
                     isUnread ? "bg-violet-50/40 dark:bg-violet-500/10" : "dark:bg-neutral-900"
