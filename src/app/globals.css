@@ -247,14 +247,13 @@
   }
 
   .dark :where([class~="from-violet-50"]) {
-    --tw-gradient-from: #17131f var(--tw-gradient-from-position);
-    --tw-gradient-to: rgb(23 19 31 / 0) var(--tw-gradient-to-position);
+    --tw-gradient-from: #17131f;
   }
   .dark :where([class~="via-white"]) {
-    --tw-gradient-via: #111116 var(--tw-gradient-via-position);
+    --tw-gradient-via: #111116;
   }
   .dark :where([class~="to-white"]) {
-    --tw-gradient-to: #111116 var(--tw-gradient-to-position);
+    --tw-gradient-to: #111116;
   }
   .dark :where([class~="bg-violet-50/50"]) {
     background-color: rgb(124 58 237 / 0.08);
@@ -332,11 +331,14 @@
   .dark :where([data-event-detail-content] [class~="border-violet-200"]) { border-color: #493568; }
   .dark :where([data-event-detail-content] [class~="bg-violet-50"], [data-event-detail-content] [class~="bg-violet-100"]) { background-color: rgb(124 58 237 / 0.16); }
   .dark :where([data-event-detail-content] [class~="bg-gradient-to-br"]) {
-    --tw-gradient-from: #21172e var(--tw-gradient-from-position);
-    --tw-gradient-to: rgb(33 23 46 / 0) var(--tw-gradient-to-position);
+    --tw-gradient-from: #21172e;
   }
-  .dark :where([data-event-detail-content] [class~="via-white"]) { --tw-gradient-via: #191922 var(--tw-gradient-via-position); }
-  .dark :where([data-event-detail-content] [class~="to-purple-50"]) { --tw-gradient-to: #21172e var(--tw-gradient-to-position); }
+  .dark :where([data-event-detail-content] [class~="via-white"]) {
+    --tw-gradient-via: #191922;
+  }
+  .dark :where([data-event-detail-content] [class~="to-purple-50"]) {
+    --tw-gradient-to: #21172e;
+  }
 
   .dark :where([data-notifications-page] [class~="bg-violet-50/40"]) { background-color: rgb(124 58 237 / 0.12); }
   .dark :where([data-notifications-page] [class~="border-neutral-100"]) { border-color: #343440; }
