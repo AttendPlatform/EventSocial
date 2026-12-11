@@ -13,7 +13,7 @@ import {
   getCampaignParticipantCount,
   getCampaignTemplate,
 } from "@/types/campaigns";
-import { formatDate, formatLocation } from "@/lib/utils/home-helpers";
+import { formatDate } from "@/lib/utils/home-helpers";
 
 type UnifiedCampaignCardProps = Partial<CampaignCardProps> & {
   campaign: CampaignCardData | Campaign;
