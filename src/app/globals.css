@@ -255,15 +255,18 @@
   .dark :where([class~="to-white"]) {
     --tw-gradient-to: #111116;
   }
-  .dark :where([class~="bg-violet-50/50"]) {
-    background-color: rgb(124 58 237 / 0.08);
+  .dark :where([class~="to-purple-50"], [class~="to-violet-100"]) {
+    --tw-gradient-to: #21172e;
   }
 
   .dark :where(
     [class~="hover:bg-white"],
     [class~="hover:bg-neutral-50"],
     [class~="hover:bg-neutral-100"],
-    [class~="hover:bg-gray-50"]
+    [class~="hover:bg-gray-50"],
+    [class~="hover:bg-gray-100"],
+    [class~="hover:bg-slate-50"],
+    [class~="hover:bg-slate-100"]
   ):hover {
     background-color: #292933;
   }
@@ -293,6 +296,7 @@
 
   .dark :where(
     [class~="bg-violet-50/30"],
+    [class~="bg-violet-50/40"],
     [class~="bg-violet-50/50"],
     [class~="bg-violet-50/80"],
     [class~="bg-indigo-50/30"],
@@ -307,16 +311,16 @@
   .dark :where([class~="border-white"]) { border-color: #343440; }
 
   .dark :where([class~="bg-emerald-50"], [class~="bg-green-50"]) { background-color: rgb(16 185 129 / 0.12); }
-  .dark :where([class~="text-emerald-700"], [class~="text-green-700"]) { color: #6ee7b7; }
-  .dark :where([class~="border-emerald-100"], [class~="border-green-100"]) { border-color: rgb(16 185 129 / 0.28); }
+  .dark :where([class~="text-emerald-700"], [class~="text-emerald-800"], [class~="text-green-700"]) { color: #6ee7b7; }
+  .dark :where([class~="border-emerald-100"], [class~="border-emerald-200"], [class~="border-emerald-300"], [class~="border-green-100"]) { border-color: rgb(16 185 129 / 0.28); }
 
   .dark :where([class~="bg-rose-50"], [class~="bg-red-50"]) { background-color: rgb(244 63 94 / 0.12); }
-  .dark :where([class~="text-rose-600"], [class~="text-rose-700"], [class~="text-red-700"]) { color: #fda4af; }
-  .dark :where([class~="border-rose-100"], [class~="border-red-100"]) { border-color: rgb(244 63 94 / 0.28); }
+  .dark :where([class~="text-rose-600"], [class~="text-rose-700"], [class~="text-red-600"], [class~="text-red-700"]) { color: #fda4af; }
+  .dark :where([class~="border-rose-100"], [class~="border-red-100"], [class~="border-red-200"]) { border-color: rgb(244 63 94 / 0.28); }
 
   .dark :where([class~="bg-amber-50"], [class~="bg-yellow-50"]) { background-color: rgb(245 158 11 / 0.12); }
   .dark :where([class~="text-amber-700"], [class~="text-yellow-700"]) { color: #fcd34d; }
-  .dark :where([class~="border-amber-100"], [class~="border-yellow-100"]) { border-color: rgb(245 158 11 / 0.28); }
+  .dark :where([class~="border-amber-100"], [class~="border-amber-200"], [class~="border-yellow-100"]) { border-color: rgb(245 158 11 / 0.28); }
 
   .dark :where([data-event-detail-page]) { background-color: #111116; color: #f4f4f5; }
   .dark :where([data-event-detail-content]) { background-color: #191922; border-color: #343440; color: #f4f4f5; }
