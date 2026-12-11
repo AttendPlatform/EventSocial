@@ -74,7 +74,7 @@ export default function SettingsPage() {
   if (loading) return <div className="flex min-h-screen items-center justify-center bg-neutral-50 dark:bg-neutral-950"><Loader2 className="h-6 w-6 animate-spin text-violet-600" /></div>;
 
   const tabClass = (tab: "account" | "notifications" | "security" | "appearance") => `flex shrink-0 items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold transition sm:px-4 sm:text-sm ${activeTab === tab ? "bg-violet-600 text-white shadow-sm" : "text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800"}`;
-  const fieldClass = "mt-1.5 w-full rounded-xl border border-neutral-200 bg-white px-4 py-2.5 text-sm text-neutral-900 outline-none focus:border-violet-600 focus:ring-1 focus:ring-violet-600 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100";
+  const fieldClass = "w-full rounded-xl border border-neutral-200 bg-white px-4 py-2.5 text-sm text-neutral-900 outline-none focus:border-violet-600 focus:ring-1 focus:ring-violet-600 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100";
   const cardClass = "space-y-6 rounded-3xl border border-neutral-200 bg-white p-6 shadow-sm dark:border-neutral-800 dark:bg-neutral-900";
 
   return (
@@ -100,7 +100,7 @@ export default function SettingsPage() {
               <form onSubmit={handleSaveProfile} className={cardClass}>
                 <div><h2 className="text-lg font-bold text-neutral-900 dark:text-neutral-100">Account Preferences</h2><p className="text-xs text-neutral-500 dark:text-neutral-400">Manage your basic account identity details.</p></div>
                 <div><label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">Email Address</label><div className="relative mt-1.5"><Mail className="absolute left-3 top-3 h-4 w-4 text-neutral-400" /><input type="email" disabled value={email} className="w-full cursor-not-allowed rounded-xl border border-neutral-200 bg-neutral-50 py-2.5 pl-10 pr-4 text-sm text-neutral-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-400" /></div></div>
-                <div><label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">Display Name</label><input type="text" value={fullName} onChange={(e) => setFullName(e.target.value)} className={fieldClass} /></div>
+                <div><label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">Display Name</label><input type="text" value={fullName} onChange={(e) => setFullName(e.target.value)} className={`mt-1.5 ${fieldClass}`} /></div>
                 <button type="submit" disabled={saving} className="rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-700 disabled:opacity-50">{saving ? "Saving..." : "Save Account Details"}</button>
               </form>
             )}
