@@ -89,10 +89,10 @@ export default function SettingsPage() {
       <div className="mx-auto max-w-4xl space-y-6 px-4 pt-6 sm:px-5 sm:pt-8">
         <div className="grid gap-5 md:grid-cols-[190px_minmax(0,1fr)] md:gap-8">
           <nav aria-label="Settings sections" className="-mx-1 flex min-w-0 gap-1 overflow-x-auto px-1 pb-1 md:mx-0 md:flex-col md:overflow-visible md:px-0">
-            <button onClick={() => setActiveTab("account")} className={tabClass("account")}><User className="h-4 w-4" /> Account</button>
-            <button onClick={() => setActiveTab("notifications")} className={tabClass("notifications")}><Bell className="h-4 w-4" /> Notifications</button>
-            <button onClick={() => setActiveTab("security")} className={tabClass("security")}><Shield className="h-4 w-4" /> Security</button>
-            <button onClick={() => setActiveTab("appearance")} className={tabClass("appearance")}><Monitor className="h-4 w-4" /> Appearance</button>
+            <button type="button" aria-current={activeTab === "account" ? "page" : undefined} onClick={() => setActiveTab("account")} className={tabClass("account")}><User className="h-4 w-4" /> Account</button>
+            <button type="button" aria-current={activeTab === "notifications" ? "page" : undefined} onClick={() => setActiveTab("notifications")} className={tabClass("notifications")}><Bell className="h-4 w-4" /> Notifications</button>
+            <button type="button" aria-current={activeTab === "security" ? "page" : undefined} onClick={() => setActiveTab("security")} className={tabClass("security")}><Shield className="h-4 w-4" /> Security</button>
+            <button type="button" aria-current={activeTab === "appearance" ? "page" : undefined} onClick={() => setActiveTab("appearance")} className={tabClass("appearance")}><Monitor className="h-4 w-4" /> Appearance</button>
           </nav>
 
           <div className="min-w-0">
