@@ -144,7 +144,7 @@ export default function NotificationsPage() {
             </Link>
 
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-violet-100 text-violet-600 shadow-xs">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-violet-100 text-violet-600 shadow-xs dark:bg-violet-500/20 dark:text-violet-300">
                 <Bell className="h-5 w-5" />
               </div>
 
@@ -192,7 +192,7 @@ export default function NotificationsPage() {
                 key={tab.id}
                 type="button"
                 onClick={() => setCategoryFilter(tab.id)}
-                className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
+                className={`shrink-0 whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-semibold transition ${
                   isActive
                     ? "bg-violet-600 text-white shadow-xs"
                     : "border border-neutral-200/80 bg-white text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white"
@@ -256,7 +256,7 @@ export default function NotificationsPage() {
                   >
                     <div className="flex gap-4">
                       {notification.image_url ? (
-                        <div className="mt-1 h-11 w-11 shrink-0 overflow-hidden rounded-xl border border-neutral-200/80 bg-neutral-100 shadow-xs">
+                        <div className="mt-1 h-11 w-11 shrink-0 overflow-hidden rounded-xl border border-neutral-200/80 bg-neutral-100 shadow-xs dark:border-neutral-700 dark:bg-neutral-800">
                           <img
                             src={notification.image_url}
                             alt={notification.image_alt || notification.title}
@@ -264,7 +264,7 @@ export default function NotificationsPage() {
                           />
                         </div>
                       ) : (
-                        <div className="mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-100 text-violet-600 shadow-xs">
+                        <div className="mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-100 text-violet-600 shadow-xs dark:bg-violet-500/20 dark:text-violet-300">
                           <Bell className="h-4 w-4" />
                         </div>
                       )}
