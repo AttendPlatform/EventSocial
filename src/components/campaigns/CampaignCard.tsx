@@ -171,7 +171,7 @@ export function CampaignCard({
   return (
     <article
       onClick={onClick}
-      className={`group relative flex flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-violet-300 hover:shadow-xl hover:shadow-violet-500/10 focus-within:ring-2 dark:border-neutral-800 dark:bg-neutral-900 focus-within:ring-violet-500 focus-within:ring-offset-2 ${className}`}
+      className={`group relative flex flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-violet-300 hover:shadow-xl hover:shadow-violet-500/10 focus-within:ring-2 focus-within:ring-violet-500 focus-within:ring-offset-2 dark:border-neutral-800 dark:bg-neutral-900 dark:focus-within:ring-offset-neutral-950 ${className}`}
     >
       {/* ARTWORK PREVIEW */}
       <div className="relative aspect-square w-full overflow-hidden bg-neutral-100 dark:bg-neutral-800">
@@ -224,11 +224,11 @@ export function CampaignCard({
 
       {/* CONTENT / DETAILS */}
       <div className="flex flex-1 flex-col p-5">
-        <span className="text-xs font-semibold uppercase tracking-wider text-violet-600">
+        <span className="text-xs font-semibold uppercase tracking-wider text-violet-600 dark:text-violet-400">
           {categoryName}
         </span>
 
-        <h3 className="mt-2 line-clamp-2 text-lg font-bold tracking-tight text-neutral-900 group-hover:text-violet-700">
+        <h3 className="mt-2 line-clamp-2 text-lg font-bold tracking-tight text-neutral-900 group-hover:text-violet-700 dark:text-neutral-100 dark:group-hover:text-violet-300">
           <Link href={`/campaign/${campaign.slug}`} className="hover:underline">
             {campaign.title}
           </Link>
@@ -240,7 +240,7 @@ export function CampaignCard({
             <span className="font-medium text-neutral-400">For:</span>
             <Link
               href={`/events/${parentEvent.id}`}
-              className="inline-flex items-center gap-1 font-semibold text-violet-700 hover:text-violet-800 hover:underline"
+              className="inline-flex items-center gap-1 font-semibold text-violet-700 hover:text-violet-800 hover:underline dark:text-violet-400 dark:hover:text-violet-300"
               title={`View parent event: ${parentEvent.title}`}
             >
               <span className="max-w-[200px] truncate sm:max-w-[240px]">
