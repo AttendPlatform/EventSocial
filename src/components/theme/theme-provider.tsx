@@ -6,7 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useState,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
 
@@ -20,13 +20,49 @@ type ThemeContextValue = {
 
 const STORAGE_KEY = "eventsocial-theme";
 const ThemeContext = createContext<ThemeContextValue | null>(null);
+const themeListeners = new Set<() => void>();
+let memoryTheme: ThemePreference = "system";
+
+function isValidTheme(value: string | null): value is ThemePreference {
+  return value === "light" || value === "dark" || value === "system";
+}
 
 function getSystemTheme(): "light" | "dark" {
+  if (typeof window === "undefined") return "light";
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
-function applyTheme(theme: ThemePreference) {
-  const resolved = theme === "system" ? getSystemTheme() : theme;
+function getStoredTheme(): ThemePreference {
+  if (typeof window === "undefined") return "system";
+  try {
+    const stored = window.localStorage.getItem(STORAGE_KEY);
+    return isValidTheme(stored) ? stored : "system";
+  } catch {
+    return memoryTheme;
+  }
+}
+
+function subscribeTheme(listener: () => void) {
+  themeListeners.add(listener);
+  const handleStorage = (event: StorageEvent) => {
+    if (event.key === null || event.key === STORAGE_KEY) {
+      listener();
+    }
+  };
+  window.addEventListener("storage", handleStorage);
+  return () => {
+    themeListeners.delete(listener);
+    window.removeEventListener("storage", handleStorage);
+  };
+}
+
+function subscribeSystemTheme(listener: () => void) {
+  const media = window.matchMedia("(prefers-color-scheme: dark)");
+  media.addEventListener("change", listener);
+  return () => media.removeEventListener("change", listener);
+}
+
+function applyTheme(theme: ThemePreference, resolved: "light" | "dark") {
   const root = document.documentElement;
   root.classList.toggle("dark", resolved === "dark");
   root.style.colorScheme = resolved;
@@ -34,52 +70,36 @@ function applyTheme(theme: ThemePreference) {
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<ThemePreference>("system");
-  const [resolvedTheme, setResolvedTheme] = useState<"light" | "dark">("light");
+  const theme = useSyncExternalStore(
+    subscribeTheme,
+    getStoredTheme,
+    (): ThemePreference => "system"
+  );
+  const systemTheme = useSyncExternalStore(
+    subscribeSystemTheme,
+    getSystemTheme,
+    (): "light" | "dark" => "light"
+  );
+  const resolvedTheme = theme === "system" ? systemTheme : theme;
 
   useEffect(() => {
-    let stored: string | null = null;
-    try {
-      stored = window.localStorage.getItem(STORAGE_KEY);
-    } catch {
-      // Theme selection still works for this session when storage is blocked.
-    }
-    const initial: ThemePreference =
-      stored === "light" || stored === "dark" || stored === "system" ? stored : "system";
-
-    setThemeState(initial);
-    applyTheme(initial);
-    setResolvedTheme(initial === "system" ? getSystemTheme() : initial);
-
-  }, []);
-
-  useEffect(() => {
-    if (theme !== "system") return;
-
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
-    const handleSystemChange = () => {
-      applyTheme("system");
-      setResolvedTheme(getSystemTheme());
-    };
-
-    media.addEventListener("change", handleSystemChange);
-    return () => media.removeEventListener("change", handleSystemChange);
-  }, [theme]);
+    applyTheme(theme, resolvedTheme);
+  }, [theme, resolvedTheme]);
 
   const setTheme = useCallback((nextTheme: ThemePreference) => {
+    memoryTheme = nextTheme;
     try {
       window.localStorage.setItem(STORAGE_KEY, nextTheme);
     } catch {
-      // Apply the selection for this session even if persistence is unavailable.
+      // Session fallback stays active via memoryTheme.
     }
-    setThemeState(nextTheme);
-    applyTheme(nextTheme);
-    setResolvedTheme(nextTheme === "system" ? getSystemTheme() : nextTheme);
+    applyTheme(nextTheme, nextTheme === "system" ? getSystemTheme() : nextTheme);
+    themeListeners.forEach((listener) => listener());
   }, []);
 
   const value = useMemo(
     () => ({ theme, resolvedTheme, setTheme }),
-    [theme, resolvedTheme, setTheme],
+    [theme, resolvedTheme, setTheme]
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
