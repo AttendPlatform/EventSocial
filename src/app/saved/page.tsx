@@ -40,16 +40,16 @@ export default async function SavedHubPage({ searchParams }: PageProps) {
   const campaignsCount = savedCampaigns.length;
 
   return (
-    <main className="min-h-screen bg-neutral-50/50 pb-24">
+    <main data-saved-page className="min-h-screen bg-neutral-50/50 pb-24 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
       {/* HEADER BANNER */}
-      <section className="border-b border-neutral-200 bg-white">
+      <section className="border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
         <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
           <div className="flex items-center gap-2">
-            <h1 className="font-serif text-3xl font-bold tracking-tight text-neutral-950 sm:text-4xl">
+            <h1 className="font-serif text-3xl font-bold tracking-tight text-neutral-950 dark:text-neutral-100 sm:text-4xl">
               Saved<span className="text-violet-600">.</span>
             </h1>
           </div>
-          <p className="mt-1.5 text-sm text-neutral-500">
+          <p className="mt-1.5 text-sm text-neutral-500 dark:text-neutral-400">
             Keep track of the events and campaigns you have bookmarked.
           </p>
 
@@ -59,15 +59,15 @@ export default async function SavedHubPage({ searchParams }: PageProps) {
               href="/saved?tab=events"
               className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition ${
                 activeTab === "events"
-                  ? "bg-neutral-950 text-white shadow-sm"
-                  : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200"
+                  ? "bg-neutral-950 text-white shadow-sm dark:bg-violet-600"
+                  : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700"
               }`}
             >
               <CalendarDays className="h-3.5 w-3.5" />
               <span>Events</span>
               <span
                 className={`rounded-full px-1.5 py-0.5 text-[10px] ${
-                  activeTab === "events" ? "bg-white/20 text-white" : "bg-neutral-200 text-neutral-700"
+                  activeTab === "events" ? "bg-white/20 text-white" : "bg-neutral-200 text-neutral-700 dark:bg-neutral-700 dark:text-neutral-200"
                 }`}
               >
                 {eventsCount}
@@ -78,15 +78,15 @@ export default async function SavedHubPage({ searchParams }: PageProps) {
               href="/saved?tab=campaigns"
               className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition ${
                 activeTab === "campaigns"
-                  ? "bg-neutral-950 text-white shadow-sm"
-                  : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200"
+                  ? "bg-neutral-950 text-white shadow-sm dark:bg-violet-600"
+                  : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700"
               }`}
             >
               <Sparkles className="h-3.5 w-3.5" />
               <span>Campaigns</span>
               <span
                 className={`rounded-full px-1.5 py-0.5 text-[10px] ${
-                  activeTab === "campaigns" ? "bg-white/20 text-white" : "bg-neutral-200 text-neutral-700"
+                  activeTab === "campaigns" ? "bg-white/20 text-white" : "bg-neutral-200 text-neutral-700 dark:bg-neutral-700 dark:text-neutral-200"
                 }`}
               >
                 {campaignsCount}
@@ -101,7 +101,7 @@ export default async function SavedHubPage({ searchParams }: PageProps) {
         {activeTab === "events" && (
           <>
             {eventsCount > 0 ? (
-              <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {savedEvents.map((event) => (
                   <EventCard
                     key={(event as unknown as Event).id}
@@ -112,14 +112,14 @@ export default async function SavedHubPage({ searchParams }: PageProps) {
                 ))}
               </div>
             ) : (
-              <div className="rounded-2xl border border-dashed border-neutral-200 bg-white px-6 py-16 text-center shadow-sm">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-neutral-100 text-neutral-400">
+              <div className="rounded-2xl border border-dashed border-neutral-200 bg-white px-6 py-16 text-center shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-neutral-100 text-neutral-400 dark:bg-neutral-800 dark:text-neutral-500">
                   <Bookmark className="h-6 w-6" />
                 </div>
-                <h3 className="mt-4 font-serif text-lg font-bold text-neutral-900">
+                <h3 className="mt-4 font-serif text-lg font-bold text-neutral-900 dark:text-neutral-100">
                   No saved events yet
                 </h3>
-                <p className="mx-auto mt-1 max-w-sm text-xs text-neutral-500">
+                <p className="mx-auto mt-1 max-w-sm text-xs text-neutral-500 dark:text-neutral-400">
                   When you bookmark events from the home or discover feed, they will appear here.
                 </p>
                 <div className="mt-6">
@@ -150,14 +150,14 @@ export default async function SavedHubPage({ searchParams }: PageProps) {
                 ))}
               </div>
             ) : (
-              <div className="rounded-2xl border border-dashed border-neutral-200 bg-white px-6 py-16 text-center shadow-sm">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-neutral-100 text-neutral-400">
+              <div className="rounded-2xl border border-dashed border-neutral-200 bg-white px-6 py-16 text-center shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-neutral-100 text-neutral-400 dark:bg-neutral-800 dark:text-neutral-500">
                   <Sparkles className="h-6 w-6" />
                 </div>
-                <h3 className="mt-4 font-serif text-lg font-bold text-neutral-900">
+                <h3 className="mt-4 font-serif text-lg font-bold text-neutral-900 dark:text-neutral-100">
                   No saved campaigns yet
                 </h3>
-                <p className="mx-auto mt-1 max-w-sm text-xs text-neutral-500">
+                <p className="mx-auto mt-1 max-w-sm text-xs text-neutral-500 dark:text-neutral-400">
                   Bookmark campaigns to easily find and create your personalized badges and flyers.
                 </p>
                 <div className="mt-6">

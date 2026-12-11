@@ -41,7 +41,7 @@ export function EventCard({
     : "Date TBA";
 
   return (
-    <article className="group min-w-0 overflow-hidden rounded-2xl border border-neutral-200 bg-white p-2.5 sm:p-3 shadow-sm transition-all duration-300 hover:border-violet-300 hover:shadow-md">
+    <article className="group min-w-0 overflow-hidden rounded-2xl border border-neutral-200 bg-white p-2.5 shadow-sm transition-all duration-300 hover:border-violet-300 hover:shadow-md dark:border-neutral-800 dark:bg-neutral-900 sm:p-3">
       {/* COVER */}
       <Link
         href={`/events/${event.id}`}
@@ -73,7 +73,7 @@ export function EventCard({
           href={`/events/${event.id}`}
           className="min-w-0 flex-1"
         >
-          <h3 className="line-clamp-2 font-serif text-xs sm:text-sm font-bold leading-tight text-neutral-900 group-hover:text-violet-700">
+          <h3 className="line-clamp-2 font-serif text-xs sm:text-sm font-bold leading-tight text-neutral-900 group-hover:text-violet-700 dark:text-neutral-100 dark:group-hover:text-violet-300">
             {event.title}
           </h3>
         </Link>
@@ -90,7 +90,7 @@ export function EventCard({
 
       {/* DESCRIPTION */}
       {event.description && (
-        <p className="mt-0.5 line-clamp-2 text-[10px] sm:text-xs leading-4 text-neutral-500">
+        <p className="mt-0.5 line-clamp-2 text-[10px] sm:text-xs leading-4 text-neutral-500 dark:text-neutral-400">
           {event.description}
         </p>
       )}
@@ -118,7 +118,7 @@ export function EventCard({
       )}
 
       {/* ATTENDEES + ATTEND ACTION */}
-      <div className="mt-2 flex items-center justify-between gap-1 border-t border-neutral-100 pt-1.5">
+      <div className="mt-2 flex items-center justify-between gap-1 border-t border-neutral-100 pt-1.5 dark:border-neutral-800">
         <div className="min-w-0 flex-1">
           <AvatarStack
             eventId={event.id}

@@ -64,19 +64,19 @@ export function NotificationToast({
         aria-live={a11y.ariaLive}
         className="fixed bottom-20 left-4 right-4 z-[100] animate-in slide-in-from-right-5 fade-in duration-300 sm:bottom-auto sm:left-auto sm:right-5 sm:top-20 sm:w-full sm:max-w-sm"
       >
-        <div className="overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-2xl ring-1 ring-black/5">
+        <div className="overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-2xl ring-1 ring-black/5 dark:border-neutral-700 dark:bg-neutral-900 dark:ring-white/10">
           <div className="flex items-start gap-3 p-4">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-violet-100 text-violet-600">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-violet-100 text-violet-600 dark:bg-violet-500/20 dark:text-violet-300">
               <Bell className="h-4 w-4" />
             </div>
 
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-neutral-900">
+              <p className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
                 {notification.title}
               </p>
 
               {notification.message && (
-                <p className="mt-1 text-xs leading-relaxed text-neutral-500">
+                <p className="mt-1 text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
                   {notification.message}
                 </p>
               )}
@@ -99,7 +99,7 @@ export function NotificationToast({
               type="button"
               onClick={handleDismiss}
               aria-label={a11y.dismissAriaLabel}
-              className="shrink-0 rounded-full p-1 text-neutral-400 transition hover:bg-neutral-100 hover:text-neutral-700"
+              className="shrink-0 rounded-full p-1 text-neutral-400 transition hover:bg-neutral-100 hover:text-neutral-700 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
             >
               <X className="h-4 w-4" />
             </button>
@@ -141,7 +141,7 @@ export function NotificationToast({
       aria-live={a11y.ariaLive}
       className="fixed bottom-20 left-4 right-4 z-[100] animate-in slide-in-from-right-5 fade-in duration-300 sm:bottom-auto sm:left-auto sm:right-5 sm:top-20 sm:w-full sm:max-w-sm"
     >
-      <div className="overflow-hidden rounded-3xl border border-neutral-200/90 bg-white shadow-2xl ring-1 ring-black/5">
+      <div className="overflow-hidden rounded-3xl border border-neutral-200/90 bg-white shadow-2xl ring-1 ring-black/5 dark:border-neutral-700 dark:bg-neutral-900 dark:ring-white/10">
         <div className="relative aspect-[16/10] w-full overflow-hidden bg-gradient-to-br from-violet-600 via-violet-500 to-fuchsia-500">
           {imageResolution.src && imageResolution.hasValidImage ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -175,18 +175,18 @@ export function NotificationToast({
         </div>
 
         <div className="p-4">
-          <h3 className="line-clamp-1 text-sm font-bold text-neutral-950">
+          <h3 className="line-clamp-1 text-sm font-bold text-neutral-950 dark:text-neutral-100">
             {notification.title}
           </h3>
 
           {shortDescription && (
-            <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-neutral-600">
+            <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-neutral-600 dark:text-neutral-300">
               {shortDescription}
             </p>
           )}
 
           {dateLocationLine && (
-            <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-neutral-500">
+            <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-neutral-500 dark:text-neutral-400">
               <MapPin className="h-3.5 w-3.5 shrink-0 text-violet-600" />
               <span className="truncate">{dateLocationLine}</span>
             </p>
@@ -211,7 +211,7 @@ export function NotificationToast({
               type="button"
               onClick={handleDismiss}
               aria-label={a11y.dismissAriaLabel}
-              className="rounded-xl border border-neutral-200 px-3 py-2 text-xs font-medium text-neutral-600 transition hover:bg-neutral-50 hover:text-neutral-900"
+              className="rounded-xl border border-neutral-200 px-3 py-2 text-xs font-medium text-neutral-600 transition hover:bg-neutral-50 hover:text-neutral-900 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-white"
             >
               Dismiss
             </button>

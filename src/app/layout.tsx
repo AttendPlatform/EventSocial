@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { AppShell } from "@/components/navigation/app-shell";
 import { AuthProvider, NotificationProvider } from "@/components/providers";
+import { ThemeProvider } from "@/components/theme/theme-provider";
 import "./globals.css";
 import GoogleAnalytics from "@/components/analytics/google-analytics";
 import { Toaster } from "@/components/ui/toast";
@@ -43,21 +44,28 @@ export const viewport: Viewport = {
   themeColor: "#7C3AED",
 };
 
+const themeBootstrap = `(function(){try{var raw=localStorage.getItem("eventsocial-theme");var t=raw==="light"||raw==="dark"||raw==="system"?raw:"system";var d=t==="dark"||(t==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches);var r=document.documentElement;r.classList.toggle("dark",d);r.style.colorScheme=d?"dark":"light";r.dataset.theme=t;}catch(e){}})();`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeBootstrap }} />
+      </head>
       <body className="antialiased">
         <GoogleAnalytics />
-        <AuthProvider>
-          <NotificationProvider>
-            <AppShell>{children}</AppShell>
-          </NotificationProvider>
-        </AuthProvider>
-        <Toaster />
+        <ThemeProvider>
+          <AuthProvider>
+            <NotificationProvider>
+              <AppShell>{children}</AppShell>
+            </NotificationProvider>
+          </AuthProvider>
+          <Toaster />
+        </ThemeProvider>
       </body>
     </html>
   );

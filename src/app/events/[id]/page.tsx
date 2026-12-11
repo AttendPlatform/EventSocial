@@ -570,7 +570,7 @@ export default async function PublicEventPage({
   };
 
   return (
-    <main className="min-h-screen bg-[#f7f8fc] pb-40 text-slate-900 md:pb-24 lg:pb-12">
+    <main data-event-detail-page className="min-h-screen bg-[#f7f8fc] pb-40 text-slate-900 md:pb-24 lg:pb-12 dark:bg-neutral-950 dark:text-neutral-100">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(eventStructuredData).replace(/</g, "\\u003c") }} />
       <EventAttendanceProvider eventId={event.id} eventTitle={event.title} participationModel={participationModel} externalUrl={externalUrl} isLoggedIn={Boolean(user)} initialStatus={attendanceStatus} eventStatus={event.status} participationConfig={participationConfig} userName={user?.user_metadata?.full_name || user?.user_metadata?.name || ""} userEmail={user?.email || ""} shareConnections={shareConnections}>
         <CancelRsvpModal />
@@ -581,8 +581,8 @@ export default async function PublicEventPage({
           <Link href="/discover" aria-label="Back to Discover" className="absolute left-4 top-5 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-slate-950/25 text-white shadow-sm backdrop-blur-sm transition-colors hover:bg-slate-950/45 sm:left-6 sm:top-6"><ArrowLeft className="h-4 w-4" /></Link>
         </section>
 
-        <div data-event-detail-content className="relative z-10 mx-auto -mt-5 max-w-5xl rounded-t-[1.5rem] border border-slate-200 bg-white px-4 pb-10 pt-5 shadow-[0_-8px_32px_rgba(30,41,59,0.08)] sm:-mt-7 sm:rounded-t-[1.75rem] sm:px-7 sm:pt-7 lg:-mt-10 lg:max-w-7xl lg:rounded-t-[2rem] lg:px-12 lg:pb-16 lg:pt-10 lg:shadow-[0_-16px_48px_rgba(15,23,42,0.10)]">
-          {isFromFunnel && <div className="mb-5 rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm text-violet-900">Personalized your campaign graphic? Secure your official RSVP below to confirm attendance.</div>}
+        <div data-event-detail-content className="relative z-10 mx-auto -mt-5 max-w-5xl rounded-t-[1.5rem] border border-slate-200 bg-white px-4 pb-10 pt-5 shadow-[0_-8px_32px_rgba(30,41,59,0.08)] sm:-mt-7 sm:rounded-t-[1.75rem] sm:px-7 sm:pt-7 lg:-mt-10 lg:max-w-7xl lg:rounded-t-[2rem] lg:px-12 lg:pb-16 lg:pt-10 lg:shadow-[0_-16px_48px_rgba(15,23,42,0.10)] dark:border-neutral-800 dark:bg-neutral-900">
+          {isFromFunnel && <div className="mb-5 rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm text-violet-900 dark:text-violet-200">Personalized your campaign graphic? Secure your official RSVP below to confirm attendance.</div>}
 
           <div className="lg:grid lg:grid-cols-[minmax(0,1.2fr)_minmax(360px,0.8fr)] lg:items-start lg:gap-x-12 xl:gap-x-16">
           <section className="border-b border-slate-200 pb-5 lg:border-0 lg:pb-0 lg:pt-3">
@@ -679,11 +679,11 @@ export default async function PublicEventPage({
           </div>
           </div>
 
-          <nav className="sticky top-0 z-20 -mx-4 mt-2 flex border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:-mx-7 sm:px-7 lg:-mx-12 lg:mt-12 lg:px-12" aria-label="Event detail sections">
-            <a href="#about-event" className="border-b-2 border-violet-600 px-4 py-3 text-xs font-semibold text-violet-700">About</a>
-            <a href="#event-campaigns" className="px-4 py-3 text-xs font-medium text-slate-500">Campaigns ({campaigns.length})</a>
+          <nav className="sticky top-0 z-20 -mx-4 mt-2 flex overflow-x-auto border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:-mx-7 sm:px-7 lg:-mx-12 lg:mt-12 lg:px-12" aria-label="Event detail sections">
+            <a href="#about-event" className="shrink-0 whitespace-nowrap border-b-2 border-violet-600 px-4 py-3 text-xs font-semibold text-violet-700">About</a>
+            <a href="#event-campaigns" className="shrink-0 whitespace-nowrap px-4 py-3 text-xs font-medium text-slate-500">Campaigns ({campaigns.length})</a>
             {relatedEvents.length > 0 && (
-              <a href="#related-events" className="px-4 py-3 text-xs font-medium text-slate-500">Related Events ({relatedEvents.length})</a>
+              <a href="#related-events" className="shrink-0 whitespace-nowrap px-4 py-3 text-xs font-medium text-slate-500">Related Events ({relatedEvents.length})</a>
             )}
           </nav>
 
