@@ -172,7 +172,7 @@ export function Header() {
     <header className="sticky top-0 z-50 border-b border-neutral-100 dark:border-neutral-800">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-white/90 backdrop-blur-xl dark:bg-neutral-950/90" />
       <div className="relative mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-6">
-        <Link href="/" aria-label="EventSocial home" className="hidden items-center gap-0 text-xl font-bold tracking-tight md:inline-flex">
+        <Link href="/" aria-label="EventSocial home" className="hidden items-center gap-0 text-xl font-bold tracking-tight text-neutral-950 dark:text-neutral-100 md:inline-flex">
           <Image src="/icons/icon-192.png" alt="" width={32} height={32} priority className="h-8 w-8 rounded-lg object-contain" />
           EventSocial<span className="-ml-0.5 text-violet-600">.</span>
         </Link>
