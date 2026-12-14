@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -44,6 +44,7 @@ export default function EditProfilePage() {
 
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadNonce, setReloadNonce] = useState(0);
   const [saving, setSaving] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
 
@@ -60,71 +61,80 @@ export default function EditProfilePage() {
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [uploadingCover, setUploadingCover] = useState(false);
 
-  const loadProfile = useCallback(async () => {
-    setLoading(true);
-    setLoadError(null);
-
-    try {
-      const {
-        data: { user },
-        error: authError,
-      } = await supabase.auth.getUser();
-
-      if (authError) throw authError;
-      if (!user) {
-        router.push("/login");
-        return;
-      }
-
-      setUserId(user.id);
-
-      const { data: profile, error: profileError } = await supabase
-        .from("profiles")
-        .select(
-          "full_name, display_name, name, username, bio, location, city, state, country, website, twitter, avatar_url, cover_url"
-        )
-        .eq("id", user.id)
-        .maybeSingle();
-
-      if (profileError) throw profileError;
-
-      const meta = (user.user_metadata ?? {}) as Record<string, unknown>;
-      const metaAvatar =
-        typeof meta.avatar_url === "string"
-          ? meta.avatar_url
-          : typeof meta.picture === "string"
-            ? meta.picture
-            : "";
-
-      const resolvedFullName = getOfficialFullName(profile, user);
-      const resolvedDisplayName = getPublicDisplayName(profile, user, "");
-      const resolvedLocation =
-        profile?.location?.trim() ||
-        [profile?.city, profile?.state, profile?.country]
-          .filter((part): part is string => Boolean(part && part.trim()))
-          .join(", ");
-
-      setFullName(resolvedFullName);
-      setDisplayName(resolvedDisplayName || resolvedFullName);
-      setUsername(profile?.username || "");
-      setBio(profile?.bio || "");
-      setLocation(resolvedLocation);
-      setWebsite(profile?.website || "");
-      setTwitter(profile?.twitter || "");
-      setAvatarUrl(profile?.avatar_url || metaAvatar || "");
-      setCoverUrl(profile?.cover_url || "");
-    } catch (err: unknown) {
-      const message =
-        err instanceof Error ? err.message : "Could not load your profile details.";
-      setLoadError(message);
-    } finally {
-      setLoading(false);
-    }
-  }, [supabase, router]);
-
   useEffect(() => {
-    void loadProfile();
-  }, [loadProfile]);
+    let active = true;
+
+    async function fetchProfile() {
+      try {
+        const {
+          data: { user },
+          error: authError,
+        } = await supabase.auth.getUser();
+
+        if (!active) return;
+        if (authError) throw authError;
+        if (!user) {
+          router.push("/login");
+          return;
+        }
+
+        setUserId(user.id);
+
+        const { data: profile, error: profileError } = await supabase
+          .from("profiles")
+          .select(
+            "full_name, display_name, name, username, bio, location, city, state, country, website, twitter, avatar_url, cover_url"
+          )
+          .eq("id", user.id)
+          .maybeSingle();
+
+        if (!active) return;
+        if (profileError) throw profileError;
+
+        const meta = (user.user_metadata ?? {}) as Record<string, unknown>;
+        const metaAvatar =
+          typeof meta.avatar_url === "string"
+            ? meta.avatar_url
+            : typeof meta.picture === "string"
+              ? meta.picture
+              : "";
+
+        const resolvedFullName = getOfficialFullName(profile, user);
+        const resolvedDisplayName = getPublicDisplayName(profile, user, "");
+        const resolvedLocation =
+          profile?.location?.trim() ||
+          [profile?.city, profile?.state, profile?.country]
+            .filter((part): part is string => Boolean(part && part.trim()))
+            .join(", ");
+
+        setFullName(resolvedFullName);
+        setDisplayName(resolvedDisplayName || resolvedFullName);
+        setUsername(profile?.username || "");
+        setBio(profile?.bio || "");
+        setLocation(resolvedLocation);
+        setWebsite(profile?.website || "");
+        setTwitter(profile?.twitter || "");
+        setAvatarUrl(profile?.avatar_url || metaAvatar || "");
+        setCoverUrl(profile?.cover_url || "");
+        setLoadError(null);
+      } catch (err: unknown) {
+        if (!active) return;
+        const message =
+          err instanceof Error ? err.message : "Could not load your profile details.";
+        setLoadError(message);
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    }
+
+    void fetchProfile();
+
+    return () => {
+      active = false;
+    };
+  }, [supabase, router, reloadNonce]);
 
   const handleImageUpload = async (
     e: React.ChangeEvent<HTMLInputElement>,
@@ -272,7 +282,11 @@ export default function EditProfilePage() {
             </span>
             <button
               type="button"
-              onClick={() => void loadProfile()}
+              onClick={() => {
+                setLoading(true);
+                setLoadError(null);
+                setReloadNonce((n) => n + 1);
+              }}
               className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-red-700"
             >
               Retry
