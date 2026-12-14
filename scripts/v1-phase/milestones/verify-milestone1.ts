@@ -91,7 +91,7 @@ async function runMilestone1Verification() {
 
   // 4. Validation Rules Logic Verification
   console.log('\n--- 4. Participation Config Validation ---')
-  function testValidation(model: string, config: Record<string, any>): { valid: boolean; errors: string[] } {
+  function testValidation(model: string, config: Record<string, unknown>): { valid: boolean; errors: string[] } {
     const errors: string[] = []
     if (model === 'paid') {
       const price = Number(config.ticket_price)
