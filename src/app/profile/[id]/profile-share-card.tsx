@@ -34,8 +34,8 @@ export function ProfileShareCard({
   };
 
   return (
-    <section className="rounded-[18px] border border-[#e5e5e5] bg-white p-5">
-      <h2 className="text-[15px] font-semibold text-[#171717]">Share this profile</h2>
+    <section className="rounded-[18px] border border-[#e5e5e5] bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
+      <h2 className="text-[15px] font-semibold text-[#171717] dark:text-neutral-100">Share this profile</h2>
       <div className="mt-3 flex items-center gap-3">
         {qrUrl ? (
           <img
@@ -43,22 +43,22 @@ export function ProfileShareCard({
             height="96"
             alt={`QR code for ${profileName}'s profile`}
             src={qrUrl}
-            className="h-24 w-24 flex-none rounded-xl border border-[#e5e5e5] bg-white p-2"
+            className="h-24 w-24 flex-none rounded-xl border border-[#e5e5e5] bg-white p-2 dark:border-neutral-700 dark:bg-white"
           />
         ) : (
-          <div className="h-24 w-24 flex-none rounded-xl border border-[#e5e5e5] bg-[#fafafa]" />
+          <div className="h-24 w-24 flex-none rounded-xl border border-[#e5e5e5] bg-[#fafafa] dark:border-neutral-800 dark:bg-neutral-800" />
         )}
         <div className="min-w-0">
-          <p className="text-[13px] leading-5 text-[#5f5f5f]">
+          <p className="text-[13px] leading-5 text-[#5f5f5f] dark:text-neutral-400">
             Scan to open {profileName}&apos;s profile, or copy the link.
           </p>
-          <p className="mt-1 break-all text-[12px] font-semibold text-[#171717]">
+          <p className="mt-1 break-all text-[12px] font-semibold text-[#171717] dark:text-neutral-100">
             {profileUrl}
           </p>
           <button
             type="button"
             onClick={copy}
-            className="mt-2 inline-flex items-center gap-1.5 text-[13px] font-semibold text-violet-800"
+            className="mt-2 inline-flex items-center gap-1.5 text-[13px] font-semibold text-violet-800 dark:text-violet-300"
           >
             <Copy className="h-3.5 w-3.5" />
             Copy profile link
