@@ -35,6 +35,7 @@ export async function updateSession(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   const isProtectedRoute =
     pathname.startsWith("/create") ||
+    pathname.startsWith("/onboarding") ||
     pathname.startsWith("/settings") ||
     pathname.startsWith("/notifications") ||
     pathname === "/profile" ||
