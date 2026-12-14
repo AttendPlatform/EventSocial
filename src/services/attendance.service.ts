@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import type { Database, Json } from "@/lib/supabase/database.types";
+import { getOfficialFullName } from "@/lib/utils/profile-names";
 import { dispatchFriendAttendingNotifications } from "@/services/social-discovery.service";
 import type {
   EventParticipationType,
@@ -94,6 +95,7 @@ export async function getOrganizerEventRegistrations(
       created_at,
       profiles (
         id,
+        full_name,
         display_name,
         avatar_url,
         username
@@ -188,10 +190,20 @@ export async function rsvpEvent(params: {
     registrationData = {},
   } = params;
 
+  let resolvedName = typeof name === "string" ? name.trim() : "";
+  if (!resolvedName) {
+    const { data: userProfile } = await supabase
+      .from("profiles")
+      .select("full_name, name, display_name")
+      .eq("id", userId)
+      .maybeSingle();
+    resolvedName = getOfficialFullName(userProfile);
+  }
+
   const nextStatus =
     participationType === "registrant" ? "registered" : "attending";
   const payload = {
-    name: name || null,
+    name: resolvedName || null,
     participation_type: participationType,
     status: nextStatus as EventParticipantRow["status"],
     registration_data: (registrationData as unknown as Json) ?? {},
@@ -352,6 +364,7 @@ export async function getOrganizerPeopleRoster(
       string,
       {
         id: string;
+        full_name: string | null;
         display_name: string | null;
         avatar_url: string | null;
         username: string | null;
@@ -361,7 +374,7 @@ export async function getOrganizerPeopleRoster(
     if (creatorIds.length > 0) {
       const { data: profiles } = await supabase
         .from("profiles")
-        .select("id, display_name, avatar_url, username")
+        .select("id, full_name, display_name, avatar_url, username")
         .in("id", creatorIds);
 
       if (profiles) {
@@ -374,7 +387,7 @@ export async function getOrganizerPeopleRoster(
       return {
         id: c.id,
         userId: c.creator_id,
-        name: profile?.display_name || "Campaign Creator",
+        name: getOfficialFullName(profile, null, "Campaign Creator"),
         displayName: profile?.display_name || null,
         avatarUrl: profile?.avatar_url || null,
         username: profile?.username || null,
@@ -412,6 +425,7 @@ export async function getOrganizerPeopleRoster(
       created_at,
       profiles (
         id,
+        full_name,
         display_name,
         avatar_url,
         username
@@ -443,6 +457,7 @@ export async function getOrganizerPeopleRoster(
     const rawProfile = Array.isArray(row.profiles) ? row.profiles[0] : row.profiles;
     const profile = rawProfile as {
       id: string;
+      full_name: string | null;
       display_name: string | null;
       avatar_url: string | null;
       username: string | null;
@@ -456,7 +471,7 @@ export async function getOrganizerPeopleRoster(
     return {
       id: row.id,
       userId: row.user_id,
-      name: row.name || profile?.display_name || "Attendee",
+      name: row.name || getOfficialFullName(profile, null, "Attendee"),
       displayName: profile?.display_name || null,
       avatarUrl: profile?.avatar_url || null,
       username: profile?.username || null,
