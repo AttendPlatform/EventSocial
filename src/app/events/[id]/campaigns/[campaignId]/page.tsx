@@ -17,6 +17,8 @@ import {
   Users,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import type { CampaignCanvasConfig } from "@/types/campaign-builder";
+import type { Json } from "@/lib/supabase/database.types";
 
 type Campaign = {
   id: string;
@@ -42,7 +44,7 @@ type Template = {
   asset_url: string;
   width: number;
   height: number;
-  canvas_config: any;
+  canvas_config: CampaignCanvasConfig | Json | null;
   version: number;
   is_active: boolean;
 };
@@ -192,14 +194,15 @@ export default function CampaignDashboard() {
         if (templateData) {
           setTemplate(templateData as Template);
         }
-      } catch (err: any) {
+      } catch (err: unknown) {
         console.error("Campaign dashboard error:", err);
 
         if (!mounted) return;
 
         setError(
-          err?.message ||
-            "Something went wrong."
+          err instanceof Error && err.message
+            ? err.message
+            : "Something went wrong."
         );
       } finally {
         if (mounted) {
@@ -320,15 +323,16 @@ export default function CampaignDashboard() {
       }
 
       setCampaign(data as Campaign);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(
         "Publish campaign error:",
         err
       );
 
       setError(
-        err?.message ||
-          "Could not publish campaign."
+        err instanceof Error && err.message
+          ? err.message
+          : "Could not publish campaign."
       );
     } finally {
       setPublishing(false);
