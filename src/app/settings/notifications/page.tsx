@@ -175,6 +175,7 @@ export default function NotificationSettingsPage() {
     DEFAULT_SOCIAL_PRIVACY
   );
   const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [userPhone, setUserPhone] = useState<string | null>(null);
   const [isContactModalOpen, setIsContactModalOpen] = useState(false);
 
   const [loading, setLoading] = useState(true);
@@ -221,6 +222,7 @@ export default function NotificationSettingsPage() {
         }
 
         setUserEmail(user.email ?? null);
+        setUserPhone(user.phone_confirmed_at && user.phone ? user.phone : null);
 
         const [prefResult, profileResult] = await Promise.all([
           supabase
@@ -1026,6 +1028,7 @@ export default function NotificationSettingsPage() {
         onClose={() => setIsContactModalOpen(false)}
         initialSettings={socialPrivacy}
         userEmail={userEmail}
+        userPhone={userPhone}
         onSettingsChange={(nextSettings) => setSocialPrivacy(nextSettings)}
       />
     </main>
