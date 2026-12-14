@@ -383,9 +383,21 @@ export default function CreateEventPage() {
         return;
       }
 
+      const effectiveConfig =
+        participationModel === "paid"
+          ? {
+              ...participationConfig,
+              currency:
+                typeof participationConfig.currency === "string" &&
+                participationConfig.currency.trim()
+                  ? participationConfig.currency.trim().toUpperCase()
+                  : "NGN",
+            }
+          : participationConfig;
+
       const validation = await validateParticipationConfig(
         participationModel,
-        participationConfig
+        effectiveConfig
       );
 
       if (!validation.valid) {
@@ -419,7 +431,7 @@ export default function CreateEventPage() {
         online_url: location.is_online ? location.online_url : null,
 
         participation_model: participationModel,
-        participation_config: participationConfig,
+        participation_config: effectiveConfig,
         allow_participant_campaigns: allowParticipantCampaigns,
         status: eventStatus,
         cover_image: null,
@@ -878,7 +890,18 @@ export default function CreateEventPage() {
                 <ParticipationModelSelector
                   model={participationModel}
                   config={participationConfig}
-                  onChangeModel={setParticipationModel}
+                  onChangeModel={(nextModel) => {
+                    setParticipationModel(nextModel);
+                    if (nextModel === "paid") {
+                      setParticipationConfig((prev) => ({
+                        ...prev,
+                        currency:
+                          typeof prev.currency === "string" && prev.currency.trim()
+                            ? prev.currency
+                            : "NGN",
+                      }));
+                    }
+                  }}
                   onChangeConfig={setParticipationConfig}
                 />
 
@@ -1037,7 +1060,11 @@ export default function CreateEventPage() {
                           : participationModel === "registration"
                             ? "Free registration"
                             : participationModel === "paid"
-                              ? "Paid tickets"
+                              ? `Paid tickets${
+                                  participationConfig.ticket_price
+                                    ? ` (${String(participationConfig.currency || "NGN").toUpperCase()} ${participationConfig.ticket_price})`
+                                    : ""
+                                }`
                               : "External ticketing"}
                       </span>
                     </div>
