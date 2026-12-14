@@ -15,6 +15,7 @@ export type EventParticipantInsert =
 export interface EventAttendeeProfile {
   id: string;
   display_name: string | null;
+  full_name?: string | null;
   avatar_url: string | null;
   username: string | null;
 }
