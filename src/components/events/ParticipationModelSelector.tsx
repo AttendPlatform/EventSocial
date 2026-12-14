@@ -20,9 +20,9 @@ export type ParticipationModelType = 'free' | 'registration' | 'paid' | 'externa
 
 interface ParticipationModelSelectorProps {
   model: ParticipationModelType
-  config: Record<string, any>
+  config: Record<string, unknown>
   onChangeModel: (model: ParticipationModelType) => void
-  onChangeConfig: (config: Record<string, any>) => void
+  onChangeConfig: (config: Record<string, unknown>) => void
 }
 
 interface ModelOption {
@@ -70,7 +70,7 @@ export function ParticipationModelSelector({
   onChangeModel,
   onChangeConfig
 }: ParticipationModelSelectorProps) {
-  const updateConfigField = (field: string, value: any) => {
+  const updateConfigField = (field: string, value: unknown) => {
     onChangeConfig({
       ...config,
       [field]: value
@@ -210,7 +210,7 @@ export function ParticipationModelSelector({
               <input
                 type="text"
                 placeholder="e.g. Dietary requirements, T-shirt size, or experience level"
-                value={config.custom_question || ''}
+                value={typeof config.custom_question === 'string' ? config.custom_question : ''}
                 onChange={(e) => updateConfigField('custom_question', e.target.value)}
                 className="h-9 w-full rounded-xl border border-neutral-200 bg-white pl-8 pr-3 text-xs outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-50"
               />
@@ -259,7 +259,11 @@ export function ParticipationModelSelector({
                   min="0"
                   step="any"
                   placeholder="5000"
-                  value={config.ticket_price || ''}
+                  value={
+                    typeof config.ticket_price === 'number' || typeof config.ticket_price === 'string'
+                      ? config.ticket_price
+                      : ''
+                  }
                   onChange={(e) => updateConfigField('ticket_price', e.target.value ? parseFloat(e.target.value) : '')}
                   className="h-10 w-full rounded-xl border border-neutral-200 bg-white pl-8 pr-3 text-xs outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-50"
                 />
@@ -276,7 +280,11 @@ export function ParticipationModelSelector({
                   type="number"
                   min="1"
                   placeholder="Unlimited"
-                  value={config.ticket_capacity || ''}
+                  value={
+                    typeof config.ticket_capacity === 'number' || typeof config.ticket_capacity === 'string'
+                      ? config.ticket_capacity
+                      : ''
+                  }
                   onChange={(e) => updateConfigField('ticket_capacity', e.target.value ? parseInt(e.target.value, 10) : '')}
                   className="h-10 w-full rounded-xl border border-neutral-200 bg-white pl-8 pr-3 text-xs outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-50"
                 />
@@ -302,7 +310,7 @@ export function ParticipationModelSelector({
             <input
               type="url"
               placeholder="https://tix.africa/event/... or https://eventbrite.com/..."
-              value={config.external_ticket_url || ''}
+              value={typeof config.external_ticket_url === 'string' ? config.external_ticket_url : ''}
               onChange={(e) => updateConfigField('external_ticket_url', e.target.value)}
               className="h-10 w-full rounded-xl border border-neutral-200 bg-white px-3 text-xs outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-50"
             />
