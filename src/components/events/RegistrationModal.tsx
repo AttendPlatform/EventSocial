@@ -40,7 +40,11 @@ export default function RegistrationModal(props: RegistrationModalProps) {
   const context = useEventAttendance();
 
   const isOpen = props.isOpen ?? context?.isRegistrationModalOpen ?? false;
-  const onClose = props.onClose ?? context?.closeRegistrationModal ?? (() => {});
+  const propOnClose = props.onClose;
+  const contextOnClose = context?.closeRegistrationModal;
+  const onClose = useCallback(() => {
+    (propOnClose ?? contextOnClose)?.();
+  }, [propOnClose, contextOnClose]);
   const onSuccess = props.onSuccess ?? context?.handleRegistrationSuccess;
   const eventId = props.eventId ?? context?.eventId ?? "";
   const eventTitle = props.eventTitle ?? context?.eventTitle ?? "Event";
@@ -50,6 +54,7 @@ export default function RegistrationModal(props: RegistrationModalProps) {
 
   const config = normalizeRegistrationConfig(participationConfig);
 
+  const [prevOpen, setPrevOpen] = useState(isOpen);
   const [name, setName] = useState(initialName);
   const [email, setEmail] = useState(initialEmail);
   const [phone, setPhone] = useState("");
@@ -62,9 +67,8 @@ export default function RegistrationModal(props: RegistrationModalProps) {
   const [isSuccess, setIsSuccess] = useState(false);
   const [pending, startTransition] = useTransition();
 
-  // Reset or initialize state on open and hydrate any saved progress
-  useEffect(() => {
-    let active = true;
+  if (isOpen !== prevOpen) {
+    setPrevOpen(isOpen);
     if (isOpen) {
       setName(initialName);
       setEmail(initialEmail);
@@ -75,6 +79,12 @@ export default function RegistrationModal(props: RegistrationModalProps) {
       setErrors({});
       setGeneralError(null);
       setIsSuccess(false);
+    }
+  }
+
+  useEffect(() => {
+    let active = true;
+    if (isOpen) {
       document.body.style.overflow = "hidden";
 
       if (eventId) {
@@ -107,7 +117,7 @@ export default function RegistrationModal(props: RegistrationModalProps) {
       active = false;
       document.body.style.overflow = "";
     };
-  }, [isOpen, eventId, initialName, initialEmail]);
+  }, [isOpen, eventId]);
 
   const handleClose = useCallback(() => {
     if (!isSuccess && eventId) {
