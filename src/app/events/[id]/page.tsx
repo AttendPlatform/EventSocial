@@ -33,6 +33,10 @@ import {
 import { isConversionFunnelVisitor } from "@/lib/campaigns/funnel";
 import { createServiceClient } from "@/lib/notifications/engine";
 import { getSiteHost, getSiteUrl } from "@/lib/site";
+import {
+  getOfficialFullName,
+  getPublicDisplayName,
+} from "@/lib/utils/profile-names";
 import { CampaignCard } from "@/components/campaigns/CampaignCard";
 import type { CampaignCardData } from "@/types/campaigns";
 import EventSharePrompt from "@/components/events/EventSharePrompt";
@@ -362,13 +366,20 @@ export default async function PublicEventPage({
   const user = authResult.data?.user ?? null;
   const isCreator = Boolean(user && user.id === event.creator_id);
 
-  const [isSaved, userAttendance, socialAttendanceMap, rawShareConnections] = await Promise.all([
+  const [isSaved, userAttendance, socialAttendanceMap, rawShareConnections, viewerProfileResult] = await Promise.all([
     user ? isEventSaved(event.id, user.id) : Promise.resolve(false),
     user ? getUserEventAttendance(event.id, user.id) : Promise.resolve(null),
     user
       ? getSocialAttendanceForEvents(user.id, [event.id])
       : Promise.resolve<SocialAttendanceMap>({}),
     user ? getUserConnections(50).catch((): FriendAttendingSummary[] => []) : Promise.resolve<FriendAttendingSummary[]>([]),
+    user
+      ? supabase
+          .from("profiles")
+          .select("full_name, name, display_name")
+          .eq("id", user.id)
+          .maybeSingle()
+      : Promise.resolve({ data: null }),
   ]);
 
   let shareConnections = user
@@ -417,10 +428,11 @@ export default async function PublicEventPage({
       ? (userAttendance.status as "attending" | "registered" | "ticketed")
       : "none";
 
-  const organizerName =
-    profile.display_name ||
-    profile.full_name ||
-    (profile.username ? `@${profile.username}` : "Event organizer");
+  const organizerName = getPublicDisplayName(profile, null, "Event organizer");
+  const officialUserName = getOfficialFullName(
+    viewerProfileResult.data,
+    user
+  );
 
   const organizerInitial =
     organizerName.replace(/^@/, "").trim().charAt(0).toUpperCase() || "O";
@@ -572,7 +584,7 @@ export default async function PublicEventPage({
   return (
     <main data-event-detail-page className="min-h-screen bg-[#f7f8fc] pb-40 text-slate-900 md:pb-24 lg:pb-12 dark:bg-neutral-950 dark:text-neutral-100">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(eventStructuredData).replace(/</g, "\\u003c") }} />
-      <EventAttendanceProvider eventId={event.id} eventTitle={event.title} participationModel={participationModel} externalUrl={externalUrl} isLoggedIn={Boolean(user)} initialStatus={attendanceStatus} eventStatus={event.status} participationConfig={participationConfig} userName={user?.user_metadata?.full_name || user?.user_metadata?.name || ""} userEmail={user?.email || ""} shareConnections={shareConnections}>
+      <EventAttendanceProvider eventId={event.id} eventTitle={event.title} participationModel={participationModel} externalUrl={externalUrl} isLoggedIn={Boolean(user)} initialStatus={attendanceStatus} eventStatus={event.status} participationConfig={participationConfig} userName={officialUserName} userEmail={user?.email || ""} shareConnections={shareConnections}>
         <CancelRsvpModal />
         <RegistrationModal />
         <EventSharePrompt eventId={event.id} eventTitle={event.title} coverImage={event.cover_image} connections={shareConnections} />
@@ -666,7 +678,7 @@ export default async function PublicEventPage({
               initialStatus={attendanceStatus}
               eventStatus={event.status}
               participationConfig={participationConfig}
-              userName={user?.user_metadata?.full_name || user?.user_metadata?.name || ""}
+              userName={officialUserName}
               userEmail={user?.email || ""}
             />
           </div>
