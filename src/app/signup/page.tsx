@@ -51,8 +51,10 @@ function SignupForm() {
   const supabase = createClient();
   const params = useSearchParams();
   const next = safeAuthRedirect(params.get("next"));
+  const onboardingNext = `/onboarding?next=${encodeURIComponent(next)}`;
 
   const [name, setName] = useState("");
+  const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [reasons, setReasons] = useState<string[]>([]);
@@ -75,15 +77,19 @@ function SignupForm() {
     setLoading(true);
     setError("");
 
+    const trimmedFullName = name.trim();
+    const trimmedDisplayName = displayName.trim() || trimmedFullName;
+
     const { data, error } = await supabase.auth.signUp({
       email: email.trim().toLowerCase(),
       password,
       options: {
         data: {
-          full_name: name.trim(),
+          full_name: trimmedFullName,
+          display_name: trimmedDisplayName,
           signup_reasons: reasons,
         },
-        emailRedirectTo: `${window.location.origin}/auth/confirm?next=${encodeURIComponent(next)}`,
+        emailRedirectTo: `${window.location.origin}/auth/confirm?next=${encodeURIComponent(onboardingNext)}`,
       },
     });
 
@@ -95,7 +101,7 @@ function SignupForm() {
     }
 
     if (data.session) {
-      window.location.assign(next);
+      window.location.assign(onboardingNext);
       return;
     }
 
@@ -223,7 +229,7 @@ function SignupForm() {
                 </p>
 
                 <Link
-                  href={`/verify-email?email=${encodeURIComponent(email)}&mode=signup&next=${encodeURIComponent(next)}`}
+                  href={`/verify-email?email=${encodeURIComponent(email)}&mode=signup&next=${encodeURIComponent(onboardingNext)}`}
                   className="mt-8 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-violet-600 px-5 text-sm font-semibold text-white shadow-lg shadow-violet-600/20 transition hover:bg-violet-700"
                 >
                   Verify email address
@@ -253,24 +259,46 @@ function SignupForm() {
                 </div>
 
                 <form onSubmit={submit} className="mt-8 space-y-5">
-                  {/* Full name */}
-                  <div className="space-y-2">
-                    <label
-                      htmlFor="name"
-                      className="text-sm font-semibold text-neutral-700"
-                    >
-                      Full name
-                    </label>
-                    <input
-                      id="name"
-                      required
-                      maxLength={80}
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      autoComplete="name"
-                      placeholder="Your full name"
-                      className="h-12 w-full rounded-xl border border-neutral-200 bg-white px-4 text-sm outline-none transition placeholder:text-neutral-400 hover:border-violet-300 focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10"
-                    />
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="space-y-2">
+                      <label
+                        htmlFor="name"
+                        className="text-sm font-semibold text-neutral-700"
+                      >
+                        Full name
+                      </label>
+                      <input
+                        id="name"
+                        required
+                        maxLength={80}
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        autoComplete="name"
+                        placeholder="Your legal full name"
+                        className="h-12 w-full rounded-xl border border-neutral-200 bg-white px-4 text-sm outline-none transition placeholder:text-neutral-400 hover:border-violet-300 focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <label
+                        htmlFor="display-name"
+                        className="text-sm font-semibold text-neutral-700"
+                      >
+                        Display name{" "}
+                        <span className="font-normal text-neutral-400">
+                          Optional
+                        </span>
+                      </label>
+                      <input
+                        id="display-name"
+                        maxLength={60}
+                        value={displayName}
+                        onChange={(e) => setDisplayName(e.target.value)}
+                        autoComplete="nickname"
+                        placeholder="Public name"
+                        className="h-12 w-full rounded-xl border border-neutral-200 bg-white px-4 text-sm outline-none transition placeholder:text-neutral-400 hover:border-violet-300 focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10"
+                      />
+                    </div>
                   </div>
 
                   {/* Email */}
