@@ -1,7 +1,7 @@
 "use server";
 
 import { createClient, createPublicClient } from "@/lib/supabase/server";
-import type { Database } from "@/lib/supabase/database.types";
+import type { Database, Json } from "@/lib/supabase/database.types";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type {
   OrganizerRole,
@@ -363,7 +363,7 @@ export interface CreateEventInput {
 
 export async function validateParticipationConfig(
   model: Database["public"]["Enums"]["participation_model"] = "free",
-  config: Record<string, any> = {}
+  config: Record<string, unknown> = {}
 ): Promise<{ valid: boolean; errors: string[] }> {
   const errors: string[] = [];
 
@@ -416,7 +416,7 @@ export async function validateParticipationConfig(
 
 export async function createEvent(
   input: CreateEventInput,
-  client?: any
+  client?: SupabaseClient<Database>
 ): Promise<EventRow> {
   const validation = await validateParticipationConfig(
     input.participation_model ?? "free",
@@ -472,7 +472,7 @@ export async function createEvent(
       is_online: Boolean(input.is_online),
       online_url: input.is_online ? input.online_url ?? null : null,
       participation_model: input.participation_model ?? "free",
-      participation_config: normalizedConfig as any,
+      participation_config: normalizedConfig as Json,
       allow_participant_campaigns: input.allow_participant_campaigns ?? true,
       status: input.status ?? "published",
       cover_image: input.cover_image ?? null,
