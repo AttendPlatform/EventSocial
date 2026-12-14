@@ -17,6 +17,10 @@ import {
 } from "lucide-react";
 import { getCurrentUserProfile, getUserEvents, getUserCampaigns } from "@/services";
 import {
+  getOfficialFullName,
+  getPublicDisplayName,
+} from "@/lib/utils/profile-names";
+import {
   EventManagementActions,
   CampaignManagementActions,
 } from "@/components/dashboard";
@@ -120,14 +124,8 @@ export default async function ProfilePage() {
     redirect("/login");
   }
 
-  const profileName =
-    profile?.display_name ||
-    profile?.full_name ||
-    profile?.name ||
-    user.user_metadata?.full_name ||
-    user.user_metadata?.name ||
-    user.email?.split("@")[0] ||
-    "EventSocial user";
+  const profileName = getPublicDisplayName(profile, user, "EventSocial user");
+  const officialFullName = getOfficialFullName(profile, user);
 
   const avatarUrl =
     profile?.avatar_url ||
@@ -227,7 +225,9 @@ export default async function ProfilePage() {
                   </h1>
 
                   <p className="mt-1 truncate text-sm text-neutral-500">
-                    {user.email}
+                    {officialFullName && officialFullName !== profileName
+                      ? `${officialFullName} · ${user.email}`
+                      : user.email}
                   </p>
 
                 </div>
