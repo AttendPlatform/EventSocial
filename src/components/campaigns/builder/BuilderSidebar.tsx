@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import { useCampaignBuilderStore } from "@/stores/useCampaignBuilderStore";
 import { FONT_OPTIONS } from "@/types/campaign-builder";
-import type { PhotoShape } from "@/types/campaign-builder";
+import type { NameStyle, PhotoShape } from "@/types/campaign-builder";
 
 type Props = {
   isEdit: boolean;
@@ -30,7 +30,7 @@ type Props = {
   deleteSelectedField: () => void;
   applyPhotoShape: (shape: PhotoShape) => void;
   centerSelectedField: () => void;
-  updateNameField: (updates: any) => void;
+  updateNameField: (updates: Partial<NameStyle>) => void;
 };
 
 export function BuilderSidebar({
