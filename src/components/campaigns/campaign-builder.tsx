@@ -141,7 +141,8 @@ export default function CampaignBuilder({
     photoShape, setPhotoShape,
     saving, setSaving,
     loading, setLoading,
-    error, setError
+    error, setError,
+    resetBuilderState
   } = useCampaignBuilderStore();
 
   /*
@@ -208,11 +209,12 @@ export default function CampaignBuilder({
    */
 
   useEffect(() => {
-    if (
-      mode !== "edit" ||
-      !campaign ||
-      !template
-    ) {
+    if (mode === "create") {
+      resetBuilderState();
+      return;
+    }
+
+    if (!campaign || !template) {
       return;
     }
 
@@ -241,6 +243,7 @@ export default function CampaignBuilder({
     mode,
     campaign,
     template,
+    resetBuilderState,
   ]);
 
   /*
@@ -754,6 +757,7 @@ export default function CampaignBuilder({
 
   useEffect(() => {
     if (
+      loading ||
       !canvasElement.current ||
       !designUrl
     ) {
@@ -805,14 +809,20 @@ export default function CampaignBuilder({
         fabricCanvas.current =
           canvas;
 
-        const image =
-          await FabricImage.fromURL(
+        let image: FabricImage;
+        try {
+          image = await FabricImage.fromURL(
             designUrl,
             {
               crossOrigin:
                 "anonymous",
             }
           );
+        } catch {
+          image = await FabricImage.fromURL(
+            designUrl
+          );
+        }
 
         if (cancelled) {
           canvas.dispose();
@@ -960,9 +970,10 @@ export default function CampaignBuilder({
         null;
     };
 
-    // The editor should only rebuild when the actual artwork changes.
+    // The editor should only rebuild when the artwork or canvas mount readiness changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
+    loading,
     designUrl,
     originalWidth,
     originalHeight,
