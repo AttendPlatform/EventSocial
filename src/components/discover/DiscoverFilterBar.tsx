@@ -46,41 +46,58 @@ export function DiscoverFilterBar({
   isPending = false,
 }: DiscoverFilterBarProps) {
   const [search, setSearch] = useState(filters.search ?? "");
+  const [prevSearchProp, setPrevSearchProp] = useState(filters.search ?? "");
   const [locationError, setLocationError] = useState("");
   const [locating, setLocating] = useState(false);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const filtersRef = useRef(filters);
 
-  useEffect(() => setSearch(filters.search ?? ""), [filters.search]);
+  if ((filters.search ?? "") !== prevSearchProp) {
+    setPrevSearchProp(filters.search ?? "");
+    setSearch(filters.search ?? "");
+  }
+
+  useEffect(() => {
+    filtersRef.current = filters;
+  }, [filters]);
 
   useEffect(() => {
     if (!filters.nearMe || filters.userCoordinates) return;
+    let cancelled = false;
     if (!navigator.geolocation) {
-      onFiltersChange({ ...filters, nearMe: false, sortBy: "upcoming" });
-      setLocationError("Location is not available in this browser. Showing upcoming events instead.");
-      return;
+      queueMicrotask(() => {
+        if (cancelled) return;
+        onFiltersChange({ ...filtersRef.current, nearMe: false, sortBy: "upcoming" });
+        setLocationError("Location is not available in this browser. Showing upcoming events instead.");
+      });
+      return () => {
+        cancelled = true;
+      };
     }
-    setLocating(true);
+    queueMicrotask(() => {
+      if (!cancelled) setLocating(true);
+    });
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
+        if (cancelled) return;
         onFiltersChange({
-          ...filters,
+          ...filtersRef.current,
           userCoordinates: { latitude: coords.latitude, longitude: coords.longitude },
         });
         setLocating(false);
       },
       () => {
-        onFiltersChange({ ...filters, nearMe: false, sortBy: "upcoming" });
+        if (cancelled) return;
+        onFiltersChange({ ...filtersRef.current, nearMe: false, sortBy: "upcoming" });
         setLocationError("Location permission was denied. Showing upcoming events instead.");
         setLocating(false);
       },
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
     );
+    return () => {
+      cancelled = true;
+    };
   }, [filters.nearMe, filters.userCoordinates, onFiltersChange]);
-
-  const filtersRef = useRef(filters);
-  useEffect(() => {
-    filtersRef.current = filters;
-  }, [filters]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
