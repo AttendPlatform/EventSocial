@@ -20,9 +20,30 @@ export interface RegistrationParticipationConfig {
   custom_question?: string | null;
 }
 
+export const SUPPORTED_CURRENCIES = ["NGN", "USD", "GBP", "EUR"] as const;
+
+export type SupportedCurrency = (typeof SUPPORTED_CURRENCIES)[number];
+
+export const CURRENCY_OPTIONS: ReadonlyArray<{
+  code: SupportedCurrency;
+  symbol: string;
+  label: string;
+}> = [
+  { code: "NGN", symbol: "₦", label: "NGN (₦)" },
+  { code: "USD", symbol: "$", label: "USD ($)" },
+  { code: "GBP", symbol: "£", label: "GBP (£)" },
+  { code: "EUR", symbol: "€", label: "EUR (€)" },
+];
+
+export function getCurrencySymbol(currency?: string | null): string {
+  const normalized = typeof currency === "string" ? currency.trim().toUpperCase() : "";
+  const match = CURRENCY_OPTIONS.find((option) => option.code === normalized);
+  return match?.symbol ?? "₦";
+}
+
 export interface PaidParticipationConfig {
   ticket_price: number;
-  currency: string;
+  currency: SupportedCurrency | string;
   max_tickets?: number | null;
   ticket_capacity?: number | null;
   ticket_tier_name?: string;
