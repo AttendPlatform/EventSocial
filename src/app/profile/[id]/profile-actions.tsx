@@ -47,10 +47,10 @@ function Toggle({
   disabled?: boolean;
 }) {
   return (
-    <div className="flex items-center gap-3 border-b border-[#f0f0f0] py-3 last:border-0">
+    <div className="flex items-center gap-3 border-b border-[#f0f0f0] py-3 last:border-0 dark:border-neutral-800">
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold text-[#171717]">{title}</p>
-        <p className="mt-0.5 text-xs leading-5 text-[#5f5f5f]">{description}</p>
+        <p className="text-sm font-semibold text-[#171717] dark:text-neutral-100">{title}</p>
+        <p className="mt-0.5 text-xs leading-5 text-[#5f5f5f] dark:text-neutral-400">{description}</p>
       </div>
       <button
         type="button"
@@ -61,7 +61,7 @@ function Toggle({
         onClick={() => onChange(!checked)}
         className={
           "relative h-7 w-11 flex-none rounded-full transition " +
-          (checked ? "bg-violet-700" : "bg-[#a3a3a3]") +
+          (checked ? "bg-violet-700" : "bg-[#a3a3a3] dark:bg-neutral-700") +
           (disabled ? " opacity-40" : "")
         }
       >
@@ -285,7 +285,7 @@ export function ProfileActions({
             type="button"
             disabled={loading}
             onClick={() => setDialog("notify")}
-            className="inline-flex h-11 items-center gap-2 rounded-xl border border-[#d4d4d4] bg-white px-4 text-sm font-semibold text-[#171717] transition hover:bg-[#fafafa] disabled:opacity-60"
+            className="inline-flex h-11 items-center gap-2 rounded-xl border border-[#d4d4d4] bg-white px-4 text-sm font-semibold text-[#171717] transition hover:bg-[#fafafa] disabled:opacity-60 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:bg-neutral-800"
           >
             <Bell className="h-4 w-4" />
             {loading ? "Loading..." : subscribed ? "Notifications on" : "Notify me"}
@@ -294,7 +294,7 @@ export function ProfileActions({
         {isOwner && (
           <Link
             href="/profile/edit"
-            className="inline-flex h-11 items-center rounded-xl border border-[#d4d4d4] bg-white px-4 text-sm font-semibold text-[#171717] hover:bg-[#fafafa]"
+            className="inline-flex h-11 items-center rounded-xl border border-[#d4d4d4] bg-white px-4 text-sm font-semibold text-[#171717] hover:bg-[#fafafa] dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:bg-neutral-800"
           >
             Edit profile
           </Link>
@@ -307,21 +307,21 @@ export function ProfileActions({
             aria-haspopup="menu"
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen(!menuOpen)}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#d4d4d4] bg-white text-[#171717] hover:bg-[#fafafa]"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#d4d4d4] bg-white text-[#171717] hover:bg-[#fafafa] dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:bg-neutral-800"
           >
             <MoreHorizontal className="h-5 w-5" />
           </button>
           {menuOpen && (
             <div
               role="menu"
-              className="absolute right-0 top-12 z-30 w-60 rounded-[14px] border border-[#e5e5e5] bg-white p-1.5 shadow-xl"
+              className="absolute right-0 top-12 z-30 w-60 rounded-[14px] border border-[#e5e5e5] bg-white p-1.5 shadow-xl dark:border-neutral-800 dark:bg-neutral-900"
             >
               {isPreview && (
                 <Link
                   role="menuitem"
                   href={`/profile/${profileId}`}
                   onClick={() => setMenuOpen(false)}
-                  className="flex h-11 items-center gap-3 rounded-[10px] px-3 text-sm text-[#171717] hover:bg-[#fafafa]"
+                  className="flex h-11 items-center gap-3 rounded-[10px] px-3 text-sm text-[#171717] hover:bg-[#fafafa] dark:text-neutral-100 dark:hover:bg-neutral-800"
                 >
                   Return to owner view
                 </Link>
@@ -332,7 +332,7 @@ export function ProfileActions({
                     role="menuitem"
                     href={`/profile/${profileId}?preview=1`}
                     onClick={() => setMenuOpen(false)}
-                    className="flex h-11 items-center gap-3 rounded-[10px] px-3 text-sm text-[#171717] hover:bg-[#fafafa]"
+                    className="flex h-11 items-center gap-3 rounded-[10px] px-3 text-sm text-[#171717] hover:bg-[#fafafa] dark:text-neutral-100 dark:hover:bg-neutral-800"
                   >
                     Preview as visitor
                   </Link>
@@ -340,7 +340,7 @@ export function ProfileActions({
                     role="menuitem"
                     href="#privacy-settings"
                     onClick={() => setMenuOpen(false)}
-                    className="flex h-11 items-center gap-3 rounded-[10px] px-3 text-sm text-[#171717] hover:bg-[#fafafa]"
+                    className="flex h-11 items-center gap-3 rounded-[10px] px-3 text-sm text-[#171717] hover:bg-[#fafafa] dark:text-neutral-100 dark:hover:bg-neutral-800"
                   >
                     Privacy settings
                   </a>
@@ -350,9 +350,9 @@ export function ProfileActions({
                 type="button"
                 role="menuitem"
                 onClick={copyLink}
-                className="flex h-11 w-full items-center gap-3 rounded-[10px] px-3 text-left text-sm text-[#171717] hover:bg-[#fafafa]"
+                className="flex h-11 w-full items-center gap-3 rounded-[10px] px-3 text-left text-sm text-[#171717] hover:bg-[#fafafa] dark:text-neutral-100 dark:hover:bg-neutral-800"
               >
-                <Copy className="h-4 w-4 text-[#737373]" />
+                <Copy className="h-4 w-4 text-[#737373] dark:text-neutral-400" />
                 Copy link
               </button>
               {isOwner ? (
@@ -360,9 +360,9 @@ export function ProfileActions({
                   type="button"
                   role="menuitem"
                   onClick={downloadQr}
-                  className="flex h-11 w-full items-center gap-3 rounded-[10px] px-3 text-left text-sm text-[#171717] hover:bg-[#fafafa]"
+                  className="flex h-11 w-full items-center gap-3 rounded-[10px] px-3 text-left text-sm text-[#171717] hover:bg-[#fafafa] dark:text-neutral-100 dark:hover:bg-neutral-800"
                 >
-                  <Download className="h-4 w-4 text-[#737373]" />
+                  <Download className="h-4 w-4 text-[#737373] dark:text-neutral-400" />
                   Download QR code
                 </button>
               ) : (
@@ -374,23 +374,23 @@ export function ProfileActions({
                       setDialog("qr");
                       setMenuOpen(false);
                     }}
-                    className="flex h-11 w-full items-center gap-3 rounded-[10px] px-3 text-left text-sm text-[#171717] hover:bg-[#fafafa]"
+                    className="flex h-11 w-full items-center gap-3 rounded-[10px] px-3 text-left text-sm text-[#171717] hover:bg-[#fafafa] dark:text-neutral-100 dark:hover:bg-neutral-800"
                   >
-                    <QrCode className="h-4 w-4 text-[#737373]" />
+                    <QrCode className="h-4 w-4 text-[#737373] dark:text-neutral-400" />
                     Show QR code
                   </button>
                   <Link
                     role="menuitem"
                     href="/settings/notifications"
                     onClick={() => setMenuOpen(false)}
-                    className="flex h-11 items-center gap-3 rounded-[10px] px-3 text-sm text-[#171717] hover:bg-[#fafafa]"
+                    className="flex h-11 items-center gap-3 rounded-[10px] px-3 text-sm text-[#171717] hover:bg-[#fafafa] dark:text-neutral-100 dark:hover:bg-neutral-800"
                   >
-                    <Bell className="h-4 w-4 text-[#737373]" />
+                    <Bell className="h-4 w-4 text-[#737373] dark:text-neutral-400" />
                     Notification settings
                   </Link>
                   {!isPreview && (
                     <>
-                      <div className="my-1 border-t border-[#f0f0f0]" />
+                      <div className="my-1 border-t border-[#f0f0f0] dark:border-neutral-800" />
                       <button
                         type="button"
                         role="menuitem"
@@ -398,9 +398,9 @@ export function ProfileActions({
                           setDialog("block");
                           setMenuOpen(false);
                         }}
-                        className="flex h-11 w-full items-center gap-3 rounded-[10px] px-3 text-left text-sm text-[#171717] hover:bg-[#fafafa]"
+                        className="flex h-11 w-full items-center gap-3 rounded-[10px] px-3 text-left text-sm text-[#171717] hover:bg-[#fafafa] dark:text-neutral-100 dark:hover:bg-neutral-800"
                       >
-                        <ShieldBan className="h-4 w-4 text-[#737373]" />
+                        <ShieldBan className="h-4 w-4 text-[#737373] dark:text-neutral-400" />
                         Block {username ? "@" + username : "profile"}
                       </button>
                       <button
@@ -410,7 +410,7 @@ export function ProfileActions({
                           setDialog("report");
                           setMenuOpen(false);
                         }}
-                        className="flex h-11 w-full items-center gap-3 rounded-[10px] px-3 text-left text-sm font-semibold text-red-700 hover:bg-red-50"
+                        className="flex h-11 w-full items-center gap-3 rounded-[10px] px-3 text-left text-sm font-semibold text-red-700 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"
                       >
                         <Flag className="h-4 w-4" />
                         Report profile
@@ -426,7 +426,7 @@ export function ProfileActions({
 
       {dialog && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4 dark:bg-black/60"
           role="presentation"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) setDialog(null);
@@ -436,11 +436,11 @@ export function ProfileActions({
             role="dialog"
             aria-modal="true"
             aria-labelledby="profile-dialog-title"
-            className="w-full max-w-[420px] rounded-[18px] border border-[#e5e5e5] bg-white p-5 shadow-2xl"
+            className="w-full max-w-[420px] rounded-[18px] border border-[#e5e5e5] bg-white p-5 shadow-2xl dark:border-neutral-800 dark:bg-neutral-900"
           >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h2 id="profile-dialog-title" className="text-[17px] font-semibold tracking-tight text-[#171717]">
+                <h2 id="profile-dialog-title" className="text-[17px] font-semibold tracking-tight text-[#171717] dark:text-neutral-100">
                   {dialog === "notify"
                     ? "Updates from " + profileName
                     : dialog === "qr"
@@ -450,7 +450,7 @@ export function ProfileActions({
                         : "Block this profile?"}
                 </h2>
                 {dialog === "notify" && (
-                  <p className="mt-1 text-[13px] leading-5 text-[#5f5f5f]">
+                  <p className="mt-1 text-[13px] leading-5 text-[#5f5f5f] dark:text-neutral-400">
                     Choose what you hear about and how often.
                   </p>
                 )}
@@ -459,7 +459,7 @@ export function ProfileActions({
                 type="button"
                 onClick={() => setDialog(null)}
                 aria-label="Close"
-                className="rounded-lg p-1.5 text-[#737373] hover:bg-[#f5f5f5]"
+                className="rounded-lg p-1.5 text-[#737373] hover:bg-[#f5f5f5] dark:text-neutral-400 dark:hover:bg-neutral-800"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -467,7 +467,7 @@ export function ProfileActions({
 
             {dialog === "notify" && (
               <div className="mt-4">
-                <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#5f5f5f]">
+                <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#5f5f5f] dark:text-neutral-400">
                   What to get updates about
                 </div>
                 <div className="mt-1">
@@ -500,13 +500,13 @@ export function ProfileActions({
                       />
                     </>
                   ) : (
-                    <p className="my-3 rounded-xl bg-[#f5f5f5] p-3 text-xs leading-5 text-[#5f5f5f]">
+                    <p className="my-3 rounded-xl bg-[#f5f5f5] p-3 text-xs leading-5 text-[#5f5f5f] dark:bg-neutral-800 dark:text-neutral-300">
                       {profileName} keeps the events they attend and campaigns they join private, so
                       only hosted events are available.
                     </p>
                   )}
                 </div>
-                <div className="mt-4 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#5f5f5f]">
+                <div className="mt-4 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#5f5f5f] dark:text-neutral-400">
                   How often
                 </div>
                 <div className="mt-2 grid grid-cols-2 gap-2">
@@ -519,12 +519,12 @@ export function ProfileActions({
                     className={
                       "min-h-16 rounded-xl border px-3 py-2 text-left " +
                       (preferences.delivery_mode === "highlights"
-                        ? "border-violet-700 bg-[#f5f3ff]"
-                        : "border-[#d4d4d4] bg-white")
+                        ? "border-violet-700 bg-[#f5f3ff] dark:border-violet-500 dark:bg-violet-500/15"
+                        : "border-[#d4d4d4] bg-white dark:border-neutral-700 dark:bg-neutral-900")
                     }
                   >
-                    <span className="block text-sm font-semibold text-[#171717]">Highlights</span>
-                    <span className="mt-1 block text-xs leading-4 text-[#5f5f5f]">A daily summary</span>
+                    <span className="block text-sm font-semibold text-[#171717] dark:text-neutral-100">Highlights</span>
+                    <span className="mt-1 block text-xs leading-4 text-[#5f5f5f] dark:text-neutral-400">A daily summary</span>
                   </button>
                   <button
                     type="button"
@@ -535,19 +535,19 @@ export function ProfileActions({
                     className={
                       "min-h-16 rounded-xl border px-3 py-2 text-left " +
                       (preferences.delivery_mode === "prioritized"
-                        ? "border-violet-700 bg-[#f5f3ff]"
-                        : "border-[#d4d4d4] bg-white")
+                        ? "border-violet-700 bg-[#f5f3ff] dark:border-violet-500 dark:bg-violet-500/15"
+                        : "border-[#d4d4d4] bg-white dark:border-neutral-700 dark:bg-neutral-900")
                     }
                   >
-                    <span className="block text-sm font-semibold text-[#171717]">Prioritized</span>
-                    <span className="mt-1 block text-xs leading-4 text-[#5f5f5f]">As it happens</span>
+                    <span className="block text-sm font-semibold text-[#171717] dark:text-neutral-100">Prioritized</span>
+                    <span className="mt-1 block text-xs leading-4 text-[#5f5f5f] dark:text-neutral-400">As it happens</span>
                   </button>
                 </div>
-                <p className="mt-2 text-xs leading-5 text-[#5f5f5f]">
+                <p className="mt-2 text-xs leading-5 text-[#5f5f5f] dark:text-neutral-400">
                   Prioritized updates still follow your quiet hours and daily limits.
                 </p>
-                <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#f0f0f0] pt-3">
-                  <Link href="/settings/notifications" className="text-[13px] font-semibold text-violet-800">
+                <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#f0f0f0] pt-3 dark:border-neutral-800">
+                  <Link href="/settings/notifications" className="text-[13px] font-semibold text-violet-800 dark:text-violet-300">
                     Notification settings
                   </Link>
                   <div className="flex gap-2">
@@ -555,7 +555,7 @@ export function ProfileActions({
                       type="button"
                       onClick={() => savePreferences({ ...preferences, is_enabled: false })}
                       disabled={busy || !subscribed}
-                      className="h-10 rounded-[10px] border border-[#d4d4d4] px-3 text-[13px] font-semibold text-[#171717] disabled:opacity-40"
+                      className="h-10 rounded-[10px] border border-[#d4d4d4] px-3 text-[13px] font-semibold text-[#171717] disabled:opacity-40 dark:border-neutral-700 dark:text-neutral-100"
                     >
                       Turn off
                     </button>
@@ -574,20 +574,21 @@ export function ProfileActions({
 
             {dialog === "qr" && (
               <div className="mt-5 flex flex-col items-center">
-                <img
-                  alt={`QR code for ${profileName}'s profile`}
-                  width="220"
-                  height="220"
-                  src={qrUrl()}
-                  className="rounded-xl border border-[#e5e5e5] p-2"
-                />
-                <p className="mt-3 text-sm text-[#5f5f5f]">
+                <div className="rounded-xl border border-[#e5e5e5] bg-white p-2 dark:border-neutral-700 dark:bg-white">
+                  <img
+                    alt={`QR code for ${profileName}'s profile`}
+                    width="220"
+                    height="220"
+                    src={qrUrl()}
+                  />
+                </div>
+                <p className="mt-3 text-sm text-[#5f5f5f] dark:text-neutral-400">
                   Scan to open this profile, or copy the link.
                 </p>
                 <button
                   type="button"
                   onClick={copyLink}
-                  className="mt-3 text-sm font-semibold text-violet-800"
+                  className="mt-3 text-sm font-semibold text-violet-800 dark:text-violet-300"
                 >
                   Copy link
                 </button>
@@ -595,12 +596,12 @@ export function ProfileActions({
             )}
             {dialog === "report" && (
               <div className="mt-5 space-y-3">
-                <label className="block text-sm font-medium text-[#404040]">
+                <label className="block text-sm font-medium text-[#404040] dark:text-neutral-300">
                   What&apos;s the issue?
                   <select
                     value={reason}
                     onChange={(event) => setReason(event.target.value)}
-                    className="mt-2 h-11 w-full rounded-xl border border-[#d4d4d4] bg-white px-3 text-sm"
+                    className="mt-2 h-11 w-full rounded-xl border border-[#d4d4d4] bg-white px-3 text-sm text-neutral-900 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100"
                   >
                     <option>Inappropriate content</option>
                     <option>Impersonation</option>
@@ -609,14 +610,14 @@ export function ProfileActions({
                     <option>Other</option>
                   </select>
                 </label>
-                <label className="block text-sm font-medium text-[#404040]">
+                <label className="block text-sm font-medium text-[#404040] dark:text-neutral-300">
                   Additional details (optional)
                   <textarea
                     value={details}
                     onChange={(event) => setDetails(event.target.value)}
                     rows={3}
                     maxLength={1000}
-                    className="mt-2 w-full rounded-xl border border-[#d4d4d4] p-3 text-sm"
+                    className="mt-2 w-full rounded-xl border border-[#d4d4d4] bg-white p-3 text-sm text-neutral-900 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100"
                     placeholder="Tell us a little more..."
                   />
                 </label>
@@ -632,7 +633,7 @@ export function ProfileActions({
             )}
             {dialog === "block" && (
               <div className="mt-5">
-                <p className="text-sm leading-6 text-[#5f5f5f]">
+                <p className="text-sm leading-6 text-[#5f5f5f] dark:text-neutral-400">
                   This profile will be hidden from your profile visits. {profileName} won&apos;t be
                   notified that you blocked them.
                 </p>
@@ -640,7 +641,7 @@ export function ProfileActions({
                   type="button"
                   onClick={blockProfile}
                   disabled={busy}
-                  className="mt-5 h-11 w-full rounded-xl bg-[#171717] text-sm font-semibold text-white disabled:opacity-50"
+                  className="mt-5 h-11 w-full rounded-xl bg-[#171717] text-sm font-semibold text-white disabled:opacity-50 dark:bg-red-600 dark:hover:bg-red-700"
                 >
                   {busy ? "Blocking..." : "Block profile"}
                 </button>
