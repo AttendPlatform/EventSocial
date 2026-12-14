@@ -8,6 +8,10 @@ import type {
   OrganizerAccessResult,
   DashboardOverviewStats,
 } from "@/types/dashboard";
+import {
+  SUPPORTED_CURRENCIES,
+  type SupportedCurrency,
+} from "@/types/events";
 import { dispatchEventCancelledNotification } from "./notifications.service";
 
 export type EventRow = Database["public"]["Tables"]["events"]["Row"];
@@ -368,7 +372,14 @@ export async function validateParticipationConfig(
     if (isNaN(price) || price <= 0) {
       errors.push("Ticket price must be greater than zero.");
     }
-    if (!config.currency || typeof config.currency !== "string") {
+    const normalizedCurrency =
+      typeof config.currency === "string"
+        ? config.currency.trim().toUpperCase()
+        : "";
+    if (
+      !normalizedCurrency ||
+      !SUPPORTED_CURRENCIES.includes(normalizedCurrency as SupportedCurrency)
+    ) {
       errors.push("A valid currency must be selected.");
     }
     const capacityVal = config.max_tickets !== undefined ? config.max_tickets : config.ticket_capacity;
@@ -430,6 +441,16 @@ export async function createEvent(
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/(^-|-$)/g, "")}-${Date.now()}`;
 
+  const normalizedConfig =
+    (input.participation_model ?? "free") === "paid" &&
+    input.participation_config &&
+    typeof input.participation_config.currency === "string"
+      ? {
+          ...input.participation_config,
+          currency: input.participation_config.currency.trim().toUpperCase(),
+        }
+      : input.participation_config ?? {};
+
   const { data: event, error: eventError } = await supabase
     .from("events")
     .insert({
@@ -451,7 +472,7 @@ export async function createEvent(
       is_online: Boolean(input.is_online),
       online_url: input.is_online ? input.online_url ?? null : null,
       participation_model: input.participation_model ?? "free",
-      participation_config: (input.participation_config ?? {}) as any,
+      participation_config: normalizedConfig as any,
       allow_participant_campaigns: input.allow_participant_campaigns ?? true,
       status: input.status ?? "published",
       cover_image: input.cover_image ?? null,
