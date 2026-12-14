@@ -6,7 +6,33 @@ import {
   StructuredLocation
 } from './types'
 import { getGoogleDirectionsUrl } from './navigation'
-import { NIGERIAN_HUBS, findNigerianHub } from './nigeria-hubs'
+import { findNigerianHub } from './nigeria-hubs'
+
+interface NominatimAddress {
+  amenity?: string
+  building?: string
+  leisure?: string
+  road?: string
+  suburb?: string
+  city?: string
+  town?: string
+  village?: string
+  state_district?: string
+  state?: string
+  country?: string
+}
+
+interface NominatimSearchItem {
+  place_id?: string | number
+  osm_id?: string | number
+  display_name: string
+  name?: string
+  address?: NominatimAddress
+  lat: string
+  lon: string
+  type?: string
+  category?: string
+}
 
 interface CacheEntry<T> {
   data: T
@@ -108,7 +134,7 @@ export class OpenStreetMapProvider implements LocationProvider {
         return presetResults.slice(0, limit)
       }
 
-      const remoteResults: LocationSearchResult[] = rawItems.map((item: any) => {
+      const remoteResults: LocationSearchResult[] = (rawItems as NominatimSearchItem[]).map((item) => {
         const addr = item.address || {}
         return {
           place_id: String(item.place_id || item.osm_id),
