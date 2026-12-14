@@ -227,17 +227,17 @@ export default async function PublicProfilePage({
     joinedCampaigns.length > 0;
 
   return (
-    <div className="min-h-screen bg-[#fafafa] pb-12">
+    <div className="min-h-screen bg-[#fafafa] pb-12 dark:bg-neutral-950">
       {isPreview && (
-        <div className="border-b border-violet-200 bg-violet-50">
+        <div className="border-b border-violet-200 bg-violet-50 dark:border-violet-800/60 dark:bg-violet-950/40">
           <div className="mx-auto flex max-w-[1120px] flex-wrap items-center justify-between gap-3 px-4 py-2.5 text-sm sm:px-6">
-            <span className="inline-flex items-center gap-2 font-medium text-violet-900">
-              <Eye className="h-4 w-4 text-violet-700" />
+            <span className="inline-flex items-center gap-2 font-medium text-violet-900 dark:text-violet-200">
+              <Eye className="h-4 w-4 text-violet-700 dark:text-violet-300" />
               Viewing your profile as a visitor sees it.
             </span>
             <Link
               href={`/profile/${id}`}
-              className="font-semibold text-violet-800 underline-offset-2 hover:underline"
+              className="font-semibold text-violet-800 underline-offset-2 hover:underline dark:text-violet-300"
             >
               Return to owner view
             </Link>
@@ -245,8 +245,8 @@ export default async function PublicProfilePage({
         </div>
       )}
 
-      <section className="border-b border-[#e5e5e5] bg-white">
-        <div className="relative h-[180px] overflow-hidden bg-[#ede9fe] sm:h-[240px]">
+      <section className="border-b border-[#e5e5e5] bg-white dark:border-neutral-800 dark:bg-neutral-900">
+        <div className="relative h-[180px] overflow-hidden bg-[#ede9fe] sm:h-[240px] dark:bg-violet-950/60">
           {profile.cover_url ? (
             <img
               src={profile.cover_url}
@@ -255,9 +255,9 @@ export default async function PublicProfilePage({
             />
           ) : (
             <>
-              <div className="absolute -right-14 -top-20 h-[380px] w-[380px] rounded-full bg-[#ddd6fe]" />
-              <div className="absolute right-[18%] top-[45%] h-[150px] w-[150px] rounded-full bg-[#c4b5fd]" />
-              <div className="absolute left-[12%] top-[25%] h-[220px] w-[220px] rotate-[14deg] rounded-[32px] bg-[#e4dcfd]" />
+              <div className="absolute -right-14 -top-20 h-[380px] w-[380px] rounded-full bg-[#ddd6fe] dark:bg-violet-900/40" />
+              <div className="absolute right-[18%] top-[45%] h-[150px] w-[150px] rounded-full bg-[#c4b5fd] dark:bg-violet-800/35" />
+              <div className="absolute left-[12%] top-[25%] h-[220px] w-[220px] rotate-[14deg] rounded-[32px] bg-[#e4dcfd] dark:bg-violet-900/30" />
             </>
           )}
         </div>
@@ -265,7 +265,7 @@ export default async function PublicProfilePage({
         <div className="mx-auto max-w-[1120px] px-4 pb-7 sm:px-6">
           <div className="-mt-12 flex flex-wrap items-end justify-between gap-5 sm:-mt-[68px]">
             <div className="flex min-w-0 items-end gap-4 sm:gap-5">
-              <div className="relative z-[1] flex h-24 w-24 flex-none items-center justify-center overflow-hidden rounded-[22px] border-4 border-white bg-[#f5f3ff] text-3xl font-bold text-violet-800 shadow-sm sm:h-[136px] sm:w-[136px] sm:rounded-[28px] sm:text-[44px]">
+              <div className="relative z-[1] flex h-24 w-24 flex-none items-center justify-center overflow-hidden rounded-[22px] border-4 border-white bg-[#f5f3ff] text-3xl font-bold text-violet-800 shadow-sm sm:h-[136px] sm:w-[136px] sm:rounded-[28px] sm:text-[44px] dark:border-neutral-900 dark:bg-violet-950/60 dark:text-violet-300">
                 {profile.avatar_url ? (
                   <img
                     src={profile.avatar_url}
@@ -278,12 +278,12 @@ export default async function PublicProfilePage({
               </div>
 
               <div className="min-w-0 pb-1 sm:pb-1">
-                <h1 className="text-[25px] font-bold leading-tight tracking-tight text-[#0a0a0a] sm:text-[32px]">
+                <h1 className="text-[25px] font-bold leading-tight tracking-tight text-[#0a0a0a] sm:text-[32px] dark:text-neutral-100">
                   {name}
                 </h1>
 
                 {username && (
-                  <p className="mt-1 text-[14px] text-[#5f5f5f] sm:text-[15px]">
+                  <p className="mt-1 text-[14px] text-[#5f5f5f] sm:text-[15px] dark:text-neutral-400">
                     @{username}
                   </p>
                 )}
@@ -303,15 +303,15 @@ export default async function PublicProfilePage({
           </div>
 
           {profile.bio && (
-            <p className="mt-5 max-w-[640px] text-[15px] leading-[1.65] text-[#404040] sm:text-base">
+            <p className="mt-5 max-w-[640px] text-[15px] leading-[1.65] text-[#404040] sm:text-base dark:text-neutral-300">
               {profile.bio}
             </p>
           )}
 
-          <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px] text-[#525252] sm:text-sm">
+          <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px] text-[#525252] sm:text-sm dark:text-neutral-400">
             {location && (
               <span className="inline-flex items-center gap-2">
-                <MapPin className="h-4 w-4 text-[#737373]" />
+                <MapPin className="h-4 w-4 text-[#737373] dark:text-neutral-400" />
                 {location}
               </span>
             )}
@@ -321,9 +321,9 @@ export default async function PublicProfilePage({
                 href={website.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 hover:text-violet-800"
+                className="inline-flex items-center gap-2 hover:text-violet-800 dark:hover:text-violet-300"
               >
-                <Globe className="h-4 w-4 text-[#737373]" />
+                <Globe className="h-4 w-4 text-[#737373] dark:text-neutral-400" />
                 {website.label}
               </a>
             )}
@@ -333,15 +333,15 @@ export default async function PublicProfilePage({
                 href={twitter.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 hover:text-violet-800"
+                className="inline-flex items-center gap-2 hover:text-violet-800 dark:hover:text-violet-300"
               >
-                <AtSign className="h-4 w-4 text-[#737373]" />
+                <AtSign className="h-4 w-4 text-[#737373] dark:text-neutral-400" />
                 {twitter.label}
               </a>
             )}
 
             <span className="inline-flex items-center gap-2">
-              <CalendarDays className="h-4 w-4 text-[#737373]" />
+              <CalendarDays className="h-4 w-4 text-[#737373] dark:text-neutral-400" />
               Member since {dateLabel(profile.created_at)}
             </span>
           </div>
@@ -397,12 +397,12 @@ export default async function PublicProfilePage({
             />
           ) : (
             <>
-              <section className="rounded-[18px] border border-[#e5e5e5] bg-white p-5">
-                <h2 className="text-[15px] font-semibold text-[#171717]">
+              <section className="rounded-[18px] border border-[#e5e5e5] bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
+                <h2 className="text-[15px] font-semibold text-[#171717] dark:text-neutral-100">
                   Campaigns by {name.split(" ")[0]}
                 </h2>
 
-                <p className="mt-1 text-[13px] leading-5 text-[#5f5f5f]">
+                <p className="mt-1 text-[13px] leading-5 text-[#5f5f5f] dark:text-neutral-400">
                   Make your own flyer for their events and share it.
                 </p>
 
@@ -413,9 +413,9 @@ export default async function PublicProfilePage({
                         <Link
                           key={campaign.id}
                           href={`/campaign/${campaign.slug}`}
-                          className="flex items-center gap-3 rounded-xl p-1 transition hover:bg-[#fafafa]"
+                          className="flex items-center gap-3 rounded-xl p-1 transition hover:bg-[#fafafa] dark:hover:bg-neutral-800"
                         >
-                          <div className="h-12 w-10 flex-none overflow-hidden rounded-lg bg-[#ede9fe]">
+                          <div className="h-12 w-10 flex-none overflow-hidden rounded-lg bg-[#ede9fe] dark:bg-violet-950/60">
                             {campaign.template_url && (
                               <img
                                 src={campaign.template_url}
@@ -426,10 +426,10 @@ export default async function PublicProfilePage({
                           </div>
 
                           <div className="min-w-0">
-                            <p className="truncate text-sm font-semibold text-[#171717]">
+                            <p className="truncate text-sm font-semibold text-[#171717] dark:text-neutral-100">
                               {campaign.title}
                             </p>
-                            <p className="mt-1 text-xs text-[#737373]">
+                            <p className="mt-1 text-xs text-[#737373] dark:text-neutral-400">
                               {campaign.generations ?? 0} creations
                             </p>
                           </div>
@@ -439,13 +439,13 @@ export default async function PublicProfilePage({
 
                     <Link
                       href={`/profile/${id}?tab=campaigns#profile-campaigns`}
-                      className="mt-3 inline-flex text-[13px] font-semibold text-violet-800"
+                      className="mt-3 inline-flex text-[13px] font-semibold text-violet-800 dark:text-violet-300"
                     >
                       See all {createdCampaigns.length} campaigns
                     </Link>
                   </>
                 ) : (
-                  <p className="mt-3 text-[13px] text-[#737373]">
+                  <p className="mt-3 text-[13px] text-[#737373] dark:text-neutral-400">
                     No active campaigns yet.
                   </p>
                 )}
@@ -468,11 +468,11 @@ function Stat({
   label: string;
 }) {
   return (
-    <div className="rounded-[14px] border border-[#e5e5e5] bg-white px-4 py-3.5">
-      <p className="text-[24px] font-bold leading-none tracking-tight text-[#0a0a0a]">
+    <div className="rounded-[14px] border border-[#e5e5e5] bg-white px-4 py-3.5 dark:border-neutral-800 dark:bg-neutral-900">
+      <p className="text-[24px] font-bold leading-none tracking-tight text-[#0a0a0a] dark:text-neutral-100">
         {value}
       </p>
-      <p className="mt-2 text-[13px] text-[#5f5f5f]">{label}</p>
+      <p className="mt-2 text-[13px] text-[#5f5f5f] dark:text-neutral-400">{label}</p>
     </div>
   );
 }
