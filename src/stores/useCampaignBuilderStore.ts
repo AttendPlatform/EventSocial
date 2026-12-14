@@ -42,6 +42,7 @@ interface CampaignBuilderState {
   setSaving: (saving: boolean) => void;
   setLoading: (loading: boolean) => void;
   setError: (error: string) => void;
+  resetBuilderState: () => void;
 }
 
 export const useCampaignBuilderStore = create<CampaignBuilderState>((set) => ({
@@ -80,4 +81,21 @@ export const useCampaignBuilderStore = create<CampaignBuilderState>((set) => ({
   setSaving: (saving) => set({ saving }),
   setLoading: (loading) => set({ loading }),
   setError: (error) => set({ error }),
+  resetBuilderState: () =>
+    set({
+      title: '',
+      description: '',
+      designFile: null,
+      designUrl: '',
+      originalWidth: 1080,
+      originalHeight: 1080,
+      editorWidth: 700,
+      editorHeight: 700,
+      zoom: 1,
+      selectedField: null,
+      nameStyle: DEFAULT_NAME_STYLE,
+      photoShape: 'rectangle',
+      saving: false,
+      error: '',
+    }),
 }));
