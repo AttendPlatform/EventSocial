@@ -321,7 +321,7 @@ export default function PublicCampaignPage() {
           );
         }
         if (!active) return;
-      } catch (err: any) {
+      } catch (err: unknown) {
         if (!active) return;
         console.error(
           "Campaign loading error:",
@@ -329,8 +329,9 @@ export default function PublicCampaignPage() {
         );
 
         setError(
-          err?.message ||
-            "Unable to load this campaign."
+          err instanceof Error && err.message
+            ? err.message
+            : "Unable to load this campaign."
         );
       } finally {
         if (active) {
@@ -825,7 +826,7 @@ export default function PublicCampaignPage() {
             }
           : prev
       );
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(
         "DP generation failed:",
         err
@@ -834,8 +835,9 @@ export default function PublicCampaignPage() {
       setGeneratedImage(null);
 
       setError(
-        err?.message ||
-          "Could not generate your DP."
+        err instanceof Error && err.message
+          ? err.message
+          : "Could not generate your DP."
       );
     } finally {
       setGenerating(false);
@@ -978,10 +980,9 @@ export default function PublicCampaignPage() {
           slug: campaign.slug,
         }
       );
-    } catch (err: any) {
+    } catch (err: unknown) {
       if (
-        err.name !==
-        "AbortError"
+        !(err instanceof Error && err.name === "AbortError")
       ) {
         console.warn(
           "Share failed:",
