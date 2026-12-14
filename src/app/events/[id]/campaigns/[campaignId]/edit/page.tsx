@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import type { CampaignCanvasConfig } from "@/types/campaign-builder";
+import type { Json } from "@/lib/supabase/database.types";
 
 import CampaignBuilder from "@/components/campaigns/campaign-builder";
 
@@ -24,7 +26,7 @@ type Template = {
   asset_url: string;
   width: number;
   height: number;
-  canvas_config: any;
+  canvas_config: CampaignCanvasConfig | Json | null;
   version: number;
   is_active: boolean;
 };
@@ -165,7 +167,7 @@ export default function EditCampaignPage() {
         setTemplate(
           templateData as Template
         );
-      } catch (err: any) {
+      } catch (err: unknown) {
         console.error(
           "Edit campaign error:",
           err
@@ -174,8 +176,9 @@ export default function EditCampaignPage() {
         if (!mounted) return;
 
         setError(
-          err?.message ||
-            "Unable to load campaign."
+          err instanceof Error && err.message
+            ? err.message
+            : "Unable to load campaign."
         );
       } finally {
         if (mounted) {
