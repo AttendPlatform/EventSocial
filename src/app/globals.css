@@ -222,10 +222,16 @@
     [class~="bg-[#faf9fc]"],
     [class~="bg-[#faf9ff]"],
     [class~="bg-[#faf9fc]/90"],
+    [class~="bg-[#fbfaff]"],
+    [class~="bg-[#fafafa]"],
     [class~="bg-[#f5f3ff]"],
     [class~="bg-[#f8fafc]"]
   ) {
     background-color: #111116;
+  }
+
+  .dark :where([class~="bg-[#f5f5f5]"], [class~="bg-[#ede9fe]"]) {
+    background-color: #24242e;
   }
 
   .dark :where(
@@ -238,7 +244,12 @@
     background-color: rgb(124 58 237 / 0.16);
   }
 
-  .dark :where([class~="text-violet-800"], [class~="text-violet-700"]) {
+  .dark :where(
+    [class~="text-violet-950"],
+    [class~="text-violet-900"],
+    [class~="text-violet-800"],
+    [class~="text-violet-700"]
+  ) {
     color: #c4b5fd;
   }
 
@@ -266,7 +277,9 @@
     [class~="hover:bg-gray-50"],
     [class~="hover:bg-gray-100"],
     [class~="hover:bg-slate-50"],
-    [class~="hover:bg-slate-100"]
+    [class~="hover:bg-slate-100"],
+    [class~="hover:bg-[#fafafa]"],
+    [class~="hover:bg-[#f5f5f5]"]
   ):hover {
     background-color: #292933;
   }
@@ -286,11 +299,29 @@
     border-color: #8b5cf6;
   }
 
-  .dark :where([class~="text-[#171717]"], [class~="text-[#111827]"], [class~="text-[#0f172a]"]) {
+  .dark :where(
+    [class~="text-[#0a0a0a]"],
+    [class~="text-[#171717]"],
+    [class~="text-[#262626]"],
+    [class~="text-[#111827]"],
+    [class~="text-[#0f172a]"]
+  ) {
     color: #f4f4f5;
   }
 
-  .dark :where([class~="border-[#e5e5e5]"], [class~="border-[#d4d4d4]"]) {
+  .dark :where([class~="text-[#404040]"], [class~="text-[#525252]"], [class~="text-[#5f5f5f]"]) {
+    color: #d4d4d8;
+  }
+
+  .dark :where([class~="text-[#737373]"], [class~="text-[#8a8a8a]"]) {
+    color: #a1a1aa;
+  }
+
+  .dark :where(
+    [class~="border-[#e5e5e5]"],
+    [class~="border-[#d4d4d4]"],
+    [class~="border-[#f0f0f0]"]
+  ) {
     border-color: #343440;
   }
 
