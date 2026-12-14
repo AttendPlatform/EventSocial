@@ -19,6 +19,7 @@ import {
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { toast } from "@/hooks/use-toast";
 import { createClient } from "@/lib/supabase/client";
+import { getPublicDisplayName } from "@/lib/utils/profile-names";
 import { useAuthStore } from "@/stores/useAuthStore";
 
 export function Header() {
@@ -49,7 +50,12 @@ export function Header() {
 
   const displayUser = user ?? (isLoggingOut ? loggingOutUser : null);
   const activeUserId = displayUser?.id ?? null;
-  const [profileAvatar, setProfileAvatar] = useState<{ userId: string; url: string | null } | null>(null);
+  const [profileAvatar, setProfileAvatar] = useState<{
+    userId: string;
+    url: string | null;
+    displayName?: string | null;
+    fullName?: string | null;
+  } | null>(null);
   const [failedAvatarSrc, setFailedAvatarSrc] = useState<string | null>(null);
 
   useEffect(() => {
@@ -61,7 +67,7 @@ export function Header() {
       const supabase = createClient();
       const { data, error } = await supabase
         .from("profiles")
-        .select("avatar_url")
+        .select("avatar_url, display_name, full_name")
         .eq("id", targetUserId)
         .maybeSingle();
 
@@ -71,15 +77,35 @@ export function Header() {
         setProfileAvatar({ userId: targetUserId, url: null });
         return;
       }
-      setProfileAvatar({ userId: targetUserId, url: data?.avatar_url ?? null });
+      setProfileAvatar({
+        userId: targetUserId,
+        url: data?.avatar_url ?? null,
+        displayName: data?.display_name ?? null,
+        fullName: data?.full_name ?? null,
+      });
     }
 
     void loadProfileAvatar(targetId);
 
     function handleProfileUpdated(event: Event) {
-      const customEvent = event as CustomEvent<{ avatarUrl?: string | null }>;
+      const customEvent = event as CustomEvent<{
+        avatarUrl?: string | null;
+        displayName?: string | null;
+        fullName?: string | null;
+      }>;
       if (customEvent.detail && "avatarUrl" in customEvent.detail) {
-        setProfileAvatar({ userId: targetId, url: customEvent.detail.avatarUrl ?? null });
+        setProfileAvatar((prev) => ({
+          userId: targetId,
+          url: customEvent.detail.avatarUrl ?? null,
+          displayName:
+            "displayName" in customEvent.detail
+              ? (customEvent.detail.displayName ?? null)
+              : prev?.displayName,
+          fullName:
+            "fullName" in customEvent.detail
+              ? (customEvent.detail.fullName ?? null)
+              : prev?.fullName,
+        }));
         setFailedAvatarSrc(null);
       } else {
         void loadProfileAvatar(targetId);
@@ -158,14 +184,20 @@ export function Header() {
 
   const profileAvatarUrl =
     activeUserId && profileAvatar?.userId === activeUserId ? profileAvatar.url : null;
+  const activeProfileNames =
+    activeUserId && profileAvatar?.userId === activeUserId
+      ? {
+          display_name: profileAvatar.displayName,
+          full_name: profileAvatar.fullName,
+        }
+      : null;
   const avatarSrc =
     profileAvatarUrl ||
     displayUser?.user_metadata?.avatarUrl ||
     displayUser?.user_metadata?.avatar_url ||
     displayUser?.user_metadata?.avatar;
   const showAvatarImage = Boolean(avatarSrc && failedAvatarSrc !== avatarSrc);
-  const displayName =
-    displayUser?.user_metadata?.full_name || displayUser?.user_metadata?.name || "";
+  const displayName = getPublicDisplayName(activeProfileNames, displayUser, "");
   const initial = displayName ? displayName[0].toUpperCase() : "P";
 
   return (
