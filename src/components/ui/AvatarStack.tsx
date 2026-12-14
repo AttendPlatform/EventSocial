@@ -45,27 +45,16 @@ export default function AvatarStack({
 }: Props) {
   const [attendees, setAttendees] = useState<PublicAttendee[]>(() => {
     if (initialAttendees.length > 0) {
-      if (eventId) attendeeCache.set(eventId, initialAttendees);
       return initialAttendees;
     }
     return eventId ? attendeeCache.get(eventId) ?? EMPTY_ATTENDEES : EMPTY_ATTENDEES;
   });
 
-  const [count, setCount] = useState(() =>
-    Math.max(fallbackCount ?? 0, attendees.length)
-  );
+  const [fetchedCount, setFetchedCount] = useState(0);
 
   useEffect(() => {
-    if (typeof fallbackCount === "number") {
-      setCount((prev) => Math.max(prev, fallbackCount));
-    }
-  }, [fallbackCount]);
-
-  useEffect(() => {
-    if (initialAttendees.length > 0) {
-      if (eventId) attendeeCache.set(eventId, initialAttendees);
-      setAttendees(initialAttendees);
-      setCount((prev) => Math.max(prev, initialAttendees.length));
+    if (eventId && initialAttendees.length > 0) {
+      attendeeCache.set(eventId, initialAttendees);
     }
   }, [eventId, initialAttendees]);
 
@@ -76,14 +65,19 @@ export default function AvatarStack({
 
     if (fallbackCount === 0 && !attendeeCache.has(eventId)) return;
 
+    let active = true;
+
     if (attendeeCache.has(eventId)) {
       const cached = attendeeCache.get(eventId)!;
-      setAttendees(cached);
-      setCount((prev) => Math.max(prev, cached.length));
-      return;
+      queueMicrotask(() => {
+        if (!active) return;
+        setAttendees(cached);
+        setFetchedCount(cached.length);
+      });
+      return () => {
+        active = false;
+      };
     }
-
-    let active = true;
 
     async function loadAttendees() {
       try {
@@ -118,7 +112,7 @@ export default function AvatarStack({
 
         attendeeCache.set(eventId, data);
         setAttendees(data);
-        setCount((prev) => Math.max(prev, data.length));
+        setFetchedCount(data.length);
       } catch {
         // Fallback gracefully if public_event_attendees view is not present
       }
@@ -129,9 +123,11 @@ export default function AvatarStack({
     return () => {
       active = false;
     };
-  }, [eventId]);
+  }, [eventId, fallbackCount, initialAttendees.length]);
 
-  const visibleAttendees = attendees.slice(0, 4);
+  const resolvedAttendees = initialAttendees.length > 0 ? initialAttendees : attendees;
+  const count = Math.max(fetchedCount, fallbackCount ?? 0, resolvedAttendees.length);
+  const visibleAttendees = resolvedAttendees.slice(0, 4);
   const displayedAttendees = compact ? visibleAttendees.slice(0, 3) : visibleAttendees;
 
   return (
