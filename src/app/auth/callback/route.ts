@@ -32,10 +32,13 @@ export async function GET(request: Request) {
     );
   }
 
-  // Read the selected signup reasons from the OAuth callback URL.
   const rawReasons = url.searchParams.get("signup_reasons");
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser();
 
-  if (rawReasons) {
+  if (rawReasons && !userError && user) {
     try {
       const parsedReasons: unknown = JSON.parse(rawReasons);
 
@@ -48,11 +51,7 @@ export async function GET(request: Request) {
             )
         );
 
-        const { data: { user }, error: userError } =
-          await supabase.auth.getUser();
-
-        if (!userError && user && signupReasons.length > 0) {
-          // Preserve existing metadata and add the signup reasons.
+        if (signupReasons.length > 0) {
           await supabase.auth.updateUser({
             data: {
               ...user.user_metadata,
@@ -62,9 +61,21 @@ export async function GET(request: Request) {
         }
       }
     } catch {
-      // Invalid optional signup metadata should not block authentication.
+      // Ignore malformed optional signup reasons.
     }
   }
 
-  return NextResponse.redirect(new URL(next, url.origin));
+  const needsPhoneOnboarding =
+    !userError &&
+    user &&
+    !user.phone_confirmed_at &&
+    !user.user_metadata?.phone_onboarding_completed &&
+    !next.startsWith("/onboarding") &&
+    next !== "/reset-password";
+
+  const destination = needsPhoneOnboarding
+    ? `/onboarding?next=${encodeURIComponent(next)}`
+    : next;
+
+  return NextResponse.redirect(new URL(destination, url.origin));
 }
