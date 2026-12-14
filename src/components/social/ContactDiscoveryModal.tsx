@@ -28,6 +28,7 @@ interface ContactDiscoveryModalProps {
   onClose: () => void;
   initialSettings: SocialPrivacySettings;
   userEmail?: string | null;
+  userPhone?: string | null;
   onSettingsChange?: (settings: SocialPrivacySettings) => void;
 }
 
@@ -97,6 +98,7 @@ export function ContactDiscoveryModal({
   onClose,
   initialSettings,
   userEmail,
+  userPhone,
   onSettingsChange,
 }: ContactDiscoveryModalProps) {
   const titleId = useId();
@@ -105,7 +107,7 @@ export function ContactDiscoveryModal({
   const [consentCheckedInput, setConsentCheckedInput] = useState<boolean | null>(
     null
   );
-  const [ownPhone, setOwnPhone] = useState("");
+  const [ownPhoneInput, setOwnPhoneInput] = useState<string | null>(null);
   const [ownEmailInput, setOwnEmailInput] = useState<string | null>(null);
   const [countryCode, setCountryCode] = useState("+234");
   const [rawContactsInput, setRawContactsInput] = useState("");
@@ -115,6 +117,7 @@ export function ContactDiscoveryModal({
 
   const settings = localSettings ?? initialSettings;
   const consentChecked = consentCheckedInput ?? settings.allow_contact_discovery;
+  const ownPhone = ownPhoneInput ?? userPhone ?? "";
   const ownEmail = ownEmailInput ?? userEmail ?? "";
 
   useEffect(() => {
@@ -385,7 +388,7 @@ export function ContactDiscoveryModal({
                   id="own-contact-phone"
                   type="tel"
                   value={ownPhone}
-                  onChange={(event) => setOwnPhone(event.target.value)}
+                  onChange={(event) => setOwnPhoneInput(event.target.value)}
                   placeholder="0801 234 5678"
                   disabled={isPending}
                   className="mt-1.5 w-full rounded-xl border border-neutral-200 bg-white px-3 py-2 text-xs text-neutral-900 outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"
