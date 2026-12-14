@@ -5,34 +5,12 @@ import {
   useEffect,
   useMemo,
   useRef,
-  useState,
   type ChangeEvent,
 } from "react";
 import { useRouter } from "next/navigation";
-import {
-  AlignCenter,
-  AlignLeft,
-  AlignRight,
-  ArrowLeft,
-  Bold,
-  Check,
-  Circle,
-  ImagePlus,
-  Info,
-  Loader2,
-  Maximize2,
-  Minus,
-  Move,
-  Plus,
-  RefreshCw,
-  Square,
-  Trash2,
-  Type,
-  Upload,
-  ZoomIn,
-  ZoomOut,
-} from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import type { Json } from "@/lib/supabase/database.types";
 import {
   Canvas,
   Ellipse,
@@ -48,17 +26,15 @@ import { BuilderZoomControls } from "./builder/BuilderZoomControls";
 import { BuilderCanvas } from "./builder/BuilderCanvas";
 
 import type {
-  CampaignBuilderCampaign,
   CampaignBuilderProps,
-  CampaignBuilderTemplate,
+  CampaignCanvasConfig,
   EventData,
-  FieldData,
   FieldObject,
   FieldType,
   NameStyle,
   PhotoShape,
 } from "@/types/campaign-builder";
-import { DEFAULT_NAME_STYLE, FONT_OPTIONS } from "@/types/campaign-builder";
+import { DEFAULT_NAME_STYLE } from "@/types/campaign-builder";
 
 /*
  * ---------------------------------------------------------
@@ -181,12 +157,13 @@ export default function CampaignBuilder({
         }
 
         setEvent(data as EventData);
-      } catch (err: any) {
+      } catch (err: unknown) {
         if (!mounted) return;
 
         setError(
-          err?.message ||
-            "Could not load event."
+          err instanceof Error && err.message
+            ? err.message
+            : "Could not load event."
         );
       } finally {
         if (mounted) {
@@ -396,8 +373,8 @@ export default function CampaignBuilder({
     return canvas
       .getObjects()
       .find(
-        (object: any) =>
-          object?.data?.type ===
+        (object: FabricObject) =>
+          (object as FieldObject)?.data?.type ===
           type
       ) as
       | FieldObject
@@ -446,7 +423,7 @@ export default function CampaignBuilder({
    */
 
   function handleSelection(
-    selectionEvent: any
+    selectionEvent: { selected?: FabricObject[] }
   ) {
     const object =
       selectionEvent.selected?.[0] as
@@ -537,12 +514,16 @@ export default function CampaignBuilder({
 
   function restoreSavedFields(
     canvas: Canvas,
-    config: any,
+    rawConfig: CampaignCanvasConfig | Json | null,
     size: {
       width: number;
       height: number;
     }
   ) {
+    const config =
+      rawConfig && typeof rawConfig === "object" && !Array.isArray(rawConfig)
+        ? (rawConfig as CampaignCanvasConfig)
+        : null;
     if (!config) {
       return;
     }
@@ -919,7 +900,7 @@ export default function CampaignBuilder({
 
         canvas.on(
           "object:scaling",
-          (e: any) => {
+          (e: { target?: FabricObject }) => {
             const target =
               e.target as
                 | FieldObject
@@ -1032,8 +1013,8 @@ export default function CampaignBuilder({
       canvas
         .getObjects()
         .filter(
-          (object: any) =>
-            object?.data?.type
+          (object: FabricObject) =>
+            Boolean((object as FieldObject)?.data?.type)
         )
         .forEach((object) =>
           canvas.remove(object)
@@ -1479,7 +1460,7 @@ export default function CampaignBuilder({
     if (!object) return;
 
     (
-      object as any
+      object as unknown as Textbox
     ).set({
       fontFamily:
         merged.fontFamily,
@@ -1890,7 +1871,7 @@ export default function CampaignBuilder({
               originalHeight,
 
             canvas_config:
-              buildCanvasConfig() as any,
+              buildCanvasConfig() as unknown as Json,
 
             version: 1,
 
@@ -2159,7 +2140,7 @@ export default function CampaignBuilder({
             originalHeight,
 
           canvas_config:
-            config as any,
+            config as unknown as Json,
 
           version:
             nextVersion,
@@ -2245,15 +2226,16 @@ export default function CampaignBuilder({
       } else {
         await updateCampaign();
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(
         "Save campaign error:",
         err
       );
 
       setError(
-        err?.message ||
-          "Something went wrong while saving."
+        err instanceof Error && err.message
+          ? err.message
+          : "Something went wrong while saving."
       );
     } finally {
       setSaving(false);
@@ -2357,8 +2339,8 @@ function getFieldFromCanvas(
   return canvas
     .getObjects()
     .find(
-      (object: any) =>
-        object?.data?.type ===
+      (object: FabricObject) =>
+        (object as FieldObject)?.data?.type ===
         type
     ) as
     | FieldObject
