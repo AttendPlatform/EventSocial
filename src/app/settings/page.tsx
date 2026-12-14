@@ -6,16 +6,23 @@ import Link from "next/link";
 import {
   ArrowLeft,
   Bell,
+  CheckCircle2,
   KeyRound,
   Loader2,
   Lock,
   Mail,
   Monitor,
+  Phone,
   Shield,
   User,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { toast } from "@/hooks/use-toast";
 import { ThemePreferenceControl } from "@/components/theme/theme-preference";
+import {
+  getOfficialFullName,
+  getPublicDisplayName,
+} from "@/lib/utils/profile-names";
 
 export default function SettingsPage() {
   const router = useRouter();
@@ -26,7 +33,9 @@ export default function SettingsPage() {
   const [activeTab, setActiveTab] = useState<"account" | "notifications" | "security" | "appearance">("account");
   const [userId, setUserId] = useState<string | null>(null);
   const [email, setEmail] = useState("");
+  const [verifiedPhone, setVerifiedPhone] = useState<string | null>(null);
   const [fullName, setFullName] = useState("");
+  const [displayName, setDisplayName] = useState("");
   const [emailNotifs, setEmailNotifs] = useState(true);
   const [eventReminders, setEventReminders] = useState(true);
   const [campaignUpdates, setCampaignUpdates] = useState(false);
@@ -42,9 +51,17 @@ export default function SettingsPage() {
       if (!user) { router.push("/login"); return; }
       setUserId(user.id);
       setEmail(user.email || "");
-      const { data: profile } = await supabase.from("profiles").select("*").eq("id", user.id).maybeSingle();
+      setVerifiedPhone(user.phone_confirmed_at && user.phone ? user.phone : null);
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("full_name, display_name, name")
+        .eq("id", user.id)
+        .maybeSingle();
       if (!active) return;
-      if (profile) setFullName(profile.full_name || profile.name || "");
+      const officialName = getOfficialFullName(profile, user);
+      const publicName = getPublicDisplayName(profile, user, "");
+      setFullName(officialName);
+      setDisplayName(publicName || officialName);
       setLoading(false);
     }
     void loadSettings();
@@ -64,11 +81,44 @@ export default function SettingsPage() {
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!userId) return;
+    const trimmedFullName = fullName.trim();
+    const trimmedDisplayName = displayName.trim() || trimmedFullName;
+    if (!trimmedFullName) {
+      toast.error("Please enter your full name.");
+      return;
+    }
+
     setSaving(true);
-    const { error } = await supabase.from("profiles").upsert({ id: userId, full_name: fullName, updated_at: new Date().toISOString() });
+    const { error } = await supabase.from("profiles").upsert({
+      id: userId,
+      full_name: trimmedFullName,
+      display_name: trimmedDisplayName || null,
+      updated_at: new Date().toISOString(),
+    });
+    if (!error) {
+      await supabase.auth
+        .updateUser({
+          data: {
+            full_name: trimmedFullName,
+            display_name: trimmedDisplayName || trimmedFullName,
+          },
+        })
+        .catch(() => {});
+      window.dispatchEvent(
+        new CustomEvent("eventsocial:profile-updated", {
+          detail: {
+            displayName: trimmedDisplayName || null,
+            fullName: trimmedFullName,
+          },
+        })
+      );
+    }
     setSaving(false);
-    if (error) alert("Error updating profile settings: " + error.message);
-    else alert("Settings saved successfully.");
+    if (error) toast.error(error, "Error updating profile settings");
+    else {
+      toast.success("Account settings saved.");
+      router.refresh();
+    }
   };
 
   if (loading) return <div className="flex min-h-screen items-center justify-center bg-neutral-50 dark:bg-neutral-950"><Loader2 className="h-6 w-6 animate-spin text-violet-600" /></div>;
@@ -100,7 +150,46 @@ export default function SettingsPage() {
               <form onSubmit={handleSaveProfile} className={cardClass}>
                 <div><h2 className="text-lg font-bold text-neutral-900 dark:text-neutral-100">Account Preferences</h2><p className="text-xs text-neutral-500 dark:text-neutral-400">Manage your basic account identity details.</p></div>
                 <div><label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">Email Address</label><div className="relative mt-1.5"><Mail className="absolute left-3 top-3 h-4 w-4 text-neutral-400" /><input type="email" disabled value={email} className="w-full cursor-not-allowed rounded-xl border border-neutral-200 bg-neutral-50 py-2.5 pl-10 pr-4 text-sm text-neutral-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-400" /></div></div>
-                <div><label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">Display Name</label><input type="text" value={fullName} onChange={(e) => setFullName(e.target.value)} className={`mt-1.5 ${fieldClass}`} /></div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="settings-full-name" className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">Full Name</label>
+                    <input id="settings-full-name" type="text" required value={fullName} onChange={(e) => setFullName(e.target.value)} className={`mt-1.5 ${fieldClass}`} />
+                    <p className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400">Used for ticket purchases, organizer submissions, and official records.</p>
+                  </div>
+                  <div>
+                    <label htmlFor="settings-display-name" className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300">Display Name</label>
+                    <input id="settings-display-name" type="text" value={displayName} onChange={(e) => setDisplayName(e.target.value)} className={`mt-1.5 ${fieldClass}`} />
+                    <p className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400">Shown publicly across the platform.</p>
+                  </div>
+                </div>
+                <div className="rounded-2xl border border-neutral-200 bg-neutral-50/70 p-4 dark:border-neutral-800 dark:bg-neutral-800/50">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-300">
+                        <Phone className="h-4 w-4" />
+                      </div>
+                      <div>
+                        <p className="text-xs font-semibold text-neutral-900 dark:text-neutral-100">Phone Number</p>
+                        {verifiedPhone ? (
+                          <p className="mt-0.5 inline-flex items-center gap-1 text-xs text-emerald-700 dark:text-emerald-400">
+                            <CheckCircle2 className="h-3.5 w-3.5" />
+                            {verifiedPhone} (Verified)
+                          </p>
+                        ) : (
+                          <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
+                            Not added yet. Verify a phone number to match connections.
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    <Link
+                      href="/onboarding?mode=manage&next=/settings"
+                      className="rounded-xl border border-neutral-200 bg-white px-3.5 py-2 text-xs font-semibold text-neutral-700 transition hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800"
+                    >
+                      {verifiedPhone ? "Update phone" : "Add & verify phone"}
+                    </Link>
+                  </div>
+                </div>
                 <button type="submit" disabled={saving} className="rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-700 disabled:opacity-50">{saving ? "Saving..." : "Save Account Details"}</button>
               </form>
             )}
