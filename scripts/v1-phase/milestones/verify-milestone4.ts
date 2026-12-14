@@ -312,9 +312,10 @@ async function runMilestone4Verification() {
     navigationHeaderContent.includes("window.clearTimeout(logoutTimeoutRef.current)") &&
     navigationHeaderContent.includes('toast.error("Failed to sign out. Please try again.")')
   );
-  check("Logout control is icon-only on small screens with an accessible label",
-    navigationHeaderContent.includes('className="hidden md:inline"') &&
-    navigationHeaderContent.includes('aria-label={isLoggingOut ? "Logging out" : "Log out"}')
+  check("More menu trigger collapses label on small screens and Logout has an accessible label",
+    navigationHeaderContent.includes('className="hidden sm:inline">More</span>') &&
+    navigationHeaderContent.includes('aria-label={isLoggingOut ? "Logging out" : "Log out"}') &&
+    navigationHeaderContent.includes('<span>{isLoggingOut ? "Logging out..." : "Logout"}</span>')
   );
 
   const createPageContent = readFileSync(resolve(cwd, "src/app/create/page.tsx"), "utf8");
