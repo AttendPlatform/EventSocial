@@ -269,11 +269,17 @@ export function OrganizerPeopleTab({
                           <p className="font-semibold text-neutral-900">
                             {item.name || item.displayName || "Anonymous participant"}
                           </p>
-                          {item.username && (
+                          {(item.displayName && item.name && item.displayName.trim() !== item.name.trim()) || item.username ? (
                             <p className="text-[11px] text-neutral-400">
-                              @{item.username}
+                              {item.displayName && item.name && item.displayName.trim() !== item.name.trim()
+                                ? `Display: ${item.displayName}`
+                                : ""}
+                              {item.displayName && item.name && item.displayName.trim() !== item.name.trim() && item.username
+                                ? " · "
+                                : ""}
+                              {item.username ? `@${item.username}` : ""}
                             </p>
-                          )}
+                          ) : null}
                           {item.campaignTitle && (
                             <p className="text-[11px] font-medium text-violet-600">
                               Campaign: {item.campaignTitle}
