@@ -1,4 +1,5 @@
 import type { FabricObject } from "fabric";
+import type { Json } from "@/lib/supabase/database.types";
 
 export type FieldType = "photo" | "name";
 export type PhotoShape = "rectangle" | "circle";
@@ -28,6 +29,32 @@ export type CampaignBuilderCampaign = {
   status?: string;
 };
 
+export type CampaignPhotoConfig = {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  shape?: PhotoShape;
+  angle?: number;
+};
+
+export type CampaignNameConfig = {
+  x: number;
+  y: number;
+  width: number;
+  fontSize?: number;
+  textAlign?: NameStyle["textAlign"];
+  fontFamily?: string;
+  fontWeight?: string | number;
+  color?: string;
+  angle?: number;
+};
+
+export type CampaignCanvasConfig = {
+  photo?: CampaignPhotoConfig | null;
+  name?: CampaignNameConfig | null;
+};
+
 export type CampaignBuilderTemplate = {
   id: string;
   campaign_id: string;
@@ -35,7 +62,7 @@ export type CampaignBuilderTemplate = {
   asset_url: string;
   width: number;
   height: number;
-  canvas_config: any;
+  canvas_config: CampaignCanvasConfig | Json | null;
   version: number;
   is_active: boolean;
 };
