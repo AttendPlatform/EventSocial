@@ -1,15 +1,20 @@
 'use client'
 
-import React from 'react'
+import React, { useEffect } from 'react'
 import {
   CheckCircle2,
   ClipboardList,
   Ticket,
   ExternalLink,
-  DollarSign,
   HelpCircle,
   Users
 } from 'lucide-react'
+import {
+  CURRENCY_OPTIONS,
+  SUPPORTED_CURRENCIES,
+  getCurrencySymbol,
+  type SupportedCurrency
+} from '@/types/events'
 
 export type ParticipationModelType = 'free' | 'registration' | 'paid' | 'external'
 
@@ -72,6 +77,33 @@ export function ParticipationModelSelector({
     })
   }
 
+  const resolvedCurrency =
+    typeof config.currency === 'string' &&
+    SUPPORTED_CURRENCIES.includes(
+      config.currency.trim().toUpperCase() as SupportedCurrency
+    )
+      ? config.currency.trim().toUpperCase()
+      : ''
+
+  useEffect(() => {
+    if (model === 'paid' && !resolvedCurrency) {
+      onChangeConfig({
+        ...config,
+        currency: 'NGN'
+      })
+    }
+  }, [model, resolvedCurrency, config, onChangeConfig])
+
+  const handleSelectModel = (nextModel: ParticipationModelType) => {
+    onChangeModel(nextModel)
+    if (nextModel === 'paid' && !resolvedCurrency) {
+      onChangeConfig({
+        ...config,
+        currency: 'NGN'
+      })
+    }
+  }
+
   return (
     <div className="space-y-4">
       <div>
@@ -90,7 +122,7 @@ export function ParticipationModelSelector({
               <button
                 key={opt.type}
                 type="button"
-                onClick={() => onChangeModel(opt.type)}
+                onClick={() => handleSelectModel(opt.type)}
                 className={`relative flex flex-col items-start rounded-2xl border p-4 text-left transition-all ${
                   isSelected
                     ? 'border-violet-600 bg-violet-50/50 ring-2 ring-violet-600/20 shadow-sm'
@@ -202,14 +234,15 @@ export function ParticipationModelSelector({
                 Currency
               </label>
               <select
-                value={config.currency || 'NGN'}
+                value={resolvedCurrency || 'NGN'}
                 onChange={(e) => updateConfigField('currency', e.target.value)}
                 className="h-10 w-full rounded-xl border border-neutral-200 bg-white px-3 text-xs outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-50"
               >
-                <option value="NGN">NGN (₦)</option>
-                <option value="USD">USD ($)</option>
-                <option value="GBP">GBP (£)</option>
-                <option value="EUR">EUR (€)</option>
+                {CURRENCY_OPTIONS.map((currency) => (
+                  <option key={currency.code} value={currency.code}>
+                    {currency.label}
+                  </option>
+                ))}
               </select>
             </div>
 
@@ -218,7 +251,9 @@ export function ParticipationModelSelector({
                 Ticket Price
               </label>
               <div className="relative">
-                <DollarSign className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-neutral-400" />
+                <span className="pointer-events-none absolute left-3 top-2.5 text-xs font-semibold text-neutral-500">
+                  {getCurrencySymbol(resolvedCurrency || 'NGN')}
+                </span>
                 <input
                   type="number"
                   min="0"
