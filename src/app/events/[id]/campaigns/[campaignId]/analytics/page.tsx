@@ -274,9 +274,9 @@ export default function CampaignAnalyticsPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-white">
+      <main className="min-h-screen bg-white dark:bg-neutral-950">
         <div className="mx-auto flex min-h-screen max-w-6xl items-center justify-center">
-          <div className="flex items-center gap-3 text-sm text-gray-500">
+          <div className="flex items-center gap-3 text-sm text-gray-500 dark:text-neutral-400">
             <Loader2 className="h-5 w-5 animate-spin" />
             Loading campaign analytics...
           </div>
@@ -287,21 +287,21 @@ export default function CampaignAnalyticsPage() {
 
   if (error || !campaign) {
     return (
-      <main className="min-h-screen bg-white px-6 py-10">
+      <main className="min-h-screen bg-white px-6 py-10 dark:bg-neutral-950">
         <div className="mx-auto max-w-3xl">
           <Link
             href={backUrl}
-            className="mb-8 inline-flex items-center gap-2 text-sm font-medium text-gray-600 hover:text-black"
+            className="mb-8 inline-flex items-center gap-2 text-sm font-medium text-gray-600 hover:text-black dark:text-neutral-400 dark:hover:text-white"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to campaign
           </Link>
 
-          <div className="rounded-2xl border border-red-200 bg-red-50 p-6">
-            <h1 className="font-semibold text-red-900">
+          <div className="rounded-2xl border border-red-200 bg-red-50 p-6 dark:border-red-900/50 dark:bg-red-950/30">
+            <h1 className="font-semibold text-red-900 dark:text-red-200">
               Unable to load analytics
             </h1>
-            <p className="mt-2 text-sm text-red-700">
+            <p className="mt-2 text-sm text-red-700 dark:text-red-300">
               {error || "Campaign not found."}
             </p>
           </div>
@@ -311,13 +311,12 @@ export default function CampaignAnalyticsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#fafafa]">
+    <main className="min-h-screen bg-[#fafafa] dark:bg-neutral-950">
       <div className="mx-auto max-w-7xl px-5 py-8 sm:px-8 lg:px-10">
-        {/* Header */}
         <div className="mb-8">
           <Link
             href={backUrl}
-            className="mb-5 inline-flex items-center gap-2 text-sm font-medium text-gray-500 transition hover:text-gray-900"
+            className="mb-5 inline-flex items-center gap-2 text-sm font-medium text-gray-500 transition hover:text-gray-900 dark:text-neutral-400 dark:hover:text-neutral-100"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to campaign
@@ -325,16 +324,16 @@ export default function CampaignAnalyticsPage() {
 
           <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
             <div>
-              <div className="mb-2 flex items-center gap-2 text-sm font-medium text-[#7c3aed]">
+              <div className="mb-2 flex items-center gap-2 text-sm font-medium text-[#7c3aed] dark:text-violet-400">
                 <BarChart3 className="h-4 w-4" />
                 Campaign Analytics
               </div>
 
-              <h1 className="text-3xl font-bold tracking-tight text-gray-950 sm:text-4xl">
+              <h1 className="text-3xl font-bold tracking-tight text-gray-950 sm:text-4xl dark:text-neutral-100">
                 {campaign.title}
               </h1>
 
-              <p className="mt-2 text-sm text-gray-500">
+              <p className="mt-2 text-sm text-gray-500 dark:text-neutral-400">
                 Understand how attendees discover and interact
                 with your campaign.
               </p>
@@ -343,7 +342,7 @@ export default function CampaignAnalyticsPage() {
             <Link
               href={`/campaign/${campaign.slug}`}
               target="_blank"
-              className="inline-flex items-center justify-center rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-800 shadow-sm transition hover:border-gray-300 hover:bg-gray-50"
+              className="inline-flex items-center justify-center rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-800 shadow-sm transition hover:border-gray-300 hover:bg-gray-50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:border-neutral-700 dark:hover:bg-neutral-800"
             >
               View campaign
             </Link>
@@ -384,25 +383,24 @@ export default function CampaignAnalyticsPage() {
         </section>
 
         <div className="mt-6 grid gap-6 lg:grid-cols-2">
-          {/* Traffic sources */}
-          <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+          <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
             <div className="mb-6">
               <div className="flex items-center gap-2">
-                <Globe2 className="h-5 w-5 text-[#7c3aed]" />
-                <h2 className="text-lg font-semibold text-gray-950">
+                <Globe2 className="h-5 w-5 text-[#7c3aed] dark:text-violet-400" />
+                <h2 className="text-lg font-semibold text-gray-950 dark:text-neutral-100">
                   Traffic Sources
                 </h2>
               </div>
 
-              <p className="mt-1 text-sm text-gray-500">
+              <p className="mt-1 text-sm text-gray-500 dark:text-neutral-400">
                 Where campaign visitors came from.
               </p>
             </div>
 
             {trafficSources.length === 0 ? (
-              <div className="rounded-xl bg-gray-50 px-5 py-10 text-center">
-                <Globe2 className="mx-auto h-8 w-8 text-gray-300" />
-                <p className="mt-3 text-sm text-gray-500">
+              <div className="rounded-xl bg-gray-50 px-5 py-10 text-center dark:bg-neutral-800/60">
+                <Globe2 className="mx-auto h-8 w-8 text-gray-300 dark:text-neutral-600" />
+                <p className="mt-3 text-sm text-gray-500 dark:text-neutral-400">
                   No traffic data yet.
                 </p>
               </div>
@@ -419,17 +417,17 @@ export default function CampaignAnalyticsPage() {
                   return (
                     <div key={source.key}>
                       <div className="mb-2 flex items-center justify-between text-sm">
-                        <span className="font-medium text-gray-800">
+                        <span className="font-medium text-gray-800 dark:text-neutral-200">
                           {source.label}
                         </span>
 
-                        <span className="text-gray-500">
+                        <span className="text-gray-500 dark:text-neutral-400">
                           {formatNumber(source.value)}{" "}
                           · {formatPercent(percentage)}
                         </span>
                       </div>
 
-                      <div className="h-2 overflow-hidden rounded-full bg-gray-100">
+                      <div className="h-2 overflow-hidden rounded-full bg-gray-100 dark:bg-neutral-800">
                         <div
                           className="h-full rounded-full bg-[#7c3aed] transition-all"
                           style={{
@@ -447,17 +445,16 @@ export default function CampaignAnalyticsPage() {
             )}
           </section>
 
-          {/* Conversion */}
-          <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+          <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
             <div className="mb-6">
               <div className="flex items-center gap-2">
-                <Sparkles className="h-5 w-5 text-[#7c3aed]" />
-                <h2 className="text-lg font-semibold text-gray-950">
+                <Sparkles className="h-5 w-5 text-[#7c3aed] dark:text-violet-400" />
+                <h2 className="text-lg font-semibold text-gray-950 dark:text-neutral-100">
                   Conversion
                 </h2>
               </div>
 
-              <p className="mt-1 text-sm text-gray-500">
+              <p className="mt-1 text-sm text-gray-500 dark:text-neutral-400">
                 How visitors move through the campaign.
               </p>
             </div>
@@ -496,35 +493,34 @@ export default function CampaignAnalyticsPage() {
           </section>
         </div>
 
-        {/* Recent activity */}
-        <section className="mt-6 rounded-2xl border border-gray-200 bg-white shadow-sm">
-          <div className="border-b border-gray-100 p-6">
-            <h2 className="text-lg font-semibold text-gray-950">
+        <section className="mt-6 rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
+          <div className="border-b border-gray-100 p-6 dark:border-neutral-800">
+            <h2 className="text-lg font-semibold text-gray-950 dark:text-neutral-100">
               Recent Activity
             </h2>
 
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-1 text-sm text-gray-500 dark:text-neutral-400">
               Latest interactions with this campaign.
             </p>
           </div>
 
           {activity.length === 0 ? (
             <div className="px-6 py-12 text-center">
-              <BarChart3 className="mx-auto h-8 w-8 text-gray-300" />
-              <p className="mt-3 text-sm text-gray-500">
+              <BarChart3 className="mx-auto h-8 w-8 text-gray-300 dark:text-neutral-600" />
+              <p className="mt-3 text-sm text-gray-500 dark:text-neutral-400">
                 Activity will appear here as people interact
                 with your campaign.
               </p>
             </div>
           ) : (
-            <div className="divide-y divide-gray-100">
+            <div className="divide-y divide-gray-100 dark:divide-neutral-800">
               {activity.map((item) => (
                 <div
                   key={item.activity_id}
                   className="flex flex-col gap-2 px-6 py-4 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-purple-50 text-[#7c3aed]">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-purple-50 text-[#7c3aed] dark:bg-violet-500/15 dark:text-violet-400">
                       {item.event_type === "view" && (
                         <Eye className="h-4 w-4" />
                       )}
@@ -543,12 +539,12 @@ export default function CampaignAnalyticsPage() {
                     </div>
 
                     <div>
-                      <p className="text-sm font-medium text-gray-900">
+                      <p className="text-sm font-medium text-gray-900 dark:text-neutral-100">
                         {EVENT_LABELS[item.event_type] ||
                           item.event_type}
                       </p>
 
-                      <p className="text-xs text-gray-500">
+                      <p className="text-xs text-gray-500 dark:text-neutral-400">
                         {SOURCE_LABELS[item.source] ||
                           item.source}
 
@@ -559,7 +555,7 @@ export default function CampaignAnalyticsPage() {
                     </div>
                   </div>
 
-                  <span className="text-xs text-gray-400">
+                  <span className="text-xs text-gray-400 dark:text-neutral-500">
                     {formatTime(item.created_at)}
                   </span>
                 </div>
@@ -582,14 +578,14 @@ function StatCard({
   value: number;
 }) {
   return (
-    <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-      <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-purple-50 text-[#7c3aed]">
+    <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
+      <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-purple-50 text-[#7c3aed] dark:bg-violet-500/15 dark:text-violet-400">
         {icon}
       </div>
 
-      <p className="text-sm text-gray-500">{label}</p>
+      <p className="text-sm text-gray-500 dark:text-neutral-400">{label}</p>
 
-      <p className="mt-1 text-2xl font-bold tracking-tight text-gray-950">
+      <p className="mt-1 text-2xl font-bold tracking-tight text-gray-950 dark:text-neutral-100">
         {formatNumber(value)}
       </p>
     </div>
@@ -608,16 +604,16 @@ function FunnelRow({
   return (
     <div>
       <div className="mb-2 flex items-center justify-between">
-        <span className="text-sm font-medium text-gray-700">
+        <span className="text-sm font-medium text-gray-700 dark:text-neutral-300">
           {label}
         </span>
 
-        <span className="text-sm font-semibold text-gray-950">
+        <span className="text-sm font-semibold text-gray-950 dark:text-neutral-100">
           {formatNumber(value)}
         </span>
       </div>
 
-      <div className="h-3 overflow-hidden rounded-full bg-gray-100">
+      <div className="h-3 overflow-hidden rounded-full bg-gray-100 dark:bg-neutral-800">
         <div
           className="h-full rounded-full bg-[#7c3aed]"
           style={{
@@ -637,9 +633,9 @@ function MetricBox({
   value: string;
 }) {
   return (
-    <div className="rounded-xl bg-gray-50 p-4">
-      <p className="text-xs text-gray-500">{label}</p>
-      <p className="mt-1 text-xl font-bold text-gray-950">
+    <div className="rounded-xl bg-gray-50 p-4 dark:bg-neutral-800/70">
+      <p className="text-xs text-gray-500 dark:text-neutral-400">{label}</p>
+      <p className="mt-1 text-xl font-bold text-gray-950 dark:text-neutral-100">
         {value}
       </p>
     </div>
