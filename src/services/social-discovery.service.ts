@@ -158,6 +158,35 @@ export async function updateSocialPrivacySettings(
     throw new Error(error?.message ?? "Failed to update social privacy settings.");
   }
 
+  if (input.allow_contact_discovery === true && process.env.CONTACT_MATCH_PEPPER?.trim()) {
+    const verifiedPhone = user.phone_confirmed_at && user.phone ? user.phone : null;
+    const identifiers: Database["public"]["Tables"]["user_contact_identifiers"]["Insert"][] = [];
+    const phoneHash = computePhoneHmac(verifiedPhone, DEFAULT_CONTACT_COUNTRY_CODE);
+    const emailHash = computeEmailHmac(user.email ?? null);
+    if (phoneHash) {
+      identifiers.push({
+        user_id: user.id,
+        identifier_type: "phone",
+        identifier_hash: phoneHash,
+      });
+    }
+    if (emailHash) {
+      identifiers.push({
+        user_id: user.id,
+        identifier_type: "email",
+        identifier_hash: emailHash,
+      });
+    }
+    if (identifiers.length > 0) {
+      await supabase
+        .from("user_contact_identifiers")
+        .upsert(identifiers, {
+          onConflict: "user_id,identifier_type,identifier_hash",
+          ignoreDuplicates: true,
+        });
+    }
+  }
+
   return mapPrivacyRow(data);
 }
 
@@ -179,8 +208,14 @@ export async function optInAndRegisterOwnContactIdentifiers(input: {
     throw new Error("Authentication required.");
   }
 
+  const effectivePhone =
+    input.phone !== undefined && input.phone !== null && input.phone.trim()
+      ? input.phone
+      : user.phone_confirmed_at && user.phone
+        ? user.phone
+        : null;
   const phoneHash = computePhoneHmac(
-    input.phone,
+    effectivePhone,
     input.defaultCountryCode ?? DEFAULT_CONTACT_COUNTRY_CODE
   );
   const effectiveEmail =
