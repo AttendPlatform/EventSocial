@@ -81,7 +81,7 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
   const range = resolveDateFilterRange(filters.dateFilter);
   const boundingBox = filters.nearMe && filters.userCoordinates ? calculateBoundingBox(filters.userCoordinates, 60) : null;
 
-  let eventQuery = supabase.from("events").select(EVENT_COLUMNS, { count: "exact" }).eq("status", "published").or(`start_at.gte.${now},and(start_at.lt.${now},end_at.gte.${now})`).order("start_at", { ascending: true });
+  let eventQuery = supabase.from("events").select(EVENT_COLUMNS, { count: "exact" }).eq("status", "published").or(`start_at.gte.${now},and(start_at.lt.${now},end_at.gte.${now})`).order(filters.sortBy === "popular" ? "participant_count" : "start_at", { ascending: filters.sortBy !== "popular" });
   if (filters.categoryId) eventQuery = eventQuery.eq("category_id", filters.categoryId);
   if (typeof filters.isOnline === "boolean") eventQuery = eventQuery.eq("is_online", filters.isOnline);
   if (filters.isFree) eventQuery = eventQuery.in("participation_model", ["free", "registration"]);
@@ -96,7 +96,7 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
   }
   if (range) eventQuery = eventQuery.gte("start_at", range.start).lte("start_at", range.end);
   const hostSearchResult = safeSearch
-    ? await supabase.from("profiles").select("id").or(`display_name.ilike.%${safeSearch}%,full_name.ilike.%${safeSearch}%,username.ilike.%${safeSearch}%`)
+    ? await supabase.from("profiles").select("id").or(`display_name.ilike.%${safeSearch}%,full_name.ilike.%${safeSearch}%,username.ilike.%${safeSearch}%`).limit(100)
     : null;
   if (hostSearchResult?.error) throw hostSearchResult.error;
   const matchingHostIds = (hostSearchResult?.data ?? []).map((profile) => profile.id);
