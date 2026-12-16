@@ -41,6 +41,7 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
     loadedKey: null, results: EMPTY_RESULTS, error: "",
   });
   const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState<"events" | "campaigns">("events");
   const [loadingEventsMore, setLoadingEventsMore] = useState(false);
   const [loadingCampaignsMore, setLoadingCampaignsMore] = useState(false);
   const results = fetchState.results;
@@ -67,7 +68,6 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
   useEffect(() => {
     if (urlSearch === null) return;
     let cancelled = false;
-    const isNewFilterSet = fetchState.loadedKey !== filtersKey;
     setLoading(true);
     if (eventOffset > 0) setLoadingEventsMore(true);
     if (campaignOffset > 0) setLoadingCampaignsMore(true);
@@ -136,11 +136,15 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
           <h1 className="font-serif text-[25px] font-bold tracking-tight sm:text-3xl">Discover<span className="text-violet-600">.</span></h1>
           <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400 sm:text-sm">Find events, experiences and campaigns worth being part of.</p>
         </header>
+        <nav aria-label="Discover sections" className="mb-4 flex border-b border-neutral-200 px-4 dark:border-neutral-800 sm:px-0">
+          <button type="button" onClick={() => setActiveTab("events")} className={activeTab === "events" ? "min-h-11 flex-1 border-b-[3px] border-violet-600 text-sm font-semibold text-violet-700" : "min-h-11 flex-1 border-b-[3px] border-transparent text-sm font-semibold text-neutral-500"}>Events</button>
+          <button type="button" onClick={() => setActiveTab("campaigns")} className={activeTab === "campaigns" ? "min-h-11 flex-1 border-b-[3px] border-violet-600 text-sm font-semibold text-violet-700" : "min-h-11 flex-1 border-b-[3px] border-transparent text-sm font-semibold text-neutral-500"}>Campaigns</button>
+        </nav>
         <div className="px-4 sm:px-0">
           <DiscoverFilterBar filters={filters} onFiltersChange={handleFiltersChange} categories={results.categories} isPending={loading} />
         </div>
 
-        {showPromotions && (
+        {showPromotions && activeTab === "events" && (
           <>
             <div className="mt-5"><PromotionalBannerSlot placement="discover" initialBanners={initialBanners} /></div>
             <div className="mt-5"><FeaturedEventsSection placement="discover" initialItems={initialFeaturedEvents} /></div>
@@ -149,7 +153,7 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
 
         {error && <div role="alert" className="mx-4 mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300 sm:mx-0">{error}</div>}
 
-        <section className="mt-6 px-4 sm:mt-8 sm:px-0" aria-busy={loading}>
+        {activeTab === "events" && <section className="mt-6 px-4 sm:mt-8 sm:px-0" aria-busy={loading}>
           <div className="mb-3 flex items-end justify-between gap-3">
             <div><h2 className="font-serif text-xl font-bold sm:text-2xl">{eventHeading}</h2><p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">Explore what’s coming up.</p></div>
             {!loading && results.events.length > 0 && <span className="text-xs text-neutral-500">{results.events.length}{results.eventsHasMore ? "+" : ""} events</span>}
@@ -165,9 +169,9 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
             ) : !loading ? (
               <div className="rounded-2xl border border-dashed border-neutral-200 bg-white px-6 py-10 text-center dark:border-neutral-800 dark:bg-neutral-900"><CalendarDays className="mx-auto h-7 w-7 text-neutral-300" /><h3 className="mt-3 text-sm font-semibold">No upcoming events found</h3><p className="mt-1 text-xs text-neutral-500">Try another search or adjust your filters.</p></div>
             ) : null}
-        </section>
+        </section>}
 
-        <section className="mt-8 px-4 sm:px-0 sm:mt-10" aria-busy={loading}>
+        {activeTab === "campaigns" && <section className="mt-6 px-4 sm:px-0 sm:mt-8" aria-busy={loading}>
           <div className="mb-3 flex items-end justify-between gap-3"><div><h2 className="font-serif text-xl font-bold sm:text-2xl">Campaigns you can join</h2><p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">Create a version, participate and share your story.</p></div>{!loading && results.campaigns.length > 0 && <span className="text-xs text-neutral-500">{results.campaigns.length}{results.campaignsHasMore ? "+" : ""} campaigns</span>}</div>
           {loading && results.campaigns.length === 0 ? <DiscoverCardSkeletons kind="campaign" count={3} /> :
             results.campaigns.length ? (
@@ -180,8 +184,8 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
             ) : !loading ? (
               <div className="rounded-2xl border border-dashed border-neutral-200 bg-white px-6 py-10 text-center dark:border-neutral-800 dark:bg-neutral-900"><ImageIcon className="mx-auto h-7 w-7 text-neutral-300" /><h3 className="mt-3 text-sm font-semibold">No campaigns to show</h3><p className="mt-1 text-xs text-neutral-500">Published campaigns connected to events will appear here.</p></div>
             ) : null}
-        </section>
-        {!loading && results.events.length === 0 && results.campaigns.length === 0 && hasFilters && <div className="mt-7 px-4 text-center sm:px-0"><button type="button" onClick={clearFilters} className="rounded-full bg-neutral-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-neutral-700 dark:bg-white dark:text-neutral-900"> <Search className="mr-2 inline h-4 w-4" />Clear all filters</button></div>}
+        </section>}
+        {!loading && ((activeTab === "events" && results.events.length === 0) || (activeTab === "campaigns" && results.campaigns.length === 0)) && hasFilters && <div className="mt-7 px-4 text-center sm:px-0"><button type="button" onClick={clearFilters} className="rounded-full bg-neutral-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-neutral-700 dark:bg-white dark:text-neutral-900"> <Search className="mr-2 inline h-4 w-4" />Clear all filters</button></div>}
       </div>
     </main>
   );
