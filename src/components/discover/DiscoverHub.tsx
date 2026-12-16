@@ -98,10 +98,14 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
         };
       });
     }).catch((cause: unknown) => {
-      if (!cancelled) setFetchState((previous) => ({
-        ...previous, loadedKey: filtersKey,
-        error: cause instanceof Error ? cause.message : "Unable to load Discover data.",
-      }));
+      if (!cancelled) {
+        if (eventOffset > 0) setEventOffset(Math.max(0, eventOffset - PAGE_EVENTS));
+        if (campaignOffset > 0) setCampaignOffset(Math.max(0, campaignOffset - PAGE_CAMPAIGNS));
+        setFetchState((previous) => ({
+          ...previous, loadedKey: filtersKey,
+          error: cause instanceof Error ? cause.message : "Unable to load Discover data.",
+        }));
+      }
     }).finally(() => {
       if (!cancelled) { setLoading(false); setLoadingEventsMore(false); setLoadingCampaignsMore(false); }
     });
@@ -188,7 +192,7 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
               <div className="rounded-2xl border border-dashed border-neutral-200 bg-white px-6 py-10 text-center dark:border-neutral-800 dark:bg-neutral-900"><ImageIcon className="mx-auto h-7 w-7 text-neutral-300" /><h3 className="mt-3 text-sm font-semibold">No campaigns to show</h3><p className="mt-1 text-xs text-neutral-500">Published campaigns connected to events will appear here.</p></div>
             ) : null}
         </section>}
-        {!loading && ((activeTab === "events" && results.events.length === 0) || (activeTab === "campaigns" && results.campaigns.length === 0)) && hasFilters && <div className="mt-7 px-4 text-center sm:px-0"><button type="button" onClick={clearFilters} className="rounded-full bg-neutral-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-neutral-700 dark:bg-white dark:text-neutral-900"> <Search className="mr-2 inline h-4 w-4" />Clear all filters</button></div>}
+        {!loading && results.events.length === 0 && results.campaigns.length === 0 && hasFilters && <div className="mt-7 px-4 text-center sm:px-0"><button type="button" onClick={clearFilters} className="rounded-full bg-neutral-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-neutral-700 dark:bg-white dark:text-neutral-900"> <Search className="mr-2 inline h-4 w-4" />Clear all filters</button></div>}
       </div>
     </main>
   );
