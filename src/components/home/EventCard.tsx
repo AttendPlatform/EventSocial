@@ -23,8 +23,10 @@ export function EventCard({
   friendsAttending?: FriendAttendingSummary[];
 }) {
   const category = "category" in event && event.category ? event.category : getCategory(event as Event);
-  const eventEndTime = new Date(event.end_at || event.start_at).getTime();
-  const canAttend = event.status === "published" && Number.isFinite(eventEndTime) && eventEndTime > Date.now();
+  const eventStatus = "status" in event ? event.status : "published";
+  const eventEndAt = "end_at" in event ? event.end_at : null;
+  const eventEndTime = new Date(eventEndAt || event.start_at || "").getTime();
+  const canAttend = eventStatus === "published" && Number.isFinite(eventEndTime) && eventEndTime > Date.now();
 
   const formattedDate = event.start_at
     ? (() => {
