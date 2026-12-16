@@ -33,16 +33,16 @@ const EVENT_COLUMNS = `
   participation_model
 `;
 const includesQuery = (value: string | null | undefined, query: string) => Boolean(value?.toLocaleLowerCase().includes(query));
-function matchesLocationFilter(city: string | null | undefined, state: string | null | undefined, location: string) {
+function matchesLocationFilter(city: string | null | undefined, state: string | null | undefined, venue: string | null | undefined, address: string | null | undefined, location: string) {
   const normalized = location.trim().toLowerCase();
   if (normalized === "fct (abuja)" || normalized === "abuja") return matchesCity(city, "Abuja") || matchesCity(state, "FCT") || matchesCity(state, "Federal Capital Territory") || matchesCity(state, "Abuja");
-  return matchesCity(city, location) || matchesCity(state, location);
+  return matchesCity(city, location) || matchesCity(state, location) || matchesCity(venue, location) || matchesCity(address, location);
 }
 function matchesEvent(event: DiscoverEvent, filters: DiscoverFilters, search: string, range: { start: string; end: string } | null, boundingBox?: BoundingBox | null) {
   if (filters.categoryId && event.category_id !== filters.categoryId) return false;
   if (typeof filters.isOnline === "boolean" && event.is_online !== filters.isOnline) return false;
   if (filters.isFree && event.participation_model !== "free" && event.participation_model !== "registration") return false;
-  if (filters.city && !matchesLocationFilter(event.city, event.state, filters.city)) return false;
+  if (filters.city && !matchesLocationFilter(event.city, event.state, event.venue_name, event.address, filters.city)) return false;
   if (boundingBox && (event.latitude == null || event.longitude == null || !isWithinBoundingBox({ latitude: event.latitude, longitude: event.longitude }, boundingBox))) return false;
   if (range) { const time = new Date(event.start_at).getTime(); if (!Number.isFinite(time) || time < new Date(range.start).getTime() || time > new Date(range.end).getTime()) return false; }
   return !search || [event.title, event.description, event.venue_name, event.address, event.city, event.state, event.organizerName, event.category?.name].some((value) => includesQuery(value, search));
@@ -73,13 +73,22 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
   const range = resolveDateFilterRange(filters.dateFilter);
   const boundingBox = filters.nearMe && filters.userCoordinates ? calculateBoundingBox(filters.userCoordinates, 60) : null;
 
-  let eventQuery = supabase.from("events").select(EVENT_COLUMNS, { count: "exact" }).eq("status", "published").gte("start_at", now).order("start_at", { ascending: true });
+  let eventQuery = supabase.from("events").select(EVENT_COLUMNS, { count: "exact" }).eq("status", "published").or(`start_at.gte.${now},and(start_at.lt.${now},end_at.gte.${now})`).order("start_at", { ascending: true });
   if (filters.categoryId) eventQuery = eventQuery.eq("category_id", filters.categoryId);
   if (typeof filters.isOnline === "boolean") eventQuery = eventQuery.eq("is_online", filters.isOnline);
   if (filters.isFree) eventQuery = eventQuery.in("participation_model", ["free", "registration"]);
-  if (filters.city) { const city = filters.city.replace(/[,%()]/g, " ").trim(); eventQuery = eventQuery.or(`city.ilike.%${city}%,state.ilike.%${city}%`); }
+  if (filters.city) { const city = filters.city.replace(/[,%()]/g, " ").trim(); eventQuery = eventQuery.or(`city.ilike.%${city}%,state.ilike.%${city}%,venue_name.ilike.%${city}%,address.ilike.%${city}%`); }
   if (range) eventQuery = eventQuery.gte("start_at", range.start).lte("start_at", range.end);
-  if (safeSearch) eventQuery = eventQuery.or(`title.ilike.%${safeSearch}%,description.ilike.%${safeSearch}%,venue_name.ilike.%${safeSearch}%,address.ilike.%${safeSearch}%,city.ilike.%${safeSearch}%,state.ilike.%${safeSearch}%`);
+  const hostSearchResult = safeSearch
+    ? await supabase.from("profiles").select("id").or(`display_name.ilike.%${safeSearch}%,full_name.ilike.%${safeSearch}%,username.ilike.%${safeSearch}%`)
+    : null;
+  if (hostSearchResult?.error) throw hostSearchResult.error;
+  const matchingHostIds = (hostSearchResult?.data ?? []).map((profile) => profile.id);
+  if (safeSearch) {
+    const searchTerms = [`title.ilike.%${safeSearch}%`, `description.ilike.%${safeSearch}%`, `venue_name.ilike.%${safeSearch}%`, `address.ilike.%${safeSearch}%`, `city.ilike.%${safeSearch}%`, `state.ilike.%${safeSearch}%`];
+    if (matchingHostIds.length) searchTerms.push(`creator_id.in.(${matchingHostIds.join(",")})`);
+    eventQuery = eventQuery.or(searchTerms.join(","));
+  }
 
   const [categoryResult, eventResult, campaignResult] = await Promise.all([
     supabase.from("event_categories").select("id, name, slug, icon").order("name"),
