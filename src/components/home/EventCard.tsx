@@ -23,6 +23,8 @@ export function EventCard({
   friendsAttending?: FriendAttendingSummary[];
 }) {
   const category = "category" in event && event.category ? event.category : getCategory(event as Event);
+  const eventEndTime = new Date(event.end_at || event.start_at).getTime();
+  const canAttend = event.status !== "completed" && Number.isFinite(eventEndTime) && eventEndTime > Date.now();
 
   const formattedDate = event.start_at
     ? (() => {
@@ -128,12 +130,18 @@ export function EventCard({
           />
         </div>
 
-        <Link
-          href={`/events/${event.id}`}
-          className="shrink-0 rounded-full bg-violet-600 px-2.5 sm:px-3 py-1 text-[10px] sm:text-[11px] font-semibold text-white shadow-sm transition hover:bg-violet-700"
-        >
-          Attend
-        </Link>
+        {canAttend ? (
+          <Link
+            href={`/events/${event.id}`}
+            className="shrink-0 rounded-full bg-violet-600 px-2.5 sm:px-3 py-1 text-[10px] sm:text-[11px] font-semibold text-white shadow-sm transition hover:bg-violet-700"
+          >
+            Attend
+          </Link>
+        ) : (
+          <span className="shrink-0 rounded-full bg-neutral-100 px-2.5 py-1 text-[10px] font-semibold text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400">
+            Event ended
+          </span>
+        )}
       </div>
     </article>
   );
