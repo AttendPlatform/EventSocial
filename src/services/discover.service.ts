@@ -33,6 +33,13 @@ const EVENT_COLUMNS = `
   participation_model
 `;
 const includesQuery = (value: string | null | undefined, query: string) => Boolean(value?.toLocaleLowerCase().includes(query));
+function normalizedLocationTerms(location: string): string[] {
+  const normalized = location.trim().toLowerCase();
+  if (normalized === "abuja" || normalized === "fct (abuja)") {
+    return ["city.ilike.%Abuja%", "state.ilike.%FCT%", "state.ilike.%Federal Capital Territory%", "state.ilike.%Abuja%"];
+  }
+  return [`city.ilike.%${location}%`, `state.ilike.%${location}%`];
+}
 function matchesLocationFilter(city: string | null | undefined, state: string | null | undefined, venue: string | null | undefined, address: string | null | undefined, location: string) {
   const normalized = location.trim().toLowerCase();
   if (normalized === "fct (abuja)" || normalized === "abuja") return matchesCity(city, "Abuja") || matchesCity(state, "FCT") || matchesCity(state, "Federal Capital Territory") || matchesCity(state, "Abuja");
@@ -78,7 +85,15 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
   if (filters.categoryId) eventQuery = eventQuery.eq("category_id", filters.categoryId);
   if (typeof filters.isOnline === "boolean") eventQuery = eventQuery.eq("is_online", filters.isOnline);
   if (filters.isFree) eventQuery = eventQuery.in("participation_model", ["free", "registration"]);
-  if (filters.city) { const city = filters.city.replace(/[,%()]/g, " ").trim(); eventQuery = eventQuery.or(`city.ilike.%${city}%,state.ilike.%${city}%,venue_name.ilike.%${city}%,address.ilike.%${city}%`); }
+  if (filters.city) {
+    const city = filters.city.replace(/[,%()]/g, " ").trim();
+    const locationTerms = normalizedLocationTerms(city);
+    eventQuery = eventQuery.or([...locationTerms, `venue_name.ilike.%${city}%`, `address.ilike.%${city}%`].join(","));
+  }
+  if (boundingBox) {
+    eventQuery = eventQuery.gte("latitude", boundingBox.minLat).lte("latitude", boundingBox.maxLat)
+      .gte("longitude", boundingBox.minLng).lte("longitude", boundingBox.maxLng);
+  }
   if (range) eventQuery = eventQuery.gte("start_at", range.start).lte("start_at", range.end);
   const hostSearchResult = safeSearch
     ? await supabase.from("profiles").select("id").or(`display_name.ilike.%${safeSearch}%,full_name.ilike.%${safeSearch}%,username.ilike.%${safeSearch}%`)
@@ -129,7 +144,7 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
     const ended = new Date(parent.end_at || parent.start_at).getTime() < Date.now();
     const campaignFilters = ended ? { ...filters, dateFilter: "all" as const, nearMe: false, userCoordinates: undefined } : filters;
     if (!matchesEvent(parent, { ...campaignFilters, search: undefined }, "", null, ended ? null : boundingBox)) return [];
-    if (search && ![campaign.title, campaign.description, parent.title, parent.description, parent.venue_name, parent.address, parent.city, parent.state, parent.organizerName, parent.category?.name].some((value) => includesQuery(value, search))) return [];
+    if (search && ![campaign.title, campaign.description, parent.title, parent.description, parent.venue_name, parent.address, parent.city, parent.state, parent.organizerName, profileNameMap.get(campaign.creator_id ?? "") ?? null, parent.category?.name].some((value) => includesQuery(value, search))) return [];
     return [{ ...campaign, event: { ...parent, category: parent.category }, template: templateMap.get(campaign.id) ?? null } as DiscoverCampaign];
   });
 
