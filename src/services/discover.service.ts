@@ -143,7 +143,7 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
     if (!parent) return [];
     const ended = new Date(parent.end_at || parent.start_at).getTime() < Date.now();
     const campaignFilters = ended ? { ...filters, dateFilter: "all" as const, nearMe: false, userCoordinates: undefined } : filters;
-    if (!matchesEvent(parent, { ...campaignFilters, search: undefined }, "", null, ended ? null : boundingBox)) return [];
+    if (!matchesEvent(parent, { ...campaignFilters, search: undefined }, "", ended ? null : range, ended ? null : boundingBox)) return [];
     if (search && ![campaign.title, campaign.description, parent.title, parent.description, parent.venue_name, parent.address, parent.city, parent.state, parent.organizerName, profileNameMap.get(campaign.creator_id ?? "") ?? null, parent.category?.name].some((value) => includesQuery(value, search))) return [];
     return [{ ...campaign, event: { ...parent, category: parent.category }, template: templateMap.get(campaign.id) ?? null } as DiscoverCampaign];
   });
