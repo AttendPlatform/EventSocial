@@ -141,7 +141,7 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
           <button type="button" onClick={() => setActiveTab("campaigns")} className={activeTab === "campaigns" ? "min-h-11 flex-1 border-b-[3px] border-violet-600 text-sm font-semibold text-violet-700" : "min-h-11 flex-1 border-b-[3px] border-transparent text-sm font-semibold text-neutral-500"}>Campaigns</button>
         </nav>
         <div className="px-4 sm:px-0">
-          <DiscoverFilterBar filters={filters} onFiltersChange={handleFiltersChange} categories={results.categories} isPending={loading} />
+          <DiscoverFilterBar filters={filters} onFiltersChange={handleFiltersChange} categories={results.categories} isPending={loading} searchPlaceholder={activeTab === "campaigns" ? "Search campaigns, events, hosts" : "Search events, hosts, places"} />
         </div>
 
         {showPromotions && activeTab === "events" && (
