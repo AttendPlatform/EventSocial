@@ -36,7 +36,8 @@ const includesQuery = (value: string | null | undefined, query: string) => Boole
 function matchesLocationFilter(city: string | null | undefined, state: string | null | undefined, venue: string | null | undefined, address: string | null | undefined, location: string) {
   const normalized = location.trim().toLowerCase();
   if (normalized === "fct (abuja)" || normalized === "abuja") return matchesCity(city, "Abuja") || matchesCity(state, "FCT") || matchesCity(state, "Federal Capital Territory") || matchesCity(state, "Abuja");
-  return matchesCity(city, location) || matchesCity(state, location) || matchesCity(venue, location) || matchesCity(address, location);
+  const query = location.trim().toLocaleLowerCase();
+  return matchesCity(city, location) || matchesCity(state, location) || Boolean(venue?.toLocaleLowerCase().includes(query)) || Boolean(address?.toLocaleLowerCase().includes(query));
 }
 function matchesEvent(event: DiscoverEvent, filters: DiscoverFilters, search: string, range: { start: string; end: string } | null, boundingBox?: BoundingBox | null) {
   if (filters.categoryId && event.category_id !== filters.categoryId) return false;
@@ -103,7 +104,7 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
   const categoryMap = new Map(categories.map((category) => [category.id, category]));
   const rawEvents = (eventResult.data ?? []) as unknown as Omit<DiscoverEvent, "category" | "organizerName">[];
   const rawCampaigns = campaignResult.data ?? [];
-  const creatorIds = [...new Set(rawEvents.map((event) => event.creator_id))];
+  const creatorIds = [...new Set([...rawEvents.map((event) => event.creator_id), ...rawCampaigns.map((campaign) => campaign.creator_id).filter((id): id is string => Boolean(id))])];
   const parentEventIds = [...new Set(rawCampaigns.map((campaign) => campaign.event_id).filter((id): id is string => Boolean(id)))];
   const campaignIds = rawCampaigns.map((campaign) => campaign.id);
   const [profilesResult, parentEventsResult, templatesResult] = await Promise.all([
