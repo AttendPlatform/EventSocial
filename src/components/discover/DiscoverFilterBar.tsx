@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CalendarDays, ChevronDown, LoaderCircle, MapPin, Search, Tag, X } from "lucide-react";
+import { CalendarDays, ChevronDown, LoaderCircle, MapPin, Search, Tag, X, Crosshair } from "lucide-react";
 import {
   DATE_FILTER_OPTIONS, NIGERIAN_DISCOVER_CITIES, NIGERIAN_STATES,
   type DateFilterOption, type DiscoverCategoryItem, type DiscoverFilters,
@@ -16,6 +16,8 @@ interface DiscoverFilterBarProps {
 export function DiscoverFilterBar({ filters, onFiltersChange, categories, isPending = false }: DiscoverFilterBarProps) {
   const [search, setSearch] = useState(filters.search ?? "");
   const [locationError, setLocationError] = useState("");
+  const [locationOpen, setLocationOpen] = useState(false);
+  const [locationSearch, setLocationSearch] = useState("");
   const [locating, setLocating] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const filtersRef = useRef(filters);
@@ -37,12 +39,14 @@ export function DiscoverFilterBar({ filters, onFiltersChange, categories, isPend
 
   function changeLocation(value: string) {
     setLocationError("");
+    if (value !== "near_me") setLocationOpen(false);
     if (value === "near_me") {
       if (!navigator.geolocation) { setLocationError("Location is not available in this browser."); return; }
       setLocating(true);
       navigator.geolocation.getCurrentPosition(({ coords }) => {
         onFiltersChange({ ...filters, city: undefined, isOnline: undefined, nearMe: true, sortBy: "nearest", userCoordinates: { latitude: coords.latitude, longitude: coords.longitude } });
         setLocating(false);
+        setLocationOpen(false);
       }, () => {
         setLocationError("Location permission was denied. Choose a city or all locations instead.");
         setLocating(false);
@@ -81,15 +85,10 @@ export function DiscoverFilterBar({ filters, onFiltersChange, categories, isPend
       </form>
 
       <div className="flex items-center gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <label className="relative inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-violet-200 bg-violet-50 px-3 text-xs font-semibold text-violet-800 dark:border-violet-900 dark:bg-violet-950/40 dark:text-violet-200">
+        <button type="button" onClick={() => setLocationOpen(true)} className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-violet-200 bg-violet-50 px-3 text-xs font-semibold text-violet-800 dark:border-violet-900 dark:bg-violet-950/40 dark:text-violet-200">
           {locating ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <MapPin className="h-3.5 w-3.5" />}
           <span>{locationLabel}</span><ChevronDown className="h-3 w-3" />
-          <select aria-label="Choose event location" value={locationValue} onChange={(event) => changeLocation(event.target.value)} className="absolute inset-0 h-full w-full cursor-pointer opacity-0">
-            <option value="all">All locations</option><option value="near_me">Near me</option><option value="online">Online events</option>
-            <optgroup label="States and FCT">{NIGERIAN_STATES.map((state) => <option key={state} value={state}>{state}</option>)}</optgroup>
-            <optgroup label="Cities">{NIGERIAN_DISCOVER_CITIES.map((city) => <option key={city} value={city}>{city}</option>)}</optgroup>
-          </select>
-        </label>
+        </button>
         <label className="relative inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-neutral-200 bg-white px-3 text-xs font-medium text-neutral-700 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200">
           <CalendarDays className="h-3.5 w-3.5 text-neutral-500" /><span>{dateLabel}</span><ChevronDown className="h-3 w-3 text-neutral-400" />
           <select aria-label="Choose event date" value={filters.dateFilter ?? "all"} onChange={(event) => onFiltersChange({ ...filters, dateFilter: event.target.value as DateFilterOption })} className="absolute inset-0 h-full w-full cursor-pointer opacity-0">
@@ -101,6 +100,32 @@ export function DiscoverFilterBar({ filters, onFiltersChange, categories, isPend
           <span className={`relative h-4 w-7 rounded-full transition ${filters.isFree ? "bg-white/35" : "bg-neutral-200 dark:bg-neutral-700"}`}><span className={`absolute top-0.5 h-3 w-3 rounded-full bg-white transition ${filters.isFree ? "left-3.5" : "left-0.5"}`} /></span>Free
         </button>
       </div>
+      {locationOpen && (
+        <div className="fixed inset-0 z-[100] flex items-end justify-center bg-neutral-950/45 p-0 backdrop-blur-[2px] sm:items-center sm:p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) setLocationOpen(false); }}>
+          <section role="dialog" aria-modal="true" aria-labelledby="discover-location-title" className="max-h-[88vh] w-full max-w-lg overflow-hidden rounded-t-3xl bg-white shadow-2xl dark:bg-neutral-900 sm:rounded-3xl">
+            <div className="flex items-start justify-between border-b border-neutral-100 px-5 py-4 dark:border-neutral-800">
+              <div><h2 id="discover-location-title" className="text-lg font-bold text-neutral-900 dark:text-neutral-100">Choose location</h2><p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">Find events in your preferred location.</p></div>
+              <button type="button" onClick={() => setLocationOpen(false)} aria-label="Close location selector" className="rounded-full p-2 text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800"><X className="h-5 w-5" /></button>
+            </div>
+            <div className="max-h-[calc(88vh-76px)] space-y-4 overflow-y-auto p-5">
+              <button type="button" onClick={() => changeLocation("near_me")} className="flex w-full items-center gap-3 rounded-2xl border border-violet-200 bg-violet-50 p-4 text-left dark:border-violet-900 dark:bg-violet-950/30">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-violet-100 text-violet-700 dark:bg-violet-900 dark:text-violet-200"><Crosshair className="h-5 w-5" /></span>
+                <span className="min-w-0 flex-1"><span className="block text-sm font-bold text-neutral-900 dark:text-neutral-100">Near me</span><span className="mt-0.5 block text-xs text-neutral-500 dark:text-neutral-400">Use your current location</span></span>
+                {filters.nearMe && <span className="h-3 w-3 rounded-full bg-violet-600 ring-4 ring-violet-100 dark:ring-violet-900" /> }
+              </button>
+              <label className="flex h-11 items-center gap-2 rounded-xl border border-neutral-200 px-3 dark:border-neutral-700"><Search className="h-4 w-4 text-neutral-400" /><input value={locationSearch} onChange={(event) => setLocationSearch(event.target.value)} placeholder="Search city or state" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-neutral-400" /><button type="button" onClick={() => setLocationSearch("")} aria-label="Clear location search" className="text-neutral-400"><X className="h-4 w-4" /></button></label>
+              <div><h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-neutral-500">Popular locations</h3><div className="divide-y divide-neutral-100 dark:divide-neutral-800">
+                {["Lagos", "Abuja", "Port Harcourt", "Owerri", "Enugu"].filter((city) => city.toLowerCase().includes(locationSearch.trim().toLowerCase())).map((city) => <button key={city} type="button" onClick={() => changeLocation(city)} className="flex min-h-12 w-full items-center gap-3 text-left text-sm font-medium text-neutral-800 hover:text-violet-700 dark:text-neutral-200"><MapPin className="h-4 w-4 text-violet-600" />{city}</button>)}
+              </div></div>
+              <div><h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-neutral-500">All locations</h3><div className="grid grid-cols-2 gap-2">
+                <button type="button" onClick={() => changeLocation("all")} className="rounded-xl border border-neutral-200 px-3 py-3 text-left text-sm font-medium dark:border-neutral-700">All locations</button>
+                <button type="button" onClick={() => changeLocation("online")} className="rounded-xl border border-neutral-200 px-3 py-3 text-left text-sm font-medium dark:border-neutral-700">Online events</button>
+                {[...NIGERIAN_DISCOVER_CITIES, ...NIGERIAN_STATES].filter((value) => value.toLowerCase().includes(locationSearch.trim().toLowerCase())).map((value) => <button key={value} type="button" onClick={() => changeLocation(value)} className="rounded-xl border border-neutral-200 px-3 py-3 text-left text-sm font-medium hover:border-violet-300 dark:border-neutral-700">{value}</button>)}
+              </div></div>
+            </div>
+          </section>
+        </div>
+      )}
       {locationError && <p role="status" className="text-xs text-amber-700 dark:text-amber-300">{locationError}</p>}
 
       <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:px-0" aria-label="Filter events by category">
