@@ -51,7 +51,7 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
   const fetchedSocialRef = useRef<{ userId: string | null; ids: Set<string> }>({ userId: null, ids: new Set() });
 
   useEffect(() => {
-    const handlePopState = () => { setFiltersOverride(null); setEventOffset(0); setCampaignOffset(0); setFetchState({ loadedKey: null, results: EMPTY_RESULTS, error: "" }); };
+    const handlePopState = () => { setFiltersOverride(null); setEventOffset(0); setCampaignOffset(0); setLoadingEventsMore(false); setLoadingCampaignsMore(false); setFetchState({ loadedKey: null, results: EMPTY_RESULTS, error: "" }); };
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
@@ -59,6 +59,8 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
   const handleFiltersChange = useCallback((nextFilters: DiscoverFilters) => {
     setEventOffset(0);
     setCampaignOffset(0);
+    setLoadingEventsMore(false);
+    setLoadingCampaignsMore(false);
     setFetchState({ loadedKey: null, results: EMPTY_RESULTS, error: "" });
     setFiltersOverride(nextFilters);
     const params = serializeDiscoverFiltersToSearchParams(nextFilters);
