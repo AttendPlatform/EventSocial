@@ -51,7 +51,7 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
   const fetchedSocialRef = useRef<{ userId: string | null; ids: Set<string> }>({ userId: null, ids: new Set() });
 
   useEffect(() => {
-    const handlePopState = () => { setFiltersOverride(null); setEventOffset(0); setCampaignOffset(0); };
+    const handlePopState = () => { setFiltersOverride(null); setEventOffset(0); setCampaignOffset(0); setFetchState({ loadedKey: null, results: EMPTY_RESULTS, error: "" }); };
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
@@ -59,6 +59,7 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
   const handleFiltersChange = useCallback((nextFilters: DiscoverFilters) => {
     setEventOffset(0);
     setCampaignOffset(0);
+    setFetchState({ loadedKey: null, results: EMPTY_RESULTS, error: "" });
     setFiltersOverride(nextFilters);
     const params = serializeDiscoverFiltersToSearchParams(nextFilters);
     const query = params.toString();
@@ -164,7 +165,7 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
                   {results.events.map((event) => <EventCard key={event.id} event={event} friendsAttending={visibleSocialAttendance?.[event.id]} />)}
                 </div>
-                {results.eventsHasMore && <div className="mt-5 flex justify-center"><button type="button" disabled={loadingEventsMore} onClick={() => setEventOffset((value) => value + PAGE_EVENTS)} className="inline-flex h-10 items-center gap-2 rounded-full border border-neutral-200 bg-white px-5 text-sm font-semibold text-neutral-800 shadow-sm transition hover:border-violet-300 hover:text-violet-700 disabled:opacity-60 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100">{loadingEventsMore && <LoaderCircle className="h-4 w-4 animate-spin" />}Load more events</button></div>}
+                {results.eventsHasMore && <div className="mt-5 flex justify-center"><button type="button" disabled={loading} onClick={() => setEventOffset((value) => value + PAGE_EVENTS)} className="inline-flex h-10 items-center gap-2 rounded-full border border-neutral-200 bg-white px-5 text-sm font-semibold text-neutral-800 shadow-sm transition hover:border-violet-300 hover:text-violet-700 disabled:opacity-60 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100">{loadingEventsMore && <LoaderCircle className="h-4 w-4 animate-spin" />}Load more events</button></div>}
               </>
             ) : !loading ? (
               <div className="rounded-2xl border border-dashed border-neutral-200 bg-white px-6 py-10 text-center dark:border-neutral-800 dark:bg-neutral-900"><CalendarDays className="mx-auto h-7 w-7 text-neutral-300" /><h3 className="mt-3 text-sm font-semibold">No upcoming events found</h3><p className="mt-1 text-xs text-neutral-500">Try another search or adjust your filters.</p></div>
@@ -179,7 +180,7 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
                 <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
                   {results.campaigns.map((campaign) => <div key={campaign.id} className="w-[min(86vw,360px)] shrink-0 snap-start sm:w-auto"><CampaignCard campaign={campaign} layout="vertical" ctaVariant="participate" /></div>)}
                 </div>
-                {results.campaignsHasMore && <div className="mt-2 flex justify-center"><button type="button" disabled={loadingCampaignsMore} onClick={() => setCampaignOffset((value) => value + PAGE_CAMPAIGNS)} className="inline-flex h-10 items-center gap-2 rounded-full border border-neutral-200 bg-white px-5 text-sm font-semibold text-neutral-800 shadow-sm transition hover:border-violet-300 hover:text-violet-700 disabled:opacity-60 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100">{loadingCampaignsMore && <LoaderCircle className="h-4 w-4 animate-spin" />}Load more campaigns</button></div>}
+                {results.campaignsHasMore && <div className="mt-2 flex justify-center"><button type="button" disabled={loading} onClick={() => setCampaignOffset((value) => value + PAGE_CAMPAIGNS)} className="inline-flex h-10 items-center gap-2 rounded-full border border-neutral-200 bg-white px-5 text-sm font-semibold text-neutral-800 shadow-sm transition hover:border-violet-300 hover:text-violet-700 disabled:opacity-60 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100">{loadingCampaignsMore && <LoaderCircle className="h-4 w-4 animate-spin" />}Load more campaigns</button></div>}
               </>
             ) : !loading ? (
               <div className="rounded-2xl border border-dashed border-neutral-200 bg-white px-6 py-10 text-center dark:border-neutral-800 dark:bg-neutral-900"><ImageIcon className="mx-auto h-7 w-7 text-neutral-300" /><h3 className="mt-3 text-sm font-semibold">No campaigns to show</h3><p className="mt-1 text-xs text-neutral-500">Published campaigns connected to events will appear here.</p></div>
