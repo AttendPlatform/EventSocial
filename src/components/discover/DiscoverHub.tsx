@@ -137,7 +137,7 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
   const showPromotions = !hasFilters;
 
   return (
-    <main className="min-h-screen bg-[#faf9f7] pb-24 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100 md:pb-16">
+    <div className="min-h-screen bg-[#faf9f7] pb-24 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100 md:pb-16">
       <div className="mx-auto max-w-7xl px-0 py-3 sm:px-5 sm:py-5 lg:px-8">
         <header className="mb-3 px-4 sm:px-0">
           <h1 className="font-serif text-[25px] font-bold tracking-tight sm:text-3xl">Discover<span className="text-violet-600">.</span></h1>
@@ -194,6 +194,6 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
         </section>}
         {!loading && results.events.length === 0 && results.campaigns.length === 0 && hasFilters && <div className="mt-7 px-4 text-center sm:px-0"><button type="button" onClick={clearFilters} className="rounded-full bg-neutral-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-neutral-700 dark:bg-white dark:text-neutral-900"> <Search className="mr-2 inline h-4 w-4" />Clear all filters</button></div>}
       </div>
-    </main>
+    </div>
   );
 }
