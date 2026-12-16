@@ -24,7 +24,7 @@ export function EventCard({
 }) {
   const category = "category" in event && event.category ? event.category : getCategory(event as Event);
   const eventEndTime = new Date(event.end_at || event.start_at).getTime();
-  const canAttend = event.status !== "completed" && Number.isFinite(eventEndTime) && eventEndTime > Date.now();
+  const canAttend = event.status === "published" && Number.isFinite(eventEndTime) && eventEndTime > Date.now();
 
   const formattedDate = event.start_at
     ? (() => {
