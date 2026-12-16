@@ -12,8 +12,9 @@ interface DiscoverFilterBarProps {
   onFiltersChange: (filters: DiscoverFilters) => void;
   categories: DiscoverCategoryItem[];
   isPending?: boolean;
+  searchPlaceholder?: string;
 }
-export function DiscoverFilterBar({ filters, onFiltersChange, categories, isPending = false }: DiscoverFilterBarProps) {
+export function DiscoverFilterBar({ filters, onFiltersChange, categories, isPending = false, searchPlaceholder = "Search events, hosts, places" }: DiscoverFilterBarProps) {
   const [search, setSearch] = useState(filters.search ?? "");
   const [locationError, setLocationError] = useState("");
   const [locationOpen, setLocationOpen] = useState(false);
@@ -33,9 +34,8 @@ export function DiscoverFilterBar({ filters, onFiltersChange, categories, isPend
     return () => window.clearTimeout(timer);
   }, [search, onFiltersChange]);
 
-  const locationValue = filters.nearMe ? "near_me" : filters.isOnline ? "online" : filters.city || "all";
   const locationLabel = filters.nearMe ? "Near me" : filters.isOnline ? "Online" : filters.city || "All locations";
-  const dateLabel = DATE_FILTER_OPTIONS.find((option) => option.value === (filters.dateFilter ?? "all"))?.label ?? "Any date";
+  const dateLabel = !filters.dateFilter || filters.dateFilter === "all" ? "Any date" : DATE_FILTER_OPTIONS.find((option) => option.value === filters.dateFilter)?.label ?? "Any date";
 
   function changeLocation(value: string) {
     setLocationError("");
@@ -78,7 +78,7 @@ export function DiscoverFilterBar({ filters, onFiltersChange, categories, isPend
           <span className="sr-only">Search events, campaigns, hosts and places</span>
           <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
           <input ref={inputRef} type="search" enterKeyHint="search" value={search} onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search events, hosts, places" className="h-12 w-full rounded-full border border-neutral-200 bg-white pl-11 pr-11 text-sm shadow-sm outline-none transition placeholder:text-neutral-400 focus:border-violet-500 focus:ring-2 focus:ring-violet-100 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:focus:ring-violet-950" />
+            placeholder={searchPlaceholder} className="h-12 w-full rounded-full border border-neutral-200 bg-white pl-11 pr-11 text-sm shadow-sm outline-none transition placeholder:text-neutral-400 focus:border-violet-500 focus:ring-2 focus:ring-violet-100 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:focus:ring-violet-950" />
           {search ? <button type="button" aria-label="Clear search" onClick={() => setSearch("")} className="absolute right-4 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-700"><X className="h-4 w-4" /></button> :
             isPending ? <LoaderCircle className="absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-violet-600" /> : null}
         </label>
