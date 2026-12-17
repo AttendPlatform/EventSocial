@@ -162,14 +162,13 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
 
         {activeTab === "events" && <section className="mt-6 px-4 sm:mt-8 sm:px-0" aria-busy={loading}>
           <div className="mb-3 flex items-end justify-between gap-3">
-            <div><h2 className="font-serif text-xl font-bold sm:text-2xl">{eventHeading}</h2><p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">Explore what’s coming up.</p></div>
-            {!loading && results.events.length > 0 && <span className="text-xs text-neutral-500">{results.events.length}{results.eventsHasMore ? "+" : ""} events</span>}
+            <div><h2 className="font-serif text-xl font-bold sm:text-2xl">{eventHeading}</h2></div>}
           </div>
           {loading && results.events.length === 0 ? <DiscoverCardSkeletons kind="event" count={6} /> :
             results.events.length ? (
               <>
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
-                  {results.events.map((event) => <EventCard key={event.id} event={event} friendsAttending={visibleSocialAttendance?.[event.id]} />)}
+                <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                  {results.events.map((event) => <div key={event.id} className="w-[min(86vw,520px)] shrink-0 snap-start sm:w-[min(70vw,560px)] lg:w-[min(48vw,600px)]"><EventCard event={event} friendsAttending={visibleSocialAttendance?.[event.id]} /></div>)}
                 </div>
                 {results.eventsHasMore && <div className="mt-5 flex justify-center"><button type="button" disabled={loading} onClick={() => setEventOffset((value) => value + PAGE_EVENTS)} className="inline-flex h-10 items-center gap-2 rounded-full border border-neutral-200 bg-white px-5 text-sm font-semibold text-neutral-800 shadow-sm transition hover:border-violet-300 hover:text-violet-700 disabled:opacity-60 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100">{loadingEventsMore && <LoaderCircle className="h-4 w-4 animate-spin" />}Load more events</button></div>}
               </>
