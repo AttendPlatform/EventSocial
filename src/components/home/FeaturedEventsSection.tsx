@@ -132,7 +132,7 @@ export function FeaturedEventsSection({
         </Link>
       </div>
 
-      <div data-vertical-spotlight className="flex max-h-[520px] snap-y snap-mandatory flex-col gap-4 overflow-y-auto overscroll-contain pr-1 [scrollbar-width:thin]">
+      <div data-horizontal-strip={placement === "discover" ? "" : undefined} className={placement === "discover" ? "flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" : "flex max-h-[520px] snap-y snap-mandatory flex-col gap-4 overflow-y-auto overscroll-contain pr-1 [scrollbar-width:thin]"}>
         {orderedItems.map((item) => {
           const event = item.event!;
           const imageSrc =
@@ -148,7 +148,7 @@ export function FeaturedEventsSection({
           return (
             <article
               key={item.id}
-              className="group flex shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-violet-200/80 bg-white shadow-sm transition-all duration-300 hover:border-violet-400 hover:shadow-md"
+              className={placement === "discover" ? "group flex w-[min(78vw,300px)] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-violet-200/80 bg-white shadow-sm transition-all duration-300 hover:border-violet-400 hover:shadow-md" : "group flex shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-violet-200/80 bg-white shadow-sm transition-all duration-300 hover:border-violet-400 hover:shadow-md"}
             >
               <Link
                 href={`/events/${event.id}`}
