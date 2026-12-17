@@ -110,10 +110,10 @@ export function FeaturedEventsSection({
       className={
         placement === "home"
           ? "mx-auto max-w-7xl px-5 pt-12 sm:px-6"
-          : "mt-5 mb-2"
+          : "mt-3 mb-0"
       }
     >
-      <div className="mb-4 flex items-end justify-between gap-4">
+      <div className="mb-4 flex items-end justify-between gap-4 px-4 sm:px-0">
         <div>
           <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-violet-700">
             <Sparkles className="h-3.5 w-3.5" />
@@ -132,7 +132,7 @@ export function FeaturedEventsSection({
         </Link>
       </div>
 
-      <div data-horizontal-strip={placement === "discover" ? "" : undefined} className={placement === "discover" ? "flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" : "flex max-h-[520px] snap-y snap-mandatory flex-col gap-4 overflow-y-auto overscroll-contain pr-1 [scrollbar-width:thin]"}>
+      <div data-horizontal-strip={placement === "discover" ? "" : undefined} className={placement === "discover" ? "flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:px-0" : "flex max-h-[520px] snap-y snap-mandatory flex-col gap-4 overflow-y-auto overscroll-contain pr-1 [scrollbar-width:thin]"}>
         {orderedItems.map((item) => {
           const event = item.event!;
           const imageSrc =
