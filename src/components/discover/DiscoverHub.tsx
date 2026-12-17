@@ -189,7 +189,7 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
         </div>
 
         {showPromotions && (
-          <div className="mt-5"><PromotionalBannerSlot placement="discover" initialBanners={initialBanners} /></div>
+          <div className="mx-4 mt-5 sm:mx-0"><PromotionalBannerSlot placement="discover" initialBanners={initialBanners} /></div>
         )}
         {showPromotions && activeTab === "events" && (
           <div className="mt-5"><FeaturedEventsSection placement="discover" initialItems={initialFeaturedEvents} /></div>
