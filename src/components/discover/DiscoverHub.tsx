@@ -150,7 +150,7 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
     if (Math.abs(dx) > 75 && Math.abs(dx) > Math.abs(dy) * 1.3) setActiveTab(dx < 0 ? "campaigns" : "events");
   };
   const usedEventIds = new Set<string>();
-  const renderEventStrip = (title: string, items: DiscoverResults["events"]) => {
+  const renderEventStrip = (title: string, items: DiscoverResults["events"], showSeeMore = false) => {
     const unique = items.filter((event) => {
       if (usedEventIds.has(event.id)) return false;
       usedEventIds.add(event.id);
@@ -158,7 +158,10 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
     });
     if (!unique.length) return null;
     return <section key={title} className="mt-7 px-4 sm:px-0" aria-label={title}>
-      <h2 className="mb-3 font-serif text-xl font-bold sm:text-2xl">{title}</h2>
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <h2 className="font-serif text-xl font-bold sm:text-2xl">{title}</h2>
+        {showSeeMore && <button type="button" onClick={() => setActiveTab("events")} className="shrink-0 text-xs font-semibold text-violet-700 hover:text-violet-800 dark:text-violet-400">See more</button>}
+      </div>
       <div data-horizontal-strip className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {unique.map((event) => <div key={event.id} className="w-[min(88vw,600px)] shrink-0 snap-start sm:w-[min(68vw,620px)]"><EventCard event={event} friendsAttending={visibleSocialAttendance?.[event.id]} /></div>)}
       </div>
@@ -186,11 +189,11 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
           <DiscoverFilterBar filters={filters} onFiltersChange={handleFiltersChange} categories={results.categories} isPending={loading} searchPlaceholder={activeTab === "campaigns" ? "Search campaigns, events, hosts" : "Search events, hosts, places"} />
         </div>
 
+        {showPromotions && (
+          <div className="mt-5"><PromotionalBannerSlot placement="discover" initialBanners={initialBanners} /></div>
+        )}
         {showPromotions && activeTab === "events" && (
-          <>
-            <div className="mt-5"><PromotionalBannerSlot placement="discover" initialBanners={initialBanners} /></div>
-            <div className="mt-5"><FeaturedEventsSection placement="discover" initialItems={initialFeaturedEvents} /></div>
-          </>
+          <div className="mt-5"><FeaturedEventsSection placement="discover" initialItems={initialFeaturedEvents} /></div>
         )}
 
         {error && <div role="alert" className="mx-4 mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300 sm:mx-0">{error}</div>}
@@ -209,13 +212,16 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
         ) : (
           <>
             {loading && results.events.length === 0 ? <div className="mt-6 px-4 sm:px-0"><DiscoverCardSkeletons kind="event" count={2} /></div> : null}
-            {renderEventStrip("This weekend", results.weekendEvents)}
+            {renderEventStrip("Recommended for you", results.recommendedEvents.length ? results.recommendedEvents : results.popularEvents)}
             {renderCampaignStrip("Campaigns worth joining", results.campaigns.slice(0, Math.max(1, Math.ceil(results.campaigns.length / 2))))}
-            {renderEventStrip("Recommended for you", results.recommendedEvents)}
+            {renderEventStrip("Happening this weekend", results.weekendEvents)}
+            {renderEventStrip(filters.userCoordinates ? "Events near you" : "Popular events", filters.userCoordinates ? results.nearbyEvents : results.popularEvents)}
+            {renderEventStrip("Because you attended", results.pastAttendanceEvents)}
+            {renderEventStrip("Recently added", results.events.filter((event) => {
+              const created = new Date(event.created_at).getTime();
+              return Number.isFinite(created) && created >= Date.now() - 14 * 86400000;
+            }))}
             {renderCampaignStrip("More campaigns", results.campaigns.slice(Math.max(1, Math.ceil(results.campaigns.length / 2))))}
-            {renderEventStrip(filters.userCoordinates ? "Near you" : "Popular events", filters.userCoordinates ? results.nearbyEvents : results.popularEvents)}
-            {renderEventStrip("Your past attendance", results.pastAttendanceEvents)}
-            {renderEventStrip("Recently ended", results.recentlyEndedEvents)}
             {!loading && !results.weekendEvents.length && !results.popularEvents.length && !results.nearbyEvents.length && !results.recommendedEvents.length && !results.pastAttendanceEvents.length && !results.recentlyEndedEvents.length && <div className="mt-6 rounded-2xl border border-dashed border-neutral-200 bg-white px-6 py-10 text-center dark:border-neutral-800 dark:bg-neutral-900"><CalendarDays className="mx-auto h-7 w-7 text-neutral-300" /><h3 className="mt-3 text-sm font-semibold">Discover events around you</h3><p className="mt-1 text-xs text-neutral-500">New events and experiences will appear here as organisers publish them.</p></div>}
           </>
         ))}
@@ -223,8 +229,8 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
         {activeTab === "campaigns" && (
           <>
             {loading && results.campaigns.length === 0 ? <div className="mt-6 px-4 sm:px-0"><DiscoverCardSkeletons kind="campaign" count={2} /></div> : null}
-            {renderCampaignStrip("Campaigns you can join", results.campaigns.slice(0, Math.max(1, Math.ceil(results.campaigns.length / 2))))}
-            {renderEventStrip("Recommended events to explore", hasFilters ? results.events : (results.recommendedEvents.length ? results.recommendedEvents : results.popularEvents))}
+            {renderEventStrip("Events you might like", hasFilters ? results.events : (results.recommendedEvents.length ? results.recommendedEvents : results.popularEvents), true)}
+            {renderCampaignStrip("Campaigns worth joining", results.campaigns.slice(0, Math.max(1, Math.ceil(results.campaigns.length / 2))))}
             {renderCampaignStrip("More campaigns", results.campaigns.slice(Math.max(1, Math.ceil(results.campaigns.length / 2))))}
             {results.campaignsHasMore && <div className="mt-5 flex justify-center"><button type="button" disabled={loading} onClick={() => setCampaignOffset((value) => value + PAGE_CAMPAIGNS)} className="inline-flex h-10 items-center gap-2 rounded-full border border-neutral-200 bg-white px-5 text-sm font-semibold text-neutral-800 shadow-sm dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100">{loadingCampaignsMore && <LoaderCircle className="h-4 w-4 animate-spin" />}Load more campaigns</button></div>}
             {!loading && results.campaigns.length === 0 && <div className="mt-6 rounded-2xl border border-dashed border-neutral-200 bg-white px-6 py-10 text-center dark:border-neutral-800 dark:bg-neutral-900"><ImageIcon className="mx-auto h-7 w-7 text-neutral-300" /><h3 className="mt-3 text-sm font-semibold">No campaigns to show</h3><p className="mt-1 text-xs text-neutral-500">Published campaigns connected to events will appear here.</p></div>}
