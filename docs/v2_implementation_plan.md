@@ -213,3 +213,183 @@ Insert into `payment_webhook_events (provider, event_id or derived hash, event_t
 ### 7.5 Inventory expiry
 
 A scheduled job (reuse the existing scheduler in `src/lib/notifications/scheduler.ts` or Supabase cron, decided in Phase 0) expires reservations. Availability queries also ignore reservations past `expires_at`, so correctness never depends on the job running on time.
+
+---
+
+## 8. Data Model, Permissions and Tickets
+
+### 8.1 Entities
+
+Extend `event_participants` and `event_organizers`. Add the following. Every table has RLS enabled, foreign keys with explicit `ON DELETE` behavior, and indexes on every foreign key and every filter column used by dashboards.
+
+| Table | Responsibility | Key constraints |
+| :-- | :-- | :-- |
+| `ticket_types` | Category, price, currency, quantity, sale window, status | `quantity >= 0`, `price_minor >= 0`, sale end after start |
+| `orders` | A purchase attempt or completed purchase | unique `(user_id, event_id, idempotency_key)`, unique payment reference |
+| `order_items` | Price snapshot per ticket type | `quantity > 0`, snapshot columns immutable |
+| `inventory_reservations` | Held seats with `expires_at` | released or consumed exactly once |
+| `payment_transactions` | One row per provider attempt, amounts, fees, provider payload | unique provider reference |
+| `payment_webhook_events` | Raw events and processing state | unique provider event identity |
+| `tickets` | One row per attendee seat, the right of entry | unique `(order_item_id, seat_index)`, `token_hash` unique |
+| `ticket_check_ins` | Append-only record of admissions and rejected attempts | one successful row per ticket |
+| `refunds` | Refund request, decision, provider result, fee split | linked to order and transaction |
+| `organizer_verifications` | Status, submission, provider result, rejection reason | one active row per organizer account |
+| `payout_accounts` | Provider subaccount code and verified flag, no raw bank data stored beyond what the provider returns | one active per organizer |
+| `fee_schedules` | Rates by provider, currency and effective date | non-overlapping ranges |
+| `reconciliation_flags` | Mismatches needing review | |
+| `external_ticket_clicks`, `external_attendee_imports` | Phase E tracking and imports | |
+| `event_announcements`, `announcement_deliveries` | Phase D audit and dedupe | unique `(announcement_id, user_id)` |
+| `rate_limits` | Postgres backed counters | unique `(key, window_start)` |
+
+An order is the purchase, a ticket is a seat's right of entry, and a participant row is the user's relationship with the event. They are never merged.
+
+Ticket statuses: `valid`, `checked_in`, `cancelled`, `refunded`, `expired`. There is no `pending_payment` ticket status.
+
+### 8.2 Ticket security
+
+- `token` is 32 random bytes from a CSPRNG, base64url encoded. The QR encodes a versioned opaque string (`es1.<ticket_public_id>.<token>`) with no personal data. Only `sha256(token)` is stored.
+- The backup code is separate: 10 characters from an unambiguous alphabet (no `0O1IL`), about 50 bits of entropy, stored as a hash with a per-ticket salt. It is not derived from any id or from the QR token.
+- Because the hash is of high entropy input, lookup is by hash equality. Lookups are always scoped to an event the staff member is permitted on, which caps brute force surface.
+- Backup code attempts are rate limited per staff user, per event and per IP, with lockout after repeated failures, and every failed attempt is logged.
+- The attendee sees their QR and backup code only on the authenticated ticket screen. Cross-device access works because tickets are keyed to the account. To display the plaintext after issuance without storing it, the QR payload is regenerated from a server-side signed value (HMAC of the ticket public id with a server secret) rather than from a stored raw token. Chosen design: the QR carries `ticket_public_id` plus an HMAC signature, verified on scan. The backup code is encrypted at rest with a server key so the owner can view it again. Both choices are confirmed in Phase 0 review.
+
+### 8.3 Check-in atomicity
+
+```sql
+UPDATE tickets SET status = 'checked_in', checked_in_at = now(), checked_in_by = $staff
+WHERE id = $ticket AND event_id = $event AND status = 'valid'
+RETURNING id;
+```
+
+Zero rows returned means the ticket is not admissible and a second query classifies why (already checked in, cancelled, refunded, other event, unknown). Two scanners racing see exactly one success. Results map to the outcomes list in section 10.
+
+### 8.4 Permission matrix
+
+Server-side checks only. Hiding a button is never authorization.
+
+| Capability | owner | organizer | manager | moderator | check_in | admin |
+| :-- | :-- | :-- | :-- | :-- | :-- | :-- |
+| Edit event settings | yes | yes | limited | no | no | yes |
+| Configure tickets | yes | yes | no | no | no | yes |
+| View financials and payout | yes | no | no | no | no | yes |
+| Request or approve refunds | yes | approve | no | no | no | yes |
+| View participants | yes | yes | yes | yes | ticket holders of the event only, minimal fields | yes |
+| Export participants | yes | yes | no | no | no | yes |
+| Send announcements | yes | yes | yes | no | no | yes |
+| Moderate campaigns | yes | yes | yes | yes | no | yes |
+| Check in tickets | yes | yes | yes | no | yes | yes |
+| Manage staff | yes | no | no | no | no | yes |
+
+The matrix is stored as data (`role_permissions`) and read by `has_event_permission`. Existing organizer rows keep their current effective access until Phase 0 maps them to this matrix, with a migration that reports any row whose access would shrink.
+
+## 9. Refunds, Cancellations and Event Changes
+
+- Refund policy is a per-event setting chosen from approved presets (for example none, 7 days before, 48 hours before) and shown at checkout and on the ticket.
+- An attendee submits a request. The request is not a promise. States: `requested`, `approved`, `rejected`, `processing`, `refunded`, `pending_funds`, `failed`.
+- Approval needs the `refund` permission. Approved refunds call Paystack refund, then wait for the refund webhook before marking the order, payment and tickets.
+- Ticket invalidation happens at approval time (status `cancelled`) so a refunded attendee cannot be scanned during the processing window. The final state is `refunded` after confirmation.
+- Partial refund refunds named tickets, not an arbitrary amount, so ticket counts stay consistent with money.
+- `pending_funds`: provider reports insufficient balance. The organizer is notified, the ticket stays invalid, and the refund retries on a schedule. EventSocial does not hold or advance funds (decision D5).
+- Event cancellation: sets the event to cancelled, blocks new sales, queues full refunds for every paid order, notifies all confirmed attendees and ticket holders through the notification engine, and reports job progress to the organizer. Free RSVPs and registrations are notified without refunds.
+- Material changes (date, venue) notify the audience. A configurable window lets attendees request a refund after a date or venue change even if the normal policy has closed.
+- Organizer verification revoked: new sales stop, existing paid orders remain valid, a banner explains why. Open refunds continue.
+
+## 10. Organizer Operations and Check-in
+
+Extend `/dashboard/events/[id]`. Do not add a second dashboard.
+
+- Overview metrics are computed from distinct sources so they never merge: confirmed attendees (RSVP), registrations by status, tickets sold (paid, non-refunded), revenue, refunds, checked in, remaining inventory (`quantity - sold - active reservations`).
+- Metric queries run in SQL functions or views with an index plan, not by loading rows into the page.
+- People management reuses the existing People tab with category filters. Exports stream server-side, strip payment references, escape spreadsheet formula prefixes and write an audit row.
+- Check-in at `/dashboard/events/[id]/check-in`: camera QR scan, backup code entry, attendee search and manual admit by permitted staff (manual admit records the actor and a reason). Outcomes: valid, already checked in (with time and staff), invalid, cancelled, refunded, not paid, wrong event.
+- Check-in staff are added by the event owner through a staff invitation tied to one event. Their policies expose only ticket verification fields: name, ticket type, status.
+- Offline check-in is out of scope for V2. The scanner shows a clear offline state and points to manual lookup when the network is down. If added later it needs signed ticket manifests and a conflict resolution rule where the first synced scan wins.
+- Financial overview is visible to owners only, separates sales, commission, processing fees, refunds, proceeds and settlement. A payout is shown as paid only after the provider settlement status says so.
+
+## 11. Communications, External Ticketing, Analytics
+
+### Communications (Phase D)
+
+- Audiences are resolved server-side from `event_participants`, `tickets` and campaign participation tables. Audience selection by raw user id lists is not accepted.
+- Preview shows message, audience name and recipient count before sending.
+- Delivery goes through the existing notification engine. No new notification system. `announcement_deliveries` has a unique `(announcement_id, user_id)` for dedupe and a send is claimed with a status transition so a double submit cannot send twice.
+- Rate limit per event (for example 5 announcements per hour). Log sender, audience, time and recipient count.
+- Critical types (cancellation, date or venue change) bypass optional preferences according to the platform policy already defined in the notification engine. Others respect preferences.
+- Organizers cannot send platform-wide messages. Audience scope is always one event.
+
+### External ticketing (Phase E)
+
+- Validate the URL: `https` only, no credentials in the URL, block `javascript:`, `data:` and private network hosts, optional provider domain allowlist, rendered with `rel="noopener noreferrer"`.
+- Outbound clicks are recorded in a separate table and never create participant rows.
+- Imports: CSV size and row limits, header validation, match by email to existing users, unique `(event_id, external_order_ref or email)` for safe re-import, row level error report, preview before commit. Imported holders are marked `source = external`.
+- Provider integration layer is an interface with CSV as the first implementation. Provider APIs and signed webhooks come only after observed demand.
+
+### Analytics
+
+- Extend existing event analytics tables rather than adding dashboards. Add event types for checkout start, checkout success, payment failure and check-in.
+- Views, clicks, registrations, purchases and attendance stay separate series.
+- Revenue figures come from `payment_transactions` and `refunds`, never from client events.
+- Campaign quality work (moderation, participation reporting, reporting inappropriate content) continues on existing campaign tables and avoids follower-based assumptions.
+
+## 12. Phases and Sprints
+
+| Phase | Sprint | Scope |
+| :-- | :-- | :-- |
+| 0 Stability and audit | 1 | Audit `main`, migration blockers, RLS and role audit (including `event_organizers` exposure), participant status write paths, paid event behavior fix, Paystack confirmation (D1), architecture approval |
+| A Foundation | 2 | Ticket types, orders, reservations, Paystack adapter, fee calculator, webhooks, idempotent issuance, organizer verification |
+| B Wallet | 3 | `/tickets`, ticket screen, QR and backup code, confirmation, home card, notifications |
+| C Organizer ops | 4 | Overview, people, ticket management, financials, check-in, staff roles, exports, refunds |
+| D Communications | 5 | Announcements, audiences, delivery log |
+| E External | 5 | External URLs, click tracking, imports, integration interface |
+| F Quality | 6 | Analytics, campaign reporting, refund and cancellation tests, security audit, QA, release |
+
+### Acceptance by phase
+
+- **0**: documented V1 baseline, blockers resolved or listed with owners, permission matrix approved, no client-writable `ticketed` or `attended` path, Paystack written confirmation or an explicit risk acceptance.
+- **A**: free RSVP and registration pass tests, paid checkout works in test mode, verified payment issues tickets exactly once, failed and abandoned payments issue none, duplicate and out of order webhooks are safe, amount and currency mismatches issue nothing, unverified organizers cannot initialize payments including through event edits.
+- **B**: tickets visible from another signed-in device, RSVP confirmation never shows as a ticket, QR and backup code verified by the check-in function.
+- **C**: concurrent scans admit once, oversell test with N parallel buyers for fewer than N tickets passes, staff cannot read financials.
+- **D and E**: unauthorized senders rejected, no duplicate notifications, external clicks create no tickets, duplicate imports are idempotent.
+- **F**: release gate in section 14.
+
+### Delivery process
+
+Before each phase publish: existing files and tables, what works, what is missing, proposed changes, migration impact, security implications, blockers. After each phase publish: work done, files and migrations, tests, limitations, outstanding issues, deployment notes. Use small PRs, one concern each. Payment and ticketing code is not enabled in production until migration, webhook, RLS and end-to-end tests pass and the feature flag is switched on deliberately.
+
+## 13. Testing Strategy
+
+The repository's `npm test` runs `verify:m0` to `verify:m4`. Add `verify:m5` onward for V2 and keep them in the same chain and CI.
+
+- Unit: fee calculator fixture table (organizer and attendee bearer, cap, flat waiver, rounding, multi-ticket), state transition table, URL validator, CSV escaping.
+- Database: pgTAP or SQL scripts for RLS per role (owner, organizer, manager, moderator, check-in, attendee, anonymous), constraints, `finalize_paid_order` idempotency, concurrent reservation and check-in using parallel connections.
+- Integration: Paystack test mode and recorded webhook fixtures with valid and invalid signatures, duplicate, out of order, late after expiry, amount mismatch, currency mismatch.
+- End to end: the flows in section 14.
+- Migrations: apply on a clean database and on a copy of production data, confirm V1 records are intact, rehearse the forward path. Rollback is feature flag based in production and a down script in staging.
+
+## 14. Release Gate
+
+All of the following must pass.
+
+**Free and registration**: RSVP works, duplicate prevented, cancel works where permitted, correct confirmation, pending approval respected, rejected users are not confirmed attendees.
+
+**Paid**: verified organizer can publish, unverified cannot accept payments even by editing a live event, correct breakdown shown, verified payment creates the correct tickets once, failed payment creates none, repeated webhook creates none, inventory cannot oversell, late payment after expiry is fulfilled or refunded, ticket accessible from another device.
+
+**Verification**: valid QR and backup code accepted, used, refunded, cancelled and wrong-event tickets rejected, concurrent scans admit once, brute force attempts are throttled.
+
+**External**: link opens, click creates no ticket, import associates correctly, duplicate import safe.
+
+**Communications**: only authorized roles send, audience matches relationships, no duplicates, sender logged, critical updates delivered.
+
+**Independence**: campaign participation, RSVP and ticket purchase never create each other.
+
+**Quality**: RLS tested for all roles, mobile and desktop layouts, dark mode on touched pages, V1 behavior intact, migrations pass on clean and existing databases, no payment secrets or references exposed to unauthorized users, secrets absent from client bundles.
+
+## 15. Risks
+
+| Risk | Mitigation |
+| :-- | :-- |
+| Paystack approval or settlement terms differ from assumptions | Provider interface, feature flag, D1 gate |
+| Rounding or fee schedule drift | Fee schedule as data, per-transaction reconciliation |
+| Refunds when organizer balance is empty | `pending_funds` state, no EventSocial funding without a decision |
+| Scope across six sprints | Phase PRs stay small, offline check-in and provider APIs deferred |
+| Privilege regression from role matrix | Migration diff report before enforcing, tested per role |
