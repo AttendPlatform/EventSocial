@@ -240,6 +240,19 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
     if (!matchesEvent(parent, { ...campaignFilters, search: undefined }, "", ended ? null : range, ended ? null : boundingBox)) return [];
     if (search && ![campaign.title, campaign.description, parent.title, parent.description, parent.venue_name, parent.address, parent.city, parent.state, parent.organizerName, profileNameMap.get(campaign.creator_id ?? "") ?? null, parent.category?.name].some((value) => includesQuery(value, search))) return [];
     return [{ ...campaign, event: { ...parent, category: parent.category }, template: templateMap.get(campaign.id) ?? null } as DiscoverCampaign];
+  }).sort((a, b) => {
+    const categoryScore = (campaign: DiscoverCampaign) => categoryFrequency.get(campaign.event?.category_id ?? "") ?? 0;
+    const categoryDifference = categoryScore(b) - categoryScore(a);
+    if (categoryDifference) return categoryDifference;
+    if (filters.userCoordinates) {
+      const distanceFor = (campaign: DiscoverCampaign) => campaign.event?.latitude != null && campaign.event.longitude != null
+        ? calculateDistance(filters.userCoordinates!, { latitude: campaign.event.latitude, longitude: campaign.event.longitude })
+        : Number.POSITIVE_INFINITY;
+      const distanceDifference = distanceFor(a) - distanceFor(b);
+      if (Number.isFinite(distanceDifference) && distanceDifference !== 0) return distanceDifference;
+    }
+    return new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+      || (Number(b.views ?? 0) + Number(b.generations ?? 0) + Number(b.downloads ?? 0)) - (Number(a.views ?? 0) + Number(a.generations ?? 0) + Number(a.downloads ?? 0));
   });
 
   return { events, campaigns, weekendEvents, popularEvents, nearbyEvents, recommendedEvents, pastAttendanceEvents, recentlyEndedEvents, categories, eventsHasMore: eventOffset + eventPageSize < (eventResult.count ?? 0), campaignsHasMore: campaignOffset + campaignPageSize < (campaignResult.count ?? 0) };
