@@ -22,6 +22,7 @@ export interface DiscoverCategoryItem {
 }
 
 export interface DiscoverFilters {
+  viewerUserId?: string | null;
   search?: string;
   dateFilter?: DateFilterOption;
   city?: string;
