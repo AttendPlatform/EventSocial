@@ -165,7 +165,11 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
   ]);
   if (pastResult.error) throw pastResult.error;
   if (attendedCategoriesResult.error) throw attendedCategoriesResult.error;
-  const attendedCategoryIds = [...new Set((attendedCategoriesResult.data ?? []).map((row) => row.category_id).filter((id): id is string => Boolean(id)))];
+  const categoryFrequency = new Map<string, number>();
+  for (const row of attendedCategoriesResult.data ?? []) {
+    if (row.category_id) categoryFrequency.set(row.category_id, (categoryFrequency.get(row.category_id) ?? 0) + 1);
+  }
+  const attendedCategoryIds = [...categoryFrequency.keys()];
   const recommendedResult = attendedCategoryIds.length
     ? await supabase.from("events").select(EVENT_COLUMNS).eq("status", "published")
         .in("category_id", attendedCategoryIds).gte("start_at", now)
@@ -212,9 +216,16 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
   const weekendEvents = rankEvents(mapExtra(weekendResult.data), filters);
   const popularEvents = rankEvents(mapExtra(popularResult.data), { ...filters, sortBy: "popular" });
   const nearbyEvents = rankEvents(mapExtra(nearbyResult.data), { ...filters, sortBy: "nearest" });
-  const recommendedEvents = rankEvents(mapExtra(recommendedResult.data), filters);
-  const pastAttendanceEvents = rankEvents(mapExtra(pastResult.data), filters);
-  const recentlyEndedEvents = rankEvents(mapExtra(recentResult.data), filters);
+  const recommendedEvents = rankEvents(mapExtra(recommendedResult.data), { ...filters, sortBy: filters.userCoordinates ? "nearest" : "upcoming" })
+    .sort((a, b) => (categoryFrequency.get(b.category_id ?? "") ?? 0) - (categoryFrequency.get(a.category_id ?? "") ?? 0)
+      || (a.distanceKm ?? Number.POSITIVE_INFINITY) - (b.distanceKm ?? Number.POSITIVE_INFINITY)
+      || new Date(a.start_at).getTime() - new Date(b.start_at).getTime()
+      || (b.participant_count ?? 0) - (a.participant_count ?? 0));
+  const pastAttendanceEvents = mapExtra(pastResult.data)
+    .filter((event) => new Date(event.end_at || event.start_at).getTime() < nowDate.getTime())
+    .sort((a, b) => new Date(b.end_at || b.start_at).getTime() - new Date(a.end_at || a.start_at).getTime());
+  const recentlyEndedEvents = mapExtra(recentResult.data)
+    .sort((a, b) => new Date(b.end_at || b.start_at).getTime() - new Date(a.end_at || a.start_at).getTime());
 
 
   // Campaigns attached to completed events stay discoverable for attendee memories and "I was there" artwork.
