@@ -48,6 +48,8 @@ export function PromotionalBannerSlot({
   const [failedImageIds, setFailedImageIds] = useState<Record<string, boolean>>({});
   const [activeBannerIndex, setActiveBannerIndex] = useState(0);
   const trackedImpressionRef = useRef<Set<string>>(new Set());
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const suppressClickRef = useRef(false);
 
   const hydrated = useSyncExternalStore(
     subscribePromotionSessionStorage,
@@ -251,7 +253,33 @@ export function PromotionalBannerSlot({
           : ""
       }
     >
-      <div className="group relative">
+      <div
+        className="group relative"
+        onTouchStart={(event) => {
+          const touch = event.touches[0];
+          touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+          suppressClickRef.current = false;
+        }}
+        onTouchEnd={(event) => {
+          const start = touchStartRef.current;
+          touchStartRef.current = null;
+          if (!start || activeBanners.length < 2) return;
+          const touch = event.changedTouches[0];
+          const dx = touch.clientX - start.x;
+          const dy = touch.clientY - start.y;
+          if (Math.abs(dx) < 45 || Math.abs(dx) <= Math.abs(dy) * 1.25) return;
+          suppressClickRef.current = true;
+          setActiveBannerIndex((index) =>
+            (index + (dx < 0 ? 1 : activeBanners.length - 1)) % activeBanners.length
+          );
+        }}
+        onClickCapture={(event) => {
+          if (!suppressClickRef.current) return;
+          event.preventDefault();
+          event.stopPropagation();
+          suppressClickRef.current = false;
+        }}
+      >
         {isExternal ? (
           <a
             href={destination}
