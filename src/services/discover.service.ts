@@ -26,6 +26,7 @@ export interface DiscoverResults {
   recommendedEvents: DiscoverEvent[];
   pastAttendanceEvents: DiscoverEvent[];
   recentlyEndedEvents: DiscoverEvent[];
+  recentlyAddedEvents: DiscoverEvent[];
   categories: Pick<CategoryRow, "id" | "name" | "slug" | "icon">[];
   eventsHasMore: boolean;
   campaignsHasMore: boolean;
@@ -124,7 +125,7 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
 
   const categories = categoryResult.data ?? [];
   const weekendRange = resolveDateFilterRange("this_weekend");
-  const [weekendResult, nearbyResult, recentResult, popularResult, attendanceResult] = await Promise.all([
+  const [weekendResult, nearbyResult, recentResult, popularResult, attendanceResult, recentlyAddedResult] = await Promise.all([
     weekendRange
       ? supabase.from("events").select(EVENT_COLUMNS).eq("status", "published")
           .gte("start_at", weekendRange.start).lte("start_at", weekendRange.end)
@@ -149,12 +150,17 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
     filters.viewerUserId
       ? supabase.from("event_participants").select("event_id").eq("user_id", filters.viewerUserId).eq("status", "attended").limit(200)
       : Promise.resolve({ data: [], error: null }),
+    supabase.from("events").select(EVENT_COLUMNS).eq("status", "published")
+      .or(`start_at.gte.${now},and(start_at.lt.${now},end_at.gte.${now})`)
+      .gte("created_at", new Date(nowDate.getTime() - 14 * 86400000).toISOString())
+      .order("created_at", { ascending: false }).limit(12),
   ]);
   if (weekendResult.error) throw weekendResult.error;
   if (nearbyResult.error) throw nearbyResult.error;
   if (recentResult.error) throw recentResult.error;
   if (attendanceResult.error) throw attendanceResult.error;
   if (popularResult.error) throw popularResult.error;
+  if (recentlyAddedResult.error) throw recentlyAddedResult.error;
   const attendedIds = [...new Set((attendanceResult.data ?? []).map((row) => row.event_id).filter((id): id is string => Boolean(id)))];
   const [pastResult, attendedCategoriesResult] = await Promise.all([
     attendedIds.length
@@ -207,6 +213,7 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
     ...(recentResult.data ?? []),
     ...(pastResult.data ?? []),
     ...(recommendedResult.data ?? []),
+    ...(recentlyAddedResult.data ?? []),
   ] as unknown as Omit<DiscoverEvent, "category" | "organizerName">[];
   const extraCreatorIds = [...new Set(extraRows.map((row) => row.creator_id))];
   const extraProfilesResult = extraCreatorIds.length
@@ -229,6 +236,8 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
     .sort((a, b) => new Date(b.end_at || b.start_at).getTime() - new Date(a.end_at || a.start_at).getTime());
   const recentlyEndedEvents = mapExtra(recentResult.data)
     .sort((a, b) => new Date(b.end_at || b.start_at).getTime() - new Date(a.end_at || a.start_at).getTime());
+  const recentlyAddedEvents = rankEvents(mapExtra(recentlyAddedResult.data), filters)
+    .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
 
 
   // Campaigns attached to completed events stay discoverable for attendee memories and "I was there" artwork.
@@ -255,5 +264,5 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
       || (Number(b.views ?? 0) + Number(b.generations ?? 0) + Number(b.downloads ?? 0)) - (Number(a.views ?? 0) + Number(a.generations ?? 0) + Number(a.downloads ?? 0));
   });
 
-  return { events, campaigns, weekendEvents, popularEvents, nearbyEvents, recommendedEvents, pastAttendanceEvents, recentlyEndedEvents, categories, eventsHasMore: eventOffset + eventPageSize < (eventResult.count ?? 0), campaignsHasMore: campaignOffset + campaignPageSize < (campaignResult.count ?? 0) };
+  return { events, campaigns, weekendEvents, popularEvents, nearbyEvents, recommendedEvents, pastAttendanceEvents, recentlyEndedEvents, recentlyAddedEvents, categories, eventsHasMore: eventOffset + eventPageSize < (eventResult.count ?? 0), campaignsHasMore: campaignOffset + campaignPageSize < (campaignResult.count ?? 0) };
 }
