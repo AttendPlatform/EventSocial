@@ -23,6 +23,14 @@ import {
 } from "@/lib/validations/promotions";
 import type { BannerPlacement, PromotionalBannerRecord } from "@/types/promotions";
 
+function readSessionSnapshot(key: string): string {
+  try {
+    return window.sessionStorage.getItem(key) ?? "{}";
+  } catch {
+    return "{}";
+  }
+}
+
 interface PromotionalBannerSlotProps {
   placement: Exclude<BannerPlacement, "both">;
   initialBanners?: PromotionalBannerRecord[];
@@ -52,7 +60,7 @@ export function PromotionalBannerSlot({
     () =>
       typeof window === "undefined"
         ? "{}"
-        : window.sessionStorage.getItem(BANNER_DISMISSED_STORAGE_KEY) ?? "{}",
+        : readSessionSnapshot(BANNER_DISMISSED_STORAGE_KEY),
     () => "{}"
   );
 
@@ -61,7 +69,7 @@ export function PromotionalBannerSlot({
     () =>
       typeof window === "undefined"
         ? "{}"
-        : window.sessionStorage.getItem(BANNER_IMPRESSION_COUNT_KEY) ?? "{}",
+        : readSessionSnapshot(BANNER_IMPRESSION_COUNT_KEY),
     () => "{}"
   );
 
@@ -97,6 +105,8 @@ export function PromotionalBannerSlot({
       if (active && res.ok) {
         setFetchedBanners(res.banners);
       }
+    }).catch(() => {
+      if (active) setFetchedBanners([]);
     });
     return () => {
       active = false;
@@ -113,9 +123,12 @@ export function PromotionalBannerSlot({
     });
   }, [initialBanners, fetchedBanners, dismissedIds, sessionViews, sessionViewCap]);
 
+  const activeBannerIdsKey = activeBanners.map((banner) => banner.id).join("|");
+  const normalizedBannerIndex = activeBanners.length ? activeBannerIndex % activeBanners.length : 0;
+
   useEffect(() => {
     setActiveBannerIndex(0);
-  }, [placement, activeBanners.length]);
+  }, [placement, activeBannerIdsKey]);
 
   useEffect(() => {
     if (activeBanners.length < 2) return;
@@ -126,7 +139,7 @@ export function PromotionalBannerSlot({
   }, [activeBanners.length]);
 
   const activeBanner = activeBanners.length
-    ? activeBanners[activeBannerIndex % activeBanners.length]
+    ? activeBanners[normalizedBannerIndex]
     : null;
 
   useEffect(() => {
@@ -271,7 +284,7 @@ export function PromotionalBannerSlot({
                 type="button"
                 onClick={() => setActiveBannerIndex(index)}
                 aria-label={`Show promotion ${index + 1}`}
-                aria-pressed={index === activeBannerIndex}
+                aria-pressed={index === normalizedBannerIndex}
                 className="flex h-6 w-6 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950/60"
               >
                 <span className={`h-1.5 rounded-full transition-all ${index === activeBannerIndex ? "w-4 bg-white" : "w-1.5 bg-white/60 hover:bg-white"}`} />
