@@ -163,15 +163,15 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
         <h2 className="font-serif text-xl font-bold sm:text-2xl">{title}</h2>
         {showSeeMore && <button type="button" onClick={() => setActiveTab("events")} className="shrink-0 text-xs font-semibold text-violet-700 hover:text-violet-800 dark:text-violet-400">See more</button>}
       </div>
-      <div data-vertical-strip className="space-y-4">
-        {unique.map((event) => <div key={event.id} className="w-full snap-start"><EventCard event={event} friendsAttending={visibleSocialAttendance?.[event.id]} /></div>)}
+      <div data-horizontal-strip className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {unique.map((event) => <div key={event.id} className="w-[calc(50%-6px)] min-w-[calc(50%-6px)] shrink-0 snap-start"><EventCard event={event} friendsAttending={visibleSocialAttendance?.[event.id]} /></div>)}
       </div>
     </section>;
   };
   const renderCampaignStrip = (title: string, items: DiscoverResults["campaigns"]) => items.length ? <section key={title} className="mt-7 px-4 sm:px-0" aria-label={title}>
-    <h2 className="mb-3 font-serif text-xl font-bold sm:text-2xl">{title}</h2>
-    <div data-vertical-strip className="space-y-4">
-      {items.map((campaign) => <div key={campaign.id} className="w-full snap-start"><CampaignCard campaign={campaign} layout="horizontal" ctaVariant="participate" /></div>)}
+    <div className="mb-3 flex items-center justify-between gap-3"><h2 className="font-serif text-xl font-bold sm:text-2xl">{title}</h2><button type="button" onClick={() => setActiveTab("campaigns")} className="shrink-0 text-xs font-semibold text-violet-700 hover:text-violet-800 dark:text-violet-400">See more</button></div>
+    <div data-horizontal-strip className="grid grid-flow-col auto-cols-[calc(50%-6px)] snap-x snap-mandatory gap-3 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {items.map((campaign) => <div key={campaign.id} className="min-w-0 snap-start"><CampaignCard campaign={campaign} layout="vertical" ctaVariant="participate" /></div>)}
     </div>
   </section> : null;
 
@@ -211,16 +211,18 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
             {loading && results.events.length === 0 ? <div className="mt-6 px-4 sm:px-0"><DiscoverCardSkeletons kind="event" count={2} /></div> : null}
             {results.events.length > 0 && <section className="mt-7 px-4 sm:px-0" aria-label="Explore events" aria-busy={loading}>
               <div className="space-y-4">
-                {results.events.map((event) => <EventCard key={event.id} event={event} friendsAttending={visibleSocialAttendance?.[event.id]} />)}
+                {results.events.slice(0, 4).map((event) => <EventCard key={event.id} event={event} friendsAttending={visibleSocialAttendance?.[event.id]} />)}
               </div>
               {results.eventsHasMore && <div className="mt-5 flex justify-center"><button type="button" disabled={loading} onClick={() => setEventOffset((value) => value + PAGE_EVENTS)} className="inline-flex h-10 items-center gap-2 rounded-full border border-neutral-200 bg-white px-5 text-sm font-semibold text-neutral-800 shadow-sm dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100">{loadingEventsMore && <LoaderCircle className="h-4 w-4 animate-spin" />}Load more events</button></div>}
             </section>}
             {renderCampaignStrip("Campaigns you can join", results.campaigns.slice(0, 4))}
+            {results.events.length > 4 && <section className="mt-7 px-4 sm:px-0" aria-label="More events"><div className="space-y-4">{results.events.slice(4, 8).map((event) => <EventCard key={event.id} event={event} friendsAttending={visibleSocialAttendance?.[event.id]} />)}</div></section>}
             {renderEventStrip("Because you attended", results.recommendedEvents)}
             {renderEventStrip("Happening this weekend", results.weekendEvents)}
             {filters.userCoordinates && renderEventStrip("Events near you", results.nearbyEvents)}
             {renderEventStrip("Recently added", results.recentlyAddedEvents)}
             {renderEventStrip("Popular events", results.popularEvents)}
+            {results.events.length > 8 && <section className="mt-7 px-4 sm:px-0" aria-label="More upcoming events"><div className="space-y-4">{results.events.slice(8).map((event) => <EventCard key={event.id} event={event} friendsAttending={visibleSocialAttendance?.[event.id]} />)}</div></section>}
             {!loading && !results.events.length && !results.weekendEvents.length && !results.popularEvents.length && !results.nearbyEvents.length && !results.recommendedEvents.length && !results.pastAttendanceEvents.length && !results.recentlyAddedEvents.length && !results.recentlyEndedEvents.length && <div className="mt-6 rounded-2xl border border-dashed border-neutral-200 bg-white px-6 py-10 text-center dark:border-neutral-800 dark:bg-neutral-900"><CalendarDays className="mx-auto h-7 w-7 text-neutral-300" /><h3 className="mt-3 text-sm font-semibold">Discover events around you</h3><p className="mt-1 text-xs text-neutral-500">New events and experiences will appear here as organisers publish them.</p></div>}
           </>
         ))}
