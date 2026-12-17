@@ -128,13 +128,14 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
     weekendRange
       ? supabase.from("events").select(EVENT_COLUMNS).eq("status", "published")
           .gte("start_at", weekendRange.start).lte("start_at", weekendRange.end)
+          .or(`start_at.gte.${now},and(start_at.lt.${now},end_at.gte.${now})`)
           .order("start_at", { ascending: true }).limit(12)
       : Promise.resolve({ data: [], error: null }),
     filters.userCoordinates
       ? (() => {
           const box = calculateBoundingBox(filters.userCoordinates!, 60);
           return supabase.from("events").select(EVENT_COLUMNS).eq("status", "published")
-            .gte("start_at", now).gte("latitude", box.minLat).lte("latitude", box.maxLat)
+            .or(`start_at.gte.${now},and(start_at.lt.${now},end_at.gte.${now})`).gte("latitude", box.minLat).lte("latitude", box.maxLat)
             .gte("longitude", box.minLng).lte("longitude", box.maxLng)
             .order("start_at", { ascending: true }).limit(20);
         })()
@@ -142,7 +143,8 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
     supabase.from("events").select(EVENT_COLUMNS).in("status", ["published", "completed"])
       .lt("end_at", now).gte("end_at", new Date(nowDate.getTime() - 30 * 86400000).toISOString())
       .order("end_at", { ascending: false }).limit(12),
-    supabase.from("events").select(EVENT_COLUMNS).eq("status", "published").gte("start_at", now)
+    supabase.from("events").select(EVENT_COLUMNS).eq("status", "published")
+      .or(`start_at.gte.${now},and(start_at.lt.${now},end_at.gte.${now})`)
       .order("participant_count", { ascending: false }).limit(20),
     filters.viewerUserId
       ? supabase.from("event_participants").select("event_id").eq("user_id", filters.viewerUserId).eq("status", "attended").limit(200)
@@ -172,7 +174,8 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
   const attendedCategoryIds = [...categoryFrequency.keys()];
   const recommendedResult = attendedCategoryIds.length
     ? await supabase.from("events").select(EVENT_COLUMNS).eq("status", "published")
-        .in("category_id", attendedCategoryIds).gte("start_at", now)
+        .in("category_id", attendedCategoryIds)
+        .or(`start_at.gte.${now},and(start_at.lt.${now},end_at.gte.${now})`)
         .order("start_at", { ascending: true }).limit(30)
     : { data: [], error: null };
   if (recommendedResult.error) throw recommendedResult.error;
