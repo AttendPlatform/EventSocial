@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type TouchEvent } from "react";
 import { CalendarDays, Image as ImageIcon, Search, LoaderCircle } from "lucide-react";
 import { getSocialAttendanceForEventsAction } from "@/app/actions/social";
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -18,7 +18,7 @@ import type { FeaturedEventWithEvent, PromotionalBannerRecord } from "@/types/pr
 
 const PAGE_EVENTS = 12;
 const PAGE_CAMPAIGNS = 8;
-const EMPTY_RESULTS: DiscoverResults = { events: [], campaigns: [], categories: [], eventsHasMore: false, campaignsHasMore: false };
+const EMPTY_RESULTS: DiscoverResults = { events: [], campaigns: [], weekendEvents: [], popularEvents: [], nearbyEvents: [], recommendedEvents: [], pastAttendanceEvents: [], recentlyEndedEvents: [], categories: [], eventsHasMore: false, campaignsHasMore: false };
 const DEFAULT_FILTERS: DiscoverFilters = { dateFilter: "all", sortBy: "upcoming" };
 
 function subscribePopState(callback: () => void) {
@@ -49,6 +49,7 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
   const userId = useAuthStore((state) => state.user?.id ?? null);
   const [socialAttendance, setSocialAttendance] = useState<{ ownerId: string | null; map: SocialAttendanceMap }>({ ownerId: null, map: {} });
   const fetchedSocialRef = useRef<{ userId: string | null; ids: Set<string> }>({ userId: null, ids: new Set() });
+  const touchStartRef = useRef<{ x: number; y: number; inStrip: boolean } | null>(null);
 
   useEffect(() => {
     const handlePopState = () => { setFiltersOverride(null); setEventOffset(0); setCampaignOffset(0); setLoadingEventsMore(false); setLoadingCampaignsMore(false); setFetchState({ loadedKey: null, results: EMPTY_RESULTS, error: "" }); };
@@ -74,7 +75,7 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
     setLoading(true);
     if (eventOffset > 0) setLoadingEventsMore(true);
     if (campaignOffset > 0) setLoadingCampaignsMore(true);
-    getDiscoverData(createClient(), filters, {
+    getDiscoverData(createClient(), { ...filters, viewerUserId: userId }, {
       eventOffset, campaignOffset, eventPageSize: PAGE_EVENTS, campaignPageSize: PAGE_CAMPAIGNS,
     }).then((data) => {
       if (cancelled) return;
@@ -112,7 +113,7 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
     return () => { cancelled = true; };
   // fetchState.loadedKey intentionally distinguishes a new filter set from an appended page.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filters, filtersKey, urlSearch, eventOffset, campaignOffset]);
+  }, [filters, filtersKey, urlSearch, eventOffset, campaignOffset, userId]);
 
   const resultEventIdsKey = useMemo(() => results.events.map((event) => event.id).join(","), [results.events]);
   useEffect(() => {
@@ -135,9 +136,43 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
   const clearFilters = () => handleFiltersChange({ dateFilter: "all", sortBy: "upcoming" });
   const eventHeading = filters.nearMe ? "Events near you" : filters.city ? `Events in ${filters.city}` : filters.isOnline ? "Online events" : "Upcoming events";
   const showPromotions = !hasFilters;
+  const handleTouchStart = (event: TouchEvent<HTMLDivElement>) => {
+    const touch = event.touches[0];
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY, inStrip: Boolean((event.target as HTMLElement).closest("[data-horizontal-strip]")) };
+  };
+  const handleTouchEnd = (event: TouchEvent<HTMLDivElement>) => {
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+    if (!start || start.inStrip || (event.target as HTMLElement).closest("[data-horizontal-strip]")) return;
+    const touch = event.changedTouches[0];
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) > 75 && Math.abs(dx) > Math.abs(dy) * 1.3) setActiveTab(dx < 0 ? "campaigns" : "events");
+  };
+  const usedEventIds = new Set<string>();
+  const renderEventStrip = (title: string, items: DiscoverResults["events"]) => {
+    const unique = items.filter((event) => {
+      if (usedEventIds.has(event.id)) return false;
+      usedEventIds.add(event.id);
+      return true;
+    });
+    if (!unique.length) return null;
+    return <section key={title} className="mt-7 px-4 sm:px-0" aria-label={title}>
+      <h2 className="mb-3 font-serif text-xl font-bold sm:text-2xl">{title}</h2>
+      <div data-horizontal-strip className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {unique.map((event) => <div key={event.id} className="w-[min(88vw,600px)] shrink-0 snap-start sm:w-[min(68vw,620px)]"><EventCard event={event} friendsAttending={visibleSocialAttendance?.[event.id]} /></div>)}
+      </div>
+    </section>;
+  };
+  const renderCampaignStrip = (title: string, items: DiscoverResults["campaigns"]) => items.length ? <section key={title} className="mt-7 px-4 sm:px-0" aria-label={title}>
+    <h2 className="mb-3 font-serif text-xl font-bold sm:text-2xl">{title}</h2>
+    <div data-horizontal-strip className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {items.map((campaign) => <div key={campaign.id} className="w-[min(88vw,520px)] shrink-0 snap-start"><CampaignCard campaign={campaign} layout="vertical" ctaVariant="participate" /></div>)}
+    </div>
+  </section> : null;
 
   return (
-    <div className="min-h-screen bg-[#faf9f7] pb-24 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100 md:pb-16">
+    <div onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd} className="min-h-screen bg-[#faf9f7] pb-24 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100 md:pb-16">
       <div className="mx-auto max-w-7xl px-0 py-3 sm:px-5 sm:py-5 lg:px-8">
         <header className="mb-3 px-4 sm:px-0">
           <h1 className="font-serif text-[25px] font-bold tracking-tight sm:text-3xl">Discover<span className="text-violet-600">.</span></h1>
@@ -160,37 +195,40 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
 
         {error && <div role="alert" className="mx-4 mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300 sm:mx-0">{error}</div>}
 
-        {activeTab === "events" && <section className="mt-6 px-4 sm:mt-8 sm:px-0" aria-busy={loading}>
-          <div className="mb-3 flex items-end justify-between gap-3">
-            <div><h2 className="font-serif text-xl font-bold sm:text-2xl">{eventHeading}</h2></div>}
-          </div>
-          {loading && results.events.length === 0 ? <DiscoverCardSkeletons kind="event" count={6} /> :
-            results.events.length ? (
-              <>
-                <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                  {results.events.map((event) => <div key={event.id} className="w-[min(86vw,520px)] shrink-0 snap-start sm:w-[min(70vw,560px)] lg:w-[min(48vw,600px)]"><EventCard event={event} friendsAttending={visibleSocialAttendance?.[event.id]} /></div>)}
+        {activeTab === "events" && (hasFilters ? (
+          <section className="mt-6 px-4 sm:mt-8 sm:px-0" aria-busy={loading}>
+            <div className="mb-3"><h2 className="font-serif text-xl font-bold sm:text-2xl">{eventHeading}</h2></div>
+            {loading && results.events.length === 0 ? <DiscoverCardSkeletons kind="event" count={3} /> :
+              results.events.length ? <>
+                <div data-horizontal-strip className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                  {results.events.map((event) => <div key={event.id} className="w-[min(88vw,600px)] shrink-0 snap-start sm:w-[min(68vw,620px)]"><EventCard event={event} friendsAttending={visibleSocialAttendance?.[event.id]} /></div>)}
                 </div>
-                {results.eventsHasMore && <div className="mt-5 flex justify-center"><button type="button" disabled={loading} onClick={() => setEventOffset((value) => value + PAGE_EVENTS)} className="inline-flex h-10 items-center gap-2 rounded-full border border-neutral-200 bg-white px-5 text-sm font-semibold text-neutral-800 shadow-sm transition hover:border-violet-300 hover:text-violet-700 disabled:opacity-60 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100">{loadingEventsMore && <LoaderCircle className="h-4 w-4 animate-spin" />}Load more events</button></div>}
-              </>
-            ) : !loading ? (
-              <div className="rounded-2xl border border-dashed border-neutral-200 bg-white px-6 py-10 text-center dark:border-neutral-800 dark:bg-neutral-900"><CalendarDays className="mx-auto h-7 w-7 text-neutral-300" /><h3 className="mt-3 text-sm font-semibold">No upcoming events found</h3><p className="mt-1 text-xs text-neutral-500">Try another search or adjust your filters.</p></div>
-            ) : null}
-        </section>}
+                {results.eventsHasMore && <div className="mt-5 flex justify-center"><button type="button" disabled={loading} onClick={() => setEventOffset((value) => value + PAGE_EVENTS)} className="inline-flex h-10 items-center gap-2 rounded-full border border-neutral-200 bg-white px-5 text-sm font-semibold text-neutral-800 shadow-sm dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100">{loadingEventsMore && <LoaderCircle className="h-4 w-4 animate-spin" />}Load more events</button></div>}
+              </> : !loading ? <div className="rounded-2xl border border-dashed border-neutral-200 bg-white px-6 py-10 text-center dark:border-neutral-800 dark:bg-neutral-900"><CalendarDays className="mx-auto h-7 w-7 text-neutral-300" /><h3 className="mt-3 text-sm font-semibold">No events found</h3><p className="mt-1 text-xs text-neutral-500">Try another search or adjust your filters.</p></div> : null}
+          </section>
+        ) : (
+          <>
+            {loading && results.events.length === 0 ? <div className="mt-6 px-4 sm:px-0"><DiscoverCardSkeletons kind="event" count={2} /></div> : null}
+            {renderEventStrip("This weekend", results.weekendEvents)}
+            {renderEventStrip("Recommended for you", results.recommendedEvents)}
+            {renderEventStrip(filters.userCoordinates ? "Near you" : "Popular events", filters.userCoordinates ? results.nearbyEvents : results.popularEvents)}
+            {renderEventStrip("Your past attendance", results.pastAttendanceEvents)}
+            {renderEventStrip("Recently ended", results.recentlyEndedEvents)}
+            {!loading && !results.weekendEvents.length && !results.popularEvents.length && !results.nearbyEvents.length && !results.recommendedEvents.length && !results.pastAttendanceEvents.length && !results.recentlyEndedEvents.length && <div className="mt-6 rounded-2xl border border-dashed border-neutral-200 bg-white px-6 py-10 text-center dark:border-neutral-800 dark:bg-neutral-900"><CalendarDays className="mx-auto h-7 w-7 text-neutral-300" /><h3 className="mt-3 text-sm font-semibold">Discover events around you</h3><p className="mt-1 text-xs text-neutral-500">New events and experiences will appear here as organisers publish them.</p></div>}
+          </>
+        ))}
 
-        {activeTab === "campaigns" && <section className="mt-6 px-4 sm:px-0 sm:mt-8" aria-busy={loading}>
-          <div className="mb-3 flex items-end justify-between gap-3"><div><h2 className="font-serif text-xl font-bold sm:text-2xl">Campaigns you can join</h2><p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">Create a version, participate and share your story.</p></div>{!loading && results.campaigns.length > 0 && <span className="text-xs text-neutral-500">{results.campaigns.length}{results.campaignsHasMore ? "+" : ""} campaigns</span>}</div>
-          {loading && results.campaigns.length === 0 ? <DiscoverCardSkeletons kind="campaign" count={3} /> :
-            results.campaigns.length ? (
-              <>
-                <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
-                  {results.campaigns.map((campaign) => <div key={campaign.id} className="w-[min(86vw,360px)] shrink-0 snap-start sm:w-auto"><CampaignCard campaign={campaign} layout="vertical" ctaVariant="participate" /></div>)}
-                </div>
-                {results.campaignsHasMore && <div className="mt-2 flex justify-center"><button type="button" disabled={loading} onClick={() => setCampaignOffset((value) => value + PAGE_CAMPAIGNS)} className="inline-flex h-10 items-center gap-2 rounded-full border border-neutral-200 bg-white px-5 text-sm font-semibold text-neutral-800 shadow-sm transition hover:border-violet-300 hover:text-violet-700 disabled:opacity-60 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100">{loadingCampaignsMore && <LoaderCircle className="h-4 w-4 animate-spin" />}Load more campaigns</button></div>}
-              </>
-            ) : !loading ? (
-              <div className="rounded-2xl border border-dashed border-neutral-200 bg-white px-6 py-10 text-center dark:border-neutral-800 dark:bg-neutral-900"><ImageIcon className="mx-auto h-7 w-7 text-neutral-300" /><h3 className="mt-3 text-sm font-semibold">No campaigns to show</h3><p className="mt-1 text-xs text-neutral-500">Published campaigns connected to events will appear here.</p></div>
-            ) : null}
-        </section>}
+        {activeTab === "campaigns" && (
+          <>
+            {loading && results.campaigns.length === 0 ? <div className="mt-6 px-4 sm:px-0"><DiscoverCardSkeletons kind="campaign" count={2} /></div> : null}
+            {renderCampaignStrip("Campaigns you can join", results.campaigns.slice(0, Math.max(1, Math.ceil(results.campaigns.length / 2))))}
+            {renderEventStrip("Recommended events to explore", results.recommendedEvents.length ? results.recommendedEvents : results.popularEvents)}
+            {renderCampaignStrip("More campaigns", results.campaigns.slice(Math.max(1, Math.ceil(results.campaigns.length / 2))))}
+            {results.campaignsHasMore && <div className="mt-5 flex justify-center"><button type="button" disabled={loading} onClick={() => setCampaignOffset((value) => value + PAGE_CAMPAIGNS)} className="inline-flex h-10 items-center gap-2 rounded-full border border-neutral-200 bg-white px-5 text-sm font-semibold text-neutral-800 shadow-sm dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100">{loadingCampaignsMore && <LoaderCircle className="h-4 w-4 animate-spin" />}Load more campaigns</button></div>}
+            {!loading && results.campaigns.length === 0 && <div className="mt-6 rounded-2xl border border-dashed border-neutral-200 bg-white px-6 py-10 text-center dark:border-neutral-800 dark:bg-neutral-900"><ImageIcon className="mx-auto h-7 w-7 text-neutral-300" /><h3 className="mt-3 text-sm font-semibold">No campaigns to show</h3><p className="mt-1 text-xs text-neutral-500">Published campaigns connected to events will appear here.</p></div>}
+          </>
+        )}
+
         {!loading && results.events.length === 0 && results.campaigns.length === 0 && hasFilters && <div className="mt-7 px-4 text-center sm:px-0"><button type="button" onClick={clearFilters} className="rounded-full bg-neutral-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-neutral-700 dark:bg-white dark:text-neutral-900"> <Search className="mr-2 inline h-4 w-4" />Clear all filters</button></div>}
       </div>
     </div>
