@@ -20,6 +20,11 @@ export interface DiscoverCampaign extends CampaignCardData {
 export interface DiscoverResults {
   events: DiscoverEvent[];
   campaigns: DiscoverCampaign[];
+  weekendEvents: DiscoverEvent[];
+  nearbyEvents: DiscoverEvent[];
+  recommendedEvents: DiscoverEvent[];
+  pastAttendanceEvents: DiscoverEvent[];
+  recentlyEndedEvents: DiscoverEvent[];
   categories: Pick<CategoryRow, "id" | "name" | "slug" | "icon">[];
   eventsHasMore: boolean;
   campaignsHasMore: boolean;
@@ -75,7 +80,8 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
   const campaignOffset = Math.max(0, options.campaignOffset ?? 0);
   const eventPageSize = Math.min(40, Math.max(1, options.eventPageSize ?? 12));
   const campaignPageSize = Math.min(30, Math.max(1, options.campaignPageSize ?? 8));
-  const now = new Date().toISOString();
+  const nowDate = new Date();
+  const now = nowDate.toISOString();
   const search = filters.search?.trim().toLocaleLowerCase() ?? "";
   const safeSearch = search.replace(/[,%()]/g, " ").trim();
   const range = resolveDateFilterRange(filters.dateFilter);
@@ -116,6 +122,53 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
   if (categoryResult.error) throw categoryResult.error;
 
   const categories = categoryResult.data ?? [];
+  const weekendRange = resolveDateFilterRange("this_weekend");
+  const [weekendResult, nearbyResult, recentResult, attendanceResult] = await Promise.all([
+    weekendRange
+      ? supabase.from("events").select(EVENT_COLUMNS).eq("status", "published")
+          .gte("start_at", weekendRange.start).lte("start_at", weekendRange.end)
+          .order("start_at", { ascending: true }).limit(12)
+      : Promise.resolve({ data: [], error: null }),
+    filters.userCoordinates
+      ? (() => {
+          const box = calculateBoundingBox(filters.userCoordinates!, 60);
+          return supabase.from("events").select(EVENT_COLUMNS).eq("status", "published")
+            .gte("start_at", now).gte("latitude", box.minLat).lte("latitude", box.maxLat)
+            .gte("longitude", box.minLng).lte("longitude", box.maxLng)
+            .order("start_at", { ascending: true }).limit(20);
+        })()
+      : Promise.resolve({ data: [], error: null }),
+    supabase.from("events").select(EVENT_COLUMNS).in("status", ["published", "completed"])
+      .lt("end_at", now).gte("end_at", new Date(nowDate.getTime() - 30 * 86400000).toISOString())
+      .order("end_at", { ascending: false }).limit(12),
+    filters.viewerUserId
+      ? supabase.from("event_participants").select("event_id").eq("user_id", filters.viewerUserId).eq("status", "attended").limit(200)
+      : Promise.resolve({ data: [], error: null }),
+  ]);
+  if (weekendResult.error) throw weekendResult.error;
+  if (nearbyResult.error) throw nearbyResult.error;
+  if (recentResult.error) throw recentResult.error;
+  if (attendanceResult.error) throw attendanceResult.error;
+  const attendedIds = [...new Set((attendanceResult.data ?? []).map((row) => row.event_id).filter((id): id is string => Boolean(id)))];
+  const [pastResult, attendedCategoriesResult] = await Promise.all([
+    attendedIds.length
+      ? supabase.from("events").select(EVENT_COLUMNS).in("id", attendedIds).in("status", ["published", "completed"])
+          .order("end_at", { ascending: false }).limit(12)
+      : Promise.resolve({ data: [], error: null }),
+    attendedIds.length
+      ? supabase.from("events").select("category_id").in("id", attendedIds)
+      : Promise.resolve({ data: [], error: null }),
+  ]);
+  if (pastResult.error) throw pastResult.error;
+  if (attendedCategoriesResult.error) throw attendedCategoriesResult.error;
+  const attendedCategoryIds = [...new Set((attendedCategoriesResult.data ?? []).map((row) => row.category_id).filter((id): id is string => Boolean(id)))];
+  const recommendedResult = attendedCategoryIds.length
+    ? await supabase.from("events").select(EVENT_COLUMNS).eq("status", "published")
+        .in("category_id", attendedCategoryIds).gte("start_at", now)
+        .order("start_at", { ascending: true }).limit(30)
+    : { data: [], error: null };
+  if (recommendedResult.error) throw recommendedResult.error;
+
   const categoryMap = new Map(categories.map((category) => [category.id, category]));
   const rawEvents = (eventResult.data ?? []) as unknown as Omit<DiscoverEvent, "category" | "organizerName">[];
   const rawCampaigns = campaignResult.data ?? [];
@@ -136,6 +189,27 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
   const toEvent = (row: Omit<DiscoverEvent, "category" | "organizerName">): DiscoverEvent => ({ ...row, category: row.category_id ? categoryMap.get(row.category_id) ?? null : null, organizerName: profileNameMap.get(row.creator_id) ?? null });
   const eventsById = new Map(((parentEventsResult.data ?? []) as unknown as Omit<DiscoverEvent, "category" | "organizerName">[]).map((row) => [row.id, toEvent(row)]));
   const events = rankEvents(rawEvents.map(toEvent).filter((event) => matchesEvent(event, filters, search, range, boundingBox)), filters);
+  const extraRows = [
+    ...(weekendResult.data ?? []),
+    ...(nearbyResult.data ?? []),
+    ...(recentResult.data ?? []),
+    ...(pastResult.data ?? []),
+    ...(recommendedResult.data ?? []),
+  ] as unknown as Omit<DiscoverEvent, "category" | "organizerName">[];
+  const extraCreatorIds = [...new Set(extraRows.map((row) => row.creator_id))];
+  const extraProfilesResult = extraCreatorIds.length
+    ? await supabase.from("profiles").select("id, full_name, display_name, username").in("id", extraCreatorIds)
+    : { data: [], error: null };
+  if (extraProfilesResult.error) throw extraProfilesResult.error;
+  for (const profile of extraProfilesResult.data ?? []) profileNameMap.set(profile.id, profile.display_name || profile.full_name || profile.username || null);
+  const mapExtra = (rows: unknown): DiscoverEvent[] => ((rows ?? []) as unknown as Omit<DiscoverEvent, "category" | "organizerName">[])
+    .map(toEvent);
+  const weekendEvents = rankEvents(mapExtra(weekendResult.data), filters);
+  const nearbyEvents = rankEvents(mapExtra(nearbyResult.data), { ...filters, sortBy: "nearest" });
+  const recommendedEvents = rankEvents(mapExtra(recommendedResult.data), filters);
+  const pastAttendanceEvents = rankEvents(mapExtra(pastResult.data), filters);
+  const recentlyEndedEvents = rankEvents(mapExtra(recentResult.data), filters);
+
 
   // Campaigns attached to completed events stay discoverable for attendee memories and "I was there" artwork.
   const campaigns = rawCampaigns.flatMap((campaign) => {
@@ -148,5 +222,5 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
     return [{ ...campaign, event: { ...parent, category: parent.category }, template: templateMap.get(campaign.id) ?? null } as DiscoverCampaign];
   });
 
-  return { events, campaigns, categories, eventsHasMore: eventOffset + eventPageSize < (eventResult.count ?? 0), campaignsHasMore: campaignOffset + campaignPageSize < (campaignResult.count ?? 0) };
+  return { events, campaigns, weekendEvents, nearbyEvents, recommendedEvents, pastAttendanceEvents, recentlyEndedEvents, categories, eventsHasMore: eventOffset + eventPageSize < (eventResult.count ?? 0), campaignsHasMore: campaignOffset + campaignPageSize < (campaignResult.count ?? 0) };
 }
