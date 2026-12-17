@@ -215,7 +215,6 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
             {renderEventStrip("Recommended for you", results.recommendedEvents.length ? results.recommendedEvents : results.popularEvents)}
             {renderEventStrip("This weekend", results.weekendEvents)}
             {renderCampaignStrip("Campaigns you can join", results.campaigns)}
-            {renderEventStrip("Happening this weekend", results.weekendEvents.filter((event) => !usedEventIds.has(event.id)))}
             {renderEventStrip(filters.userCoordinates ? "Recommended near you" : "Popular events", filters.userCoordinates ? results.nearbyEvents : results.popularEvents)}
             {renderEventStrip("Because you attended", results.pastAttendanceEvents)}
             {renderEventStrip("Recently added", results.recentlyAddedEvents)}
