@@ -63,6 +63,8 @@ export function FeaturedEventsSection({
       if (active && res.ok) {
         setFetchedItems(res.items);
       }
+    }).catch(() => {
+      if (active) setFetchedItems([]);
     });
     return () => {
       active = false;
