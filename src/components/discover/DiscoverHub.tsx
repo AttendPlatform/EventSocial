@@ -18,7 +18,7 @@ import type { FeaturedEventWithEvent, PromotionalBannerRecord } from "@/types/pr
 
 const PAGE_EVENTS = 12;
 const PAGE_CAMPAIGNS = 8;
-const EMPTY_RESULTS: DiscoverResults = { events: [], campaigns: [], weekendEvents: [], popularEvents: [], nearbyEvents: [], recommendedEvents: [], pastAttendanceEvents: [], recentlyEndedEvents: [], categories: [], eventsHasMore: false, campaignsHasMore: false };
+const EMPTY_RESULTS: DiscoverResults = { events: [], campaigns: [], weekendEvents: [], popularEvents: [], nearbyEvents: [], recommendedEvents: [], pastAttendanceEvents: [], recentlyEndedEvents: [], recentlyAddedEvents: [], categories: [], eventsHasMore: false, campaignsHasMore: false };
 const DEFAULT_FILTERS: DiscoverFilters = { dateFilter: "all", sortBy: "upcoming" };
 
 function subscribePopState(callback: () => void) {
@@ -217,10 +217,7 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
             {renderEventStrip("Happening this weekend", results.weekendEvents)}
             {renderEventStrip(filters.userCoordinates ? "Events near you" : "Popular events", filters.userCoordinates ? results.nearbyEvents : results.popularEvents)}
             {renderEventStrip("Because you attended", results.pastAttendanceEvents)}
-            {renderEventStrip("Recently added", results.events.filter((event) => {
-              const created = new Date(event.created_at).getTime();
-              return Number.isFinite(created) && created >= Date.now() - 14 * 86400000;
-            }))}
+            {renderEventStrip("Recently added", results.recentlyAddedEvents)}
             {renderCampaignStrip("More campaigns", results.campaigns.slice(Math.max(1, Math.ceil(results.campaigns.length / 2))))}
             {!loading && !results.weekendEvents.length && !results.popularEvents.length && !results.nearbyEvents.length && !results.recommendedEvents.length && !results.pastAttendanceEvents.length && !results.recentlyEndedEvents.length && <div className="mt-6 rounded-2xl border border-dashed border-neutral-200 bg-white px-6 py-10 text-center dark:border-neutral-800 dark:bg-neutral-900"><CalendarDays className="mx-auto h-7 w-7 text-neutral-300" /><h3 className="mt-3 text-sm font-semibold">Discover events around you</h3><p className="mt-1 text-xs text-neutral-500">New events and experiences will appear here as organisers publish them.</p></div>}
           </>
