@@ -179,7 +179,6 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
       <div className="mx-auto max-w-7xl px-0 py-3 sm:px-5 sm:py-5 lg:px-8">
         <header className="mb-3 px-4 sm:px-0">
           <h1 className="font-serif text-[25px] font-bold tracking-tight sm:text-3xl">Discover<span className="text-violet-600">.</span></h1>
-          <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400 sm:text-sm">Find events, experiences and campaigns worth being part of.</p>
         </header>
         <nav aria-label="Discover sections" className="mb-4 flex border-b border-neutral-200 px-4 dark:border-neutral-800 sm:px-0">
           <button type="button" onClick={() => setActiveTab("events")} className={activeTab === "events" ? "min-h-11 flex-1 border-b-[3px] border-violet-600 text-sm font-semibold text-violet-700" : "min-h-11 flex-1 border-b-[3px] border-transparent text-sm font-semibold text-neutral-500"}>Events</button>
@@ -214,7 +213,7 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
             {loading && results.events.length === 0 ? <div className="mt-6 px-4 sm:px-0"><DiscoverCardSkeletons kind="event" count={2} /></div> : null}
             {renderEventStrip("Recommended for you", results.recommendedEvents.length ? results.recommendedEvents : results.popularEvents)}
             {renderEventStrip("This weekend", results.weekendEvents)}
-            {renderCampaignStrip("Campaigns you can join", results.campaigns)}
+            {renderCampaignStrip("Campaigns you can join", results.campaigns.slice(0, 4))}
             {renderEventStrip(filters.userCoordinates ? "Recommended near you" : "Popular events", filters.userCoordinates ? results.nearbyEvents : results.popularEvents)}
             {renderEventStrip("Because you attended", results.pastAttendanceEvents)}
             {renderEventStrip("Recently added", results.recentlyAddedEvents)}
@@ -226,8 +225,9 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
         {activeTab === "campaigns" && (
           <>
             {loading && results.campaigns.length === 0 ? <div className="mt-6 px-4 sm:px-0"><DiscoverCardSkeletons kind="campaign" count={2} /></div> : null}
-            {renderCampaignStrip("Campaigns worth joining", results.campaigns)}
+            {renderCampaignStrip("Recommended campaigns", results.campaigns.slice(0, 4))}
             {renderEventStrip("Events you might like", hasFilters ? results.events : (results.recommendedEvents.length ? results.recommendedEvents : results.popularEvents), true)}
+            {renderCampaignStrip("More campaigns to explore", results.campaigns.slice(4))}
             {results.campaignsHasMore && <div className="mt-5 flex justify-center"><button type="button" disabled={loading} onClick={() => setCampaignOffset((value) => value + PAGE_CAMPAIGNS)} className="inline-flex h-10 items-center gap-2 rounded-full border border-neutral-200 bg-white px-5 text-sm font-semibold text-neutral-800 shadow-sm dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100">{loadingCampaignsMore && <LoaderCircle className="h-4 w-4 animate-spin" />}Load more campaigns</button></div>}
             {!loading && results.campaigns.length === 0 && <div className="mt-6 rounded-2xl border border-dashed border-neutral-200 bg-white px-6 py-10 text-center dark:border-neutral-800 dark:bg-neutral-900"><ImageIcon className="mx-auto h-7 w-7 text-neutral-300" /><h3 className="mt-3 text-sm font-semibold">No campaigns to show</h3><p className="mt-1 text-xs text-neutral-500">Published campaigns connected to events will appear here.</p></div>}
           </>
