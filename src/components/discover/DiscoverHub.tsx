@@ -162,15 +162,15 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
         <h2 className="font-serif text-xl font-bold sm:text-2xl">{title}</h2>
         {showSeeMore && <button type="button" onClick={() => setActiveTab("events")} className="shrink-0 text-xs font-semibold text-violet-700 hover:text-violet-800 dark:text-violet-400">See more</button>}
       </div>
-      <div data-horizontal-strip className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {unique.map((event) => <div key={event.id} className="w-[min(88vw,600px)] shrink-0 snap-start sm:w-[min(68vw,620px)]"><EventCard event={event} friendsAttending={visibleSocialAttendance?.[event.id]} /></div>)}
+      <div data-vertical-strip className="max-h-[680px] space-y-3 overflow-y-auto overscroll-contain pr-1 [scrollbar-width:thin] snap-y snap-mandatory">
+        {unique.map((event) => <div key={event.id} className="w-full snap-start"><EventCard event={event} friendsAttending={visibleSocialAttendance?.[event.id]} /></div>)}
       </div>
     </section>;
   };
   const renderCampaignStrip = (title: string, items: DiscoverResults["campaigns"]) => items.length ? <section key={title} className="mt-7 px-4 sm:px-0" aria-label={title}>
     <h2 className="mb-3 font-serif text-xl font-bold sm:text-2xl">{title}</h2>
-    <div data-horizontal-strip className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-      {items.map((campaign) => <div key={campaign.id} className="w-[min(88vw,520px)] shrink-0 snap-start"><CampaignCard campaign={campaign} layout="vertical" ctaVariant="participate" /></div>)}
+    <div data-vertical-strip className="max-h-[720px] space-y-3 overflow-y-auto overscroll-contain pr-1 [scrollbar-width:thin] snap-y snap-mandatory">
+      {items.map((campaign) => <div key={campaign.id} className="w-full snap-start"><CampaignCard campaign={campaign} layout="horizontal" ctaVariant="participate" /></div>)}
     </div>
   </section> : null;
 
@@ -213,11 +213,13 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
           <>
             {loading && results.events.length === 0 ? <div className="mt-6 px-4 sm:px-0"><DiscoverCardSkeletons kind="event" count={2} /></div> : null}
             {renderEventStrip("Recommended for you", results.recommendedEvents.length ? results.recommendedEvents : results.popularEvents)}
-            {renderCampaignStrip("Campaigns worth joining", results.campaigns)}
-            {renderEventStrip("Happening this weekend", results.weekendEvents)}
-            {renderEventStrip(filters.userCoordinates ? "Events near you" : "Popular events", filters.userCoordinates ? results.nearbyEvents : results.popularEvents)}
+            {renderEventStrip("This weekend", results.weekendEvents)}
+            {renderCampaignStrip("Campaigns you can join", results.campaigns)}
+            {renderEventStrip("Happening this weekend", results.weekendEvents.filter((event) => !usedEventIds.has(event.id)))}
+            {renderEventStrip(filters.userCoordinates ? "Recommended near you" : "Popular events", filters.userCoordinates ? results.nearbyEvents : results.popularEvents)}
             {renderEventStrip("Because you attended", results.pastAttendanceEvents)}
             {renderEventStrip("Recently added", results.recentlyAddedEvents)}
+            {renderEventStrip("Recently ended", results.recentlyEndedEvents)}
             {!loading && !results.weekendEvents.length && !results.popularEvents.length && !results.nearbyEvents.length && !results.recommendedEvents.length && !results.pastAttendanceEvents.length && !results.recentlyEndedEvents.length && <div className="mt-6 rounded-2xl border border-dashed border-neutral-200 bg-white px-6 py-10 text-center dark:border-neutral-800 dark:bg-neutral-900"><CalendarDays className="mx-auto h-7 w-7 text-neutral-300" /><h3 className="mt-3 text-sm font-semibold">Discover events around you</h3><p className="mt-1 text-xs text-neutral-500">New events and experiences will appear here as organisers publish them.</p></div>}
           </>
         ))}
