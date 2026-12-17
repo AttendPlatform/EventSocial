@@ -260,7 +260,7 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
       const distanceDifference = distanceFor(a) - distanceFor(b);
       if (Number.isFinite(distanceDifference) && distanceDifference !== 0) return distanceDifference;
     }
-    return new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+    return new Date(b.created_at ?? 0).getTime() - new Date(a.created_at ?? 0).getTime()
       || (Number(b.views ?? 0) + Number(b.generations ?? 0) + Number(b.downloads ?? 0)) - (Number(a.views ?? 0) + Number(a.generations ?? 0) + Number(a.downloads ?? 0));
   });
 
