@@ -21,6 +21,7 @@ export interface DiscoverResults {
   events: DiscoverEvent[];
   campaigns: DiscoverCampaign[];
   weekendEvents: DiscoverEvent[];
+  popularEvents: DiscoverEvent[];
   nearbyEvents: DiscoverEvent[];
   recommendedEvents: DiscoverEvent[];
   pastAttendanceEvents: DiscoverEvent[];
@@ -123,7 +124,7 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
 
   const categories = categoryResult.data ?? [];
   const weekendRange = resolveDateFilterRange("this_weekend");
-  const [weekendResult, nearbyResult, recentResult, attendanceResult] = await Promise.all([
+  const [weekendResult, nearbyResult, recentResult, attendanceResult, popularResult] = await Promise.all([
     weekendRange
       ? supabase.from("events").select(EVENT_COLUMNS).eq("status", "published")
           .gte("start_at", weekendRange.start).lte("start_at", weekendRange.end)
@@ -141,6 +142,8 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
     supabase.from("events").select(EVENT_COLUMNS).in("status", ["published", "completed"])
       .lt("end_at", now).gte("end_at", new Date(nowDate.getTime() - 30 * 86400000).toISOString())
       .order("end_at", { ascending: false }).limit(12),
+    supabase.from("events").select(EVENT_COLUMNS).eq("status", "published").gte("start_at", now)
+      .order("participant_count", { ascending: false }).limit(20),
     filters.viewerUserId
       ? supabase.from("event_participants").select("event_id").eq("user_id", filters.viewerUserId).eq("status", "attended").limit(200)
       : Promise.resolve({ data: [], error: null }),
@@ -149,6 +152,7 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
   if (nearbyResult.error) throw nearbyResult.error;
   if (recentResult.error) throw recentResult.error;
   if (attendanceResult.error) throw attendanceResult.error;
+  if (popularResult.error) throw popularResult.error;
   const attendedIds = [...new Set((attendanceResult.data ?? []).map((row) => row.event_id).filter((id): id is string => Boolean(id)))];
   const [pastResult, attendedCategoriesResult] = await Promise.all([
     attendedIds.length
@@ -191,6 +195,7 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
   const events = rankEvents(rawEvents.map(toEvent).filter((event) => matchesEvent(event, filters, search, range, boundingBox)), filters);
   const extraRows = [
     ...(weekendResult.data ?? []),
+    ...(popularResult.data ?? []),
     ...(nearbyResult.data ?? []),
     ...(recentResult.data ?? []),
     ...(pastResult.data ?? []),
@@ -205,6 +210,7 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
   const mapExtra = (rows: unknown): DiscoverEvent[] => ((rows ?? []) as unknown as Omit<DiscoverEvent, "category" | "organizerName">[])
     .map(toEvent);
   const weekendEvents = rankEvents(mapExtra(weekendResult.data), filters);
+  const popularEvents = rankEvents(mapExtra(popularResult.data), { ...filters, sortBy: "popular" });
   const nearbyEvents = rankEvents(mapExtra(nearbyResult.data), { ...filters, sortBy: "nearest" });
   const recommendedEvents = rankEvents(mapExtra(recommendedResult.data), filters);
   const pastAttendanceEvents = rankEvents(mapExtra(pastResult.data), filters);
@@ -222,5 +228,5 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
     return [{ ...campaign, event: { ...parent, category: parent.category }, template: templateMap.get(campaign.id) ?? null } as DiscoverCampaign];
   });
 
-  return { events, campaigns, weekendEvents, nearbyEvents, recommendedEvents, pastAttendanceEvents, recentlyEndedEvents, categories, eventsHasMore: eventOffset + eventPageSize < (eventResult.count ?? 0), campaignsHasMore: campaignOffset + campaignPageSize < (campaignResult.count ?? 0) };
+  return { events, campaigns, weekendEvents, popularEvents, nearbyEvents, recommendedEvents, pastAttendanceEvents, recentlyEndedEvents, categories, eventsHasMore: eventOffset + eventPageSize < (eventResult.count ?? 0), campaignsHasMore: campaignOffset + campaignPageSize < (campaignResult.count ?? 0) };
 }
