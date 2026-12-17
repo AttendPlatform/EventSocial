@@ -38,6 +38,7 @@ export function PromotionalBannerSlot({
     []
   );
   const [failedImageIds, setFailedImageIds] = useState<Record<string, boolean>>({});
+  const [activeBannerIndex, setActiveBannerIndex] = useState(0);
   const trackedImpressionRef = useRef<Set<string>>(new Set());
 
   const hydrated = useSyncExternalStore(
@@ -102,27 +103,31 @@ export function PromotionalBannerSlot({
     };
   }, [initialBanners, placement]);
 
-  const activeBanner = useMemo(() => {
+  const activeBanners = useMemo(() => {
     const banners = initialBanners ?? fetchedBanners;
-    const ordered = sortBannersByPriority(banners);
-    for (const banner of ordered) {
-      if (!isSafeBannerDestinationUrl(banner.destination_url)) {
-        continue;
-      }
+    return sortBannersByPriority(banners).filter((banner) => {
+      if (!isSafeBannerDestinationUrl(banner.destination_url)) return false;
       const { fallbackSrc } = resolveBannerImages(banner);
-      if (!fallbackSrc) {
-        continue;
-      }
-      if (dismissedIds[banner.id]) {
-        continue;
-      }
-      if ((sessionViews[banner.id] ?? 0) >= sessionViewCap) {
-        continue;
-      }
-      return banner;
-    }
-    return null;
+      if (!fallbackSrc || dismissedIds[banner.id]) return false;
+      return (sessionViews[banner.id] ?? 0) < sessionViewCap;
+    });
   }, [initialBanners, fetchedBanners, dismissedIds, sessionViews, sessionViewCap]);
+
+  useEffect(() => {
+    setActiveBannerIndex(0);
+  }, [placement, activeBanners.length]);
+
+  useEffect(() => {
+    if (activeBanners.length < 2) return;
+    const interval = window.setInterval(() => {
+      setActiveBannerIndex((index) => (index + 1) % activeBanners.length);
+    }, 6000);
+    return () => window.clearInterval(interval);
+  }, [activeBanners.length]);
+
+  const activeBanner = activeBanners.length
+    ? activeBanners[activeBannerIndex % activeBanners.length]
+    : null;
 
   useEffect(() => {
     if (!hydrated || !activeBanner) return;
