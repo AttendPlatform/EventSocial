@@ -235,7 +235,7 @@ export function PromotionalBannerSlot({
       className={
         placement === "home"
           ? "mx-auto max-w-7xl px-5 pt-10 sm:px-6"
-          : "mt-4"
+          : ""
       }
     >
       <div className="group relative">
@@ -263,6 +263,22 @@ export function PromotionalBannerSlot({
         >
           <X className="h-4 w-4" />
         </button>
+        {activeBanners.length > 1 && (
+          <div className="absolute bottom-2 right-3 z-10 flex items-center gap-1" role="group" aria-label="Choose promotional banner">
+            {activeBanners.map((banner, index) => (
+              <button
+                key={banner.id}
+                type="button"
+                onClick={() => setActiveBannerIndex(index)}
+                aria-label={`Show promotion ${index + 1}`}
+                aria-pressed={index === activeBannerIndex}
+                className="flex h-6 w-6 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950/60"
+              >
+                <span className={`h-1.5 rounded-full transition-all ${index === activeBannerIndex ? "w-4 bg-white" : "w-1.5 bg-white/60 hover:bg-white"}`} />
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );
