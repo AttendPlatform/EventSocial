@@ -69,3 +69,147 @@ The original brief was reviewed against the repository and against payment, conc
 | 28 | Six sprints put payments, wallet, check-in, comms, imports and analytics in a linear chain gated by an external Paystack approval. | Paystack account work starts on day one, in parallel with Phase 0. Payment code ships behind a feature flag and runs against Paystack test mode until approval lands. |
 | 29 | Sprint 5 mixes communications with external imports. | Kept together for capacity, but each has its own PR and acceptance block. |
 | 30 | No rollback plan for money migrations. | Migrations are additive and forward only in production. Rollback is a feature flag switch plus a documented down script for staging. |
+
+---
+
+## 3. Product and Financial Decisions
+
+| Area | Decision |
+| :-- | :-- |
+| EventSocial platform fee | 2% of the ticket subtotal per successful paid order, charged to the organizer's proceeds |
+| Payment-processing fees | Borne by attendee or organizer according to the event's `fee_bearer` setting |
+| Paid organizer verification | Mandatory before accepting payments |
+| Payment provider | Paystack, behind a `PaymentProvider` interface |
+| Payout model | Provider-managed settlement and split. No manual collection and forwarding by EventSocial |
+| Payout target | Within 24 hours, subject to Paystack's approved settlement arrangement and cleared funds. Not guaranteed by split payments |
+| Currency | NGN. USD only for eligible organizers behind a flag. EUR deferred |
+| Reserve and escrow | None controlled by EventSocial |
+| Free events | No EventSocial fee |
+| External ticketing | Independent of internal checkout |
+
+### Open decisions
+
+| ID | Decision needed | Default used in this plan | Owner |
+| :-- | :-- | :-- | :-- |
+| D1 | Paystack confirmation of subaccount split, fee bearer mapping, settlement window, refund mechanics and USD support | Blocks Phase B go-live, not development | Product owner |
+| D2 | Whether the platform fee is waived on tickets priced at zero inside a paid event | Zero price tickets are free tickets, no fee, no payment | Product owner |
+| D3 | Platform fee on refund | Refunded proportionally | Product owner |
+| D4 | VAT treatment of the platform fee | `tax_minor` column exists, value 0 | Finance |
+| D5 | Who funds a refund when the organizer has already been settled and has insufficient balance | Refund stays `pending_funds`, organizer is notified, EventSocial does not fund it | Product owner |
+| D6 | Email provider for confirmations | In-app and push first, email behind a configured provider | Tech lead |
+| D7 | Reservation hold time | 15 minutes | Product owner |
+
+## 4. Participation Models
+
+Existing models are retained: `free`, `registration`, `paid`, `external` (enum `participation_model`). Online is a delivery format, not a model.
+
+| Model | Creates | Participant status | Ticket |
+| :-- | :-- | :-- | :-- |
+| free | participant row, type `attendee` | `attending` | none |
+| registration, auto approve | participant row, type `registrant` | `registered` | none |
+| registration, manual approve | participant row, type `registrant` | `pending`, then `registered` or `rejected` | none |
+| paid | order, order items, payment, tickets, participant row type `ticket_holder` | `ticketed` after verified payment | one per seat |
+| external | outbound click record only | none | none |
+
+Rules:
+
+1. Every state change is performed server-side by a server action or `SECURITY DEFINER` function, never by a client write.
+2. A unique partial index on `(event_id, user_id)` for active participant rows prevents duplicate active attendance. Cancelled rows are kept for history and do not count.
+3. A paid purchase upserts the participant row to `ticket_holder` and `ticketed`. Refunding all of a user's tickets moves the row to `cancelled`. A partial refund leaves it `ticketed`.
+4. Pending and rejected registrants never appear in public attendee counts, avatar stacks or the attendee audience.
+5. Online access details (meeting link) are returned only by a server function that checks for a confirmed participant or a valid ticket. They are never part of the public event payload.
+6. Campaign participation, saves and RSVP stay independent. No code path in V2 writes to one as a side effect of another.
+
+## 5. Payment Architecture
+
+### 5.1 Layering
+
+```
+UI -> server action / route handler -> payments service -> PaymentProvider (Paystack adapter)
+                                              |
+                                              v
+                                   Postgres functions (reserve, finalize, refund)
+```
+
+- `src/lib/payments/provider.ts`: interface (`initialize`, `verify`, `refund`, `verifyWebhookSignature`).
+- `src/lib/payments/paystack.ts`: adapter. Secret key read from server-only environment variables, never prefixed `NEXT_PUBLIC_`.
+- `src/lib/payments/fees.ts`: pure fee calculator, fully unit tested.
+- Money-changing state transitions live in Postgres functions so they are atomic and callable from both the webhook and the verify path.
+
+### 5.2 Checkout flow
+
+1. Client submits ticket type ids, quantities and attendee details. It sends no prices.
+2. Server validates event state, sale window, organizer verification, per-order and per-user limits, and attendee fields.
+3. `create_checkout_order` runs in one transaction: it locks the ticket type rows, checks remaining inventory (`quantity - sold - active reservations`), inserts the order (`pending`), the order items with price snapshots and the reservation with `expires_at`.
+4. The server calls Paystack initialize with the order reference, amount, currency, subaccount, bearer and metadata containing the order id. The Paystack `reference` equals the order's unique payment reference.
+5. The client is redirected to Paystack. The callback page only calls the server verify path and displays the result. It never marks anything paid.
+6. Verify and webhook both call `finalize_paid_order(reference, provider_payload)`.
+
+### 5.3 Idempotent retry
+
+- A checkout idempotency key (client generated UUID stored on the order, unique per user and event) makes double clicks and refreshes return the same order.
+- A user with an open `pending` order for the same event and items gets that order back, with its reservation extended once, instead of a second order.
+- Retry after a failed or abandoned payment creates a new Paystack reference under the same order and a new `payment_transactions` row. The order id and reservation are preserved while unexpired.
+
+### 5.4 Payment and order states
+
+Payment transaction: `initialized`, `pending`, `success`, `failed`, `abandoned`, `refund_pending`, `refunded`, `partially_refunded`.
+Order: `pending`, `paid`, `expired`, `cancelled`, `refunded`, `partially_refunded`.
+
+Transitions are monotonic. An out of order event may never move a `success` back to `pending` or `failed`. The transition table is encoded in the database function, not only in application code. Pending is never treated as paid.
+
+## 6. Fee Calculation
+
+All amounts are `bigint` minor units (kobo, cents) with an ISO currency column. No floating point anywhere, including in JavaScript, where integer math is done with `BigInt` or safe integers and percentages are expressed in basis points.
+
+Inputs: subtotal `S` (sum of item unit price times quantity), platform fee rate `p` = 200 bps, Paystack fee schedule (rate `r` in bps, flat `f`, flat waiver threshold `w`, cap `c`), `fee_bearer`.
+
+- Platform fee `P = round_half_up(S * p / 10000)`, computed once per order. Never per ticket.
+- Processing fee function `F(T)` is the provider's fee on a charged total `T`: `min(c, round_half_up(T * r / 10000) + (T >= w ? f : 0))` with the real schedule loaded from `fee_schedules`.
+- `fee_bearer = organizer`: `T = S`, processing fee `F(S)`, organizer proceeds `S - P - F(S)`.
+- `fee_bearer = attendee`: `T` is the smallest value such that `T - F(T) >= S`. Solve the closed form for the uncapped case, then verify by recomputing `F(T)` and adjust by one minor unit until the inequality holds. Proceeds `S - P`.
+- Free tickets and zero totals never reach the payment provider.
+- Guard: if `P + F(T) >= S`, reject the order for organizer-bearer events (non-positive proceeds) and require a minimum ticket price per currency.
+
+Reconciliation: after verify, store the provider's reported `fees` next to the computed value. A mismatch above one minor unit raises a `reconciliation_flags` row and alerts. The calculator and verify path agree on rounding because both are covered by the same table of fixture cases.
+
+Checkout shows ticket subtotal, processing fee (when attendee bears it), total and, for organizers, the deduction preview. The numbers shown are the numbers charged: the server returns the breakdown and the client renders it without recomputing.
+
+## 7. Webhooks and Reliability
+
+### 7.1 Verification
+
+- Read the raw body with `request.text()`. Do not parse before verifying.
+- Compute HMAC SHA-512 of the raw body with the Paystack secret key, compare with the `x-paystack-signature` header using a constant-time comparison. Reject on mismatch with 401 and no processing.
+- Webhook route is excluded from session and CSRF handling and requires no cookies.
+
+### 7.2 Persistence before processing
+
+Insert into `payment_webhook_events (provider, event_id or derived hash, event_type, reference, payload, received_at, processed_at, status)` with a unique constraint on the provider event identity. A duplicate insert short-circuits with a 200. Processing is retried from this table, so a crash after insert loses nothing.
+
+### 7.3 Processing rules
+
+- `charge.success`: load the transaction by reference, assert amount, currency, order id, event id and user id equal the stored values, then call `finalize_paid_order`. Any mismatch marks the transaction `failed_validation`, creates a reconciliation flag and issues no ticket.
+- `charge.failed` and abandoned: mark transaction, release the reservation when no other open transaction exists.
+- Refund events: update refund rows and ticket states through the refund function.
+- Settlement and transfer events, where Paystack sends them: update settlement status only, never ticket state.
+- Unknown events are stored and acknowledged.
+- `finalize_paid_order` takes `SELECT ... FOR UPDATE` on the order, is a no-op if already `paid`, and issues tickets using a unique key `(order_item_id, seat_index)` so a second call cannot create a second set.
+
+### 7.4 Late and edge cases
+
+| Case | Behavior |
+| :-- | :-- |
+| Webhook after browser closed | Webhook finalizes the order. Verify page later shows the ticket. |
+| Verify page and webhook race | Row lock serializes. Second caller is a no-op. |
+| Success arrives after reservation expired | Re-check inventory under lock. If inventory remains, issue tickets. If not, mark the order `paid_unfulfilled`, start an automatic full refund, notify the attendee. |
+| Duplicate webhook | Unique key short-circuits. |
+| Out of order events | Monotonic state table rejects regressions. |
+| Browser refresh during checkout | Idempotency key returns the existing order. |
+| Verification revoked mid-checkout | Initialization is rechecked at the moment of `create_checkout_order`. A transaction already initialized is allowed to complete and is refundable. New sales stop immediately. |
+| Network failure calling Paystack initialize | Order stays `pending` with a reservation, retry reuses it. Expiry job cleans up. |
+| Reconciliation drift | Scheduled job lists `pending` transactions older than 30 minutes and verifies them against Paystack. |
+
+### 7.5 Inventory expiry
+
+A scheduled job (reuse the existing scheduler in `src/lib/notifications/scheduler.ts` or Supabase cron, decided in Phase 0) expires reservations. Availability queries also ignore reservations past `expires_at`, so correctness never depends on the job running on time.
