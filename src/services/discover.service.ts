@@ -237,7 +237,7 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
   const recentlyEndedEvents = mapExtra(recentResult.data)
     .sort((a, b) => new Date(b.end_at || b.start_at).getTime() - new Date(a.end_at || a.start_at).getTime());
   const recentlyAddedEvents = rankEvents(mapExtra(recentlyAddedResult.data), filters)
-    .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+    .sort((a, b) => new Date(b.created_at ?? 0).getTime() - new Date(a.created_at ?? 0).getTime());
 
 
   // Campaigns attached to completed events stay discoverable for attendee memories and "I was there" artwork.
@@ -250,7 +250,7 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
     if (search && ![campaign.title, campaign.description, parent.title, parent.description, parent.venue_name, parent.address, parent.city, parent.state, parent.organizerName, profileNameMap.get(campaign.creator_id ?? "") ?? null, parent.category?.name].some((value) => includesQuery(value, search))) return [];
     return [{ ...campaign, event: { ...parent, category: parent.category }, template: templateMap.get(campaign.id) ?? null } as DiscoverCampaign];
   }).sort((a, b) => {
-    const categoryScore = (campaign: DiscoverCampaign) => categoryFrequency.get(campaign.event?.category_id ?? "") ?? 0;
+    const categoryScore = (campaign: DiscoverCampaign) => categoryFrequency.get(campaign.event?.category?.id ?? "") ?? 0;
     const categoryDifference = categoryScore(b) - categoryScore(a);
     if (categoryDifference) return categoryDifference;
     if (filters.userCoordinates) {
