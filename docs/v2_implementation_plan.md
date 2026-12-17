@@ -230,7 +230,7 @@ Extend `event_participants` and `event_organizers`. Add the following. Every tab
 | `inventory_reservations` | Held seats with `expires_at` | released or consumed exactly once |
 | `payment_transactions` | One row per provider attempt, amounts, fees, provider payload | unique provider reference |
 | `payment_webhook_events` | Raw events and processing state | unique provider event identity |
-| `tickets` | One row per attendee seat, the right of entry | unique `(order_item_id, seat_index)`, `token_hash` unique |
+| `tickets` | One row per attendee seat, the right of entry | unique `(order_item_id, seat_index)`, unique `public_id` |
 | `ticket_check_ins` | Append-only record of admissions and rejected attempts | one successful row per ticket |
 | `refunds` | Refund request, decision, provider result, fee split | linked to order and transaction |
 | `organizer_verifications` | Status, submission, provider result, rejection reason | one active row per organizer account |
@@ -247,11 +247,12 @@ Ticket statuses: `valid`, `checked_in`, `cancelled`, `refunded`, `expired`. Ther
 
 ### 8.2 Ticket security
 
-- `token` is 32 random bytes from a CSPRNG, base64url encoded. The QR encodes a versioned opaque string (`es1.<ticket_public_id>.<token>`) with no personal data. Only `sha256(token)` is stored.
-- The backup code is separate: 10 characters from an unambiguous alphabet (no `0O1IL`), about 50 bits of entropy, stored as a hash with a per-ticket salt. It is not derived from any id or from the QR token.
-- Because the hash is of high entropy input, lookup is by hash equality. Lookups are always scoped to an event the staff member is permitted on, which caps brute force surface.
-- Backup code attempts are rate limited per staff user, per event and per IP, with lockout after repeated failures, and every failed attempt is logged.
-- The attendee sees their QR and backup code only on the authenticated ticket screen. Cross-device access works because tickets are keyed to the account. To display the plaintext after issuance without storing it, the QR payload is regenerated from a server-side signed value (HMAC of the ticket public id with a server secret) rather than from a stored raw token. Chosen design: the QR carries `ticket_public_id` plus an HMAC signature, verified on scan. The backup code is encrypted at rest with a server key so the owner can view it again. Both choices are confirmed in Phase 0 review.
+- Each ticket has a `public_id` of 16 random bytes from a CSPRNG, base64url encoded. It is never derived from a sequential id.
+- The QR encodes `es1.<public_id>.<signature>` where `signature` is an HMAC-SHA256 of the public id and event id with a server-only secret. It contains no personal data. Scans verify the signature before any database lookup, and the attendee can re-render the QR from any device because nothing secret is stored per ticket. The secret supports versioned rotation through the `es1` prefix.
+- The backup code is a separate random value: 10 characters from an unambiguous alphabet (no `0`, `O`, `1`, `I`, `L`), about 50 bits of entropy. It is not derived from the QR or any id. Store a SHA-256 lookup hash for verification and an encrypted copy so the owner can view it again on the authenticated ticket screen.
+- Lookups are always scoped to an event the staff member is permitted on.
+- Backup code attempts are rate limited per staff user, per event and per IP, with a temporary lockout after repeated failures. Every failed attempt is logged.
+- The backup code is an entry method only. It is not an account recovery mechanism. Cross-device access works because tickets belong to the account.
 
 ### 8.3 Check-in atomicity
 
