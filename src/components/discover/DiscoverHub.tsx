@@ -211,7 +211,7 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
         ) : (
           <>
             {loading && results.events.length === 0 ? <div className="mt-6 px-4 sm:px-0"><DiscoverCardSkeletons kind="event" count={2} /></div> : null}
-            {renderEventStrip("Recommended for you", results.recommendedEvents.length ? results.recommendedEvents : results.popularEvents)}
+            {renderEventStrip("Recommended for you", results.recommendedEvents)}
             {renderEventStrip("This weekend", results.weekendEvents)}
             {renderCampaignStrip("Campaigns you can join", results.campaigns.slice(0, 4))}
             {renderEventStrip(filters.userCoordinates ? "Recommended near you" : "Popular events", filters.userCoordinates ? results.nearbyEvents : results.popularEvents)}
