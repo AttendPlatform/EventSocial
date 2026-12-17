@@ -254,7 +254,7 @@ export function PromotionalBannerSlot({
       }
     >
       <div
-        className="group relative"
+        className="group relative touch-pan-y"
         onTouchStart={(event) => {
           const touch = event.touches[0];
           touchStartRef.current = { x: touch.clientX, y: touch.clientY };
@@ -315,7 +315,7 @@ export function PromotionalBannerSlot({
                 aria-pressed={index === normalizedBannerIndex}
                 className="flex h-6 w-6 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950/60"
               >
-                <span className={`h-1.5 rounded-full transition-all ${index === activeBannerIndex ? "w-4 bg-white" : "w-1.5 bg-white/60 hover:bg-white"}`} />
+                <span className={`h-1.5 rounded-full transition-all ${index === normalizedBannerIndex ? "w-4 bg-white" : "w-1.5 bg-white/60 hover:bg-white"}`} />
               </button>
             ))}
           </div>
