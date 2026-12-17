@@ -149,6 +149,10 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
     const dy = touch.clientY - start.y;
     if (Math.abs(dx) > 75 && Math.abs(dx) > Math.abs(dy) * 1.3) setActiveTab(dx < 0 ? "campaigns" : "events");
   };
+  const attendedCategoryCounts = new Map<string, number>();
+  results.pastAttendanceEvents.forEach((event) => { const category = event.category?.name; if (category) attendedCategoryCounts.set(category, (attendedCategoryCounts.get(category) ?? 0) + 1); });
+  const strongestAttendedCategory = [...attendedCategoryCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+  const personalizedRecommendationTitle = strongestAttendedCategory ? `Because you attended ${strongestAttendedCategory} events` : null;
   const usedEventIds = new Set<string>();
   if (activeTab === "events" && !hasFilters) results.events.forEach((event) => usedEventIds.add(event.id));
   const renderEventStrip = (title: string, items: DiscoverResults["events"], showSeeMore = false) => {
@@ -217,7 +221,7 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
             </section>}
             {renderCampaignStrip("Campaigns you can join", results.campaigns.slice(0, 4))}
             {results.events.length > 4 && <section className="mt-7 px-4 sm:px-0" aria-label="More events"><div className="space-y-4">{results.events.slice(4, 8).map((event) => <EventCard key={event.id} event={event} friendsAttending={visibleSocialAttendance?.[event.id]} />)}</div></section>}
-            {renderEventStrip("Because you attended", results.recommendedEvents)}
+            {personalizedRecommendationTitle && renderEventStrip(personalizedRecommendationTitle, results.recommendedEvents)}
             {renderEventStrip("Happening this weekend", results.weekendEvents)}
             {filters.userCoordinates && renderEventStrip("Events near you", results.nearbyEvents)}
             {renderEventStrip("Recently added", results.recentlyAddedEvents)}
