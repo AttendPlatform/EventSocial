@@ -124,7 +124,7 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
 
   const categories = categoryResult.data ?? [];
   const weekendRange = resolveDateFilterRange("this_weekend");
-  const [weekendResult, nearbyResult, recentResult, attendanceResult, popularResult] = await Promise.all([
+  const [weekendResult, nearbyResult, recentResult, popularResult, attendanceResult] = await Promise.all([
     weekendRange
       ? supabase.from("events").select(EVENT_COLUMNS).eq("status", "published")
           .gte("start_at", weekendRange.start).lte("start_at", weekendRange.end)
