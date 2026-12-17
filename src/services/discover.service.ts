@@ -117,7 +117,7 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
   const [categoryResult, eventResult, campaignResult] = await Promise.all([
     supabase.from("event_categories").select("id, name, slug, icon").order("name"),
     eventQuery.range(eventOffset, eventOffset + eventPageSize - 1),
-    supabase.from("campaigns").select("id, event_id, creator_id, title, slug, description, status, views, generations, downloads, participants, created_at", { count: "exact" }).eq("status", "published").order("created_at", { ascending: false }).range(campaignOffset, campaignOffset + campaignPageSize - 1),
+    supabase.from("campaigns").select("id, event_id, creator_id, title, slug, description, status, views, generations, downloads, participants, created_at", { count: "exact" }).eq("status", "published").order("created_at", { ascending: false }).limit(200),
   ]);
   if (eventResult.error) throw eventResult.error;
   if (campaignResult.error) throw campaignResult.error;
@@ -264,5 +264,6 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
       || (Number(b.views ?? 0) + Number(b.generations ?? 0) + Number(b.downloads ?? 0)) - (Number(a.views ?? 0) + Number(a.generations ?? 0) + Number(a.downloads ?? 0));
   });
 
-  return { events, campaigns, weekendEvents, popularEvents, nearbyEvents, recommendedEvents, pastAttendanceEvents, recentlyEndedEvents, recentlyAddedEvents, categories, eventsHasMore: eventOffset + eventPageSize < (eventResult.count ?? 0), campaignsHasMore: campaignOffset + campaignPageSize < (campaignResult.count ?? 0) };
+  const paginatedCampaigns = campaigns.slice(campaignOffset, campaignOffset + campaignPageSize);
+  return { events, campaigns: paginatedCampaigns, weekendEvents, popularEvents, nearbyEvents, recommendedEvents, pastAttendanceEvents, recentlyEndedEvents, recentlyAddedEvents, categories, eventsHasMore: eventOffset + eventPageSize < (eventResult.count ?? 0), campaignsHasMore: campaignOffset + campaignPageSize < campaigns.length };
 }
