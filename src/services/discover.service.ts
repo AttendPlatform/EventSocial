@@ -103,7 +103,9 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
     eventQuery = eventQuery.gte("latitude", boundingBox.minLat).lte("latitude", boundingBox.maxLat)
       .gte("longitude", boundingBox.minLng).lte("longitude", boundingBox.maxLng);
   }
-  if (range) eventQuery = eventQuery.gte("start_at", range.start).lte("start_at", range.end);
+  if (range) eventQuery = eventQuery.or(
+    `and(start_at.lte.${range.end},end_at.gte.${range.start}),and(start_at.gte.${range.start},start_at.lte.${range.end})`
+  );
   const hostSearchResult = safeSearch
     ? await supabase.from("profiles").select("id").or(`display_name.ilike.%${safeSearch}%,full_name.ilike.%${safeSearch}%,username.ilike.%${safeSearch}%`).limit(100)
     : null;
