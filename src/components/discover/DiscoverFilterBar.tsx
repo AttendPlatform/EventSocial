@@ -24,9 +24,6 @@ export function DiscoverFilterBar({ filters, onFiltersChange, categories, isPend
   const filtersRef = useRef(filters);
   useEffect(() => { filtersRef.current = filters; }, [filters]);
   useEffect(() => {
-    setSearch(filters.search ?? "");
-  }, [filters.search]);
-  useEffect(() => {
     const timer = window.setTimeout(() => {
       const value = search.trim() || undefined;
       if (value !== filtersRef.current.search) onFiltersChange({ ...filtersRef.current, search: value });
