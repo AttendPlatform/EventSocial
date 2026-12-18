@@ -8,10 +8,11 @@ import type { CampaignCardData, CampaignParentEventSummary, CampaignTemplatePrev
 
 type EventRow = Database["public"]["Tables"]["events"]["Row"];
 type CategoryRow = Database["public"]["Tables"]["event_categories"]["Row"];
-export type DiscoverEvent = Pick<EventRow, "id" | "creator_id" | "category_id" | "title" | "slug" | "description" | "cover_image" | "venue_name" | "address" | "city" | "state" | "country" | "is_online" | "online_url" | "start_at" | "end_at" | "status" | "views" | "participant_count" | "created_at" | "latitude" | "longitude" | "participation_model"> & {
+export type DiscoverEvent = Pick<EventRow, "id" | "creator_id" | "category_id" | "title" | "slug" | "description" | "cover_image" | "venue_name" | "address" | "city" | "state" | "country" | "is_online" | "online_url" | "start_at" | "end_at" | "status" | "views" | "participant_count" | "created_at" | "latitude" | "longitude" | "participation_model" | "participation_config"> & {
   category: Pick<CategoryRow, "id" | "name" | "slug" | "icon"> | null;
   organizerName: string | null;
   distanceKm?: number;
+  viewerStatus?: string | null;
 };
 export interface DiscoverCampaign extends CampaignCardData {
   event: (CampaignParentEventSummary & { category?: Pick<CategoryRow, "id" | "name" | "slug" | "icon"> | null; latitude?: number | null; longitude?: number | null; description?: string | null }) | null;
@@ -37,7 +38,7 @@ const EVENT_COLUMNS = `
   id, creator_id, category_id, title, slug, description, cover_image,
   venue_name, address, city, state, country, is_online, online_url,
   start_at, end_at, status, views, participant_count, created_at, latitude, longitude,
-  participation_model
+  participation_model, participation_config
 `;
 const includesQuery = (value: string | null | undefined, query: string) => Boolean(value?.toLocaleLowerCase().includes(query));
 function normalizedLocationTerms(location: string): string[] {
@@ -205,7 +206,27 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
   for (const template of templatesResult.data ?? []) if (template.campaign_id && !templateMap.has(template.campaign_id)) templateMap.set(template.campaign_id, template as CampaignTemplatePreview);
   const toEvent = (row: Omit<DiscoverEvent, "category" | "organizerName">): DiscoverEvent => ({ ...row, category: row.category_id ? categoryMap.get(row.category_id) ?? null : null, organizerName: profileNameMap.get(row.creator_id) ?? null });
   const eventsById = new Map(((parentEventsResult.data ?? []) as unknown as Omit<DiscoverEvent, "category" | "organizerName">[]).map((row) => [row.id, toEvent(row)]));
-  const events = rankEvents(rawEvents.map(toEvent).filter((event) => matchesEvent(event, filters, search, range, boundingBox)), filters);
+  const events = rankEvents(rawEvents.map(toEvent).filter((event) => matchesEvent(event, filters, search, range, boundingBox)).map(withViewerStatus), filters);
+  const allFeedEventIds = [...new Set([
+    ...rawEvents.map((event) => event.id),
+    ...(weekendResult.data ?? []).map((event) => event.id),
+    ...(popularResult.data ?? []).map((event) => event.id),
+    ...(nearbyResult.data ?? []).map((event) => event.id),
+    ...(recentResult.data ?? []).map((event) => event.id),
+    ...(pastResult.data ?? []).map((event) => event.id),
+    ...(recommendedResult.data ?? []).map((event) => event.id),
+    ...(recentlyAddedResult.data ?? []).map((event) => event.id),
+  ])];
+  const viewerAttendanceResult = filters.viewerUserId && allFeedEventIds.length
+    ? await supabase.from("event_participants").select("event_id, status")
+        .eq("user_id", filters.viewerUserId).in("event_id", allFeedEventIds)
+    : { data: [], error: null };
+  if (viewerAttendanceResult.error) throw viewerAttendanceResult.error;
+  const viewerStatusByEventId = new Map((viewerAttendanceResult.data ?? []).map((row) => [row.event_id, row.status]));
+  const withViewerStatus = (event: DiscoverEvent): DiscoverEvent => ({
+    ...event,
+    viewerStatus: viewerStatusByEventId.get(event.id) ?? null,
+  });
   const extraRows = [
     ...(weekendResult.data ?? []),
     ...(popularResult.data ?? []),
@@ -223,20 +244,20 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
   for (const profile of extraProfilesResult.data ?? []) profileNameMap.set(profile.id, profile.display_name || profile.full_name || profile.username || null);
   const mapExtra = (rows: unknown): DiscoverEvent[] => ((rows ?? []) as unknown as Omit<DiscoverEvent, "category" | "organizerName">[])
     .map(toEvent);
-  const weekendEvents = rankEvents(mapExtra(weekendResult.data), filters);
-  const popularEvents = rankEvents(mapExtra(popularResult.data), { ...filters, sortBy: "popular" });
-  const nearbyEvents = rankEvents(mapExtra(nearbyResult.data), { ...filters, sortBy: "nearest" });
-  const recommendedEvents = rankEvents(mapExtra(recommendedResult.data), { ...filters, sortBy: filters.userCoordinates ? "nearest" : "upcoming" })
+  const weekendEvents = rankEvents(mapExtra(weekendResult.data).map(withViewerStatus), filters);
+  const popularEvents = rankEvents(mapExtra(popularResult.data).map(withViewerStatus), { ...filters, sortBy: "popular" });
+  const nearbyEvents = rankEvents(mapExtra(nearbyResult.data).map(withViewerStatus), { ...filters, sortBy: "nearest" });
+  const recommendedEvents = rankEvents(mapExtra(recommendedResult.data).map(withViewerStatus), { ...filters, sortBy: filters.userCoordinates ? "nearest" : "upcoming" })
     .sort((a, b) => (categoryFrequency.get(b.category_id ?? "") ?? 0) - (categoryFrequency.get(a.category_id ?? "") ?? 0)
       || (a.distanceKm ?? Number.POSITIVE_INFINITY) - (b.distanceKm ?? Number.POSITIVE_INFINITY)
       || new Date(a.start_at).getTime() - new Date(b.start_at).getTime()
       || (b.participant_count ?? 0) - (a.participant_count ?? 0));
-  const pastAttendanceEvents = mapExtra(pastResult.data)
+  const pastAttendanceEvents = mapExtra(pastResult.data).map(withViewerStatus)
     .filter((event) => new Date(event.end_at || event.start_at).getTime() < nowDate.getTime())
     .sort((a, b) => new Date(b.end_at || b.start_at).getTime() - new Date(a.end_at || a.start_at).getTime());
-  const recentlyEndedEvents = mapExtra(recentResult.data)
+  const recentlyEndedEvents = mapExtra(recentResult.data).map(withViewerStatus)
     .sort((a, b) => new Date(b.end_at || b.start_at).getTime() - new Date(a.end_at || a.start_at).getTime());
-  const recentlyAddedEvents = rankEvents(mapExtra(recentlyAddedResult.data), filters)
+  const recentlyAddedEvents = rankEvents(mapExtra(recentlyAddedResult.data).map(withViewerStatus), filters)
     .sort((a, b) => new Date(b.created_at ?? 0).getTime() - new Date(a.created_at ?? 0).getTime());
 
 
