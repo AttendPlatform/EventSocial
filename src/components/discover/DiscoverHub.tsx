@@ -175,6 +175,10 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
   results.pastAttendanceEvents.forEach((event) => { const category = event.category?.name; if (category) attendedCategoryCounts.set(category, (attendedCategoryCounts.get(category) ?? 0) + 1); });
   const strongestAttendedCategory = [...attendedCategoryCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
   const personalizedRecommendationTitle = strongestAttendedCategory ? `Because you attended ${strongestAttendedCategory} events` : null;
+  const recommendationPool = [...results.recommendedEvents, ...results.nearbyEvents, ...results.weekendEvents, ...results.recentlyAddedEvents, ...results.popularEvents, ...results.events];
+  const uniqueRecommendationPool = [...new Map(recommendationPool.map((event) => [event.id, event])).values()];
+  const onlineEvents = uniqueRecommendationPool.filter((event) => event.is_online);
+  const learningEvents = uniqueRecommendationPool.filter((event) => /learn|education|workshop|training|seminar|course|lecture|masterclass|career development/i.test(event.category?.name ?? ""));
   const usedEventIds = new Set<string>();
   if (activeTab === "events" && !hasFilters) results.events.forEach((event) => usedEventIds.add(event.id));
   const renderEventStrip = (title: string, items: DiscoverResults["events"], showSeeMore = true) => {
@@ -196,8 +200,8 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
   };
   const renderCampaignStrip = (title: string, items: DiscoverResults["campaigns"]) => items.length ? <section key={title} className="mt-7 px-4 sm:px-0 lg:mt-10" aria-label={title}>
     <div className="mb-3 flex items-center justify-between gap-3 lg:mb-4"><h2 className="font-serif text-xl font-bold sm:text-2xl lg:text-[1.65rem]">{title}</h2>{activeTab === "events" && <button type="button" onClick={() => { setActiveTab("campaigns"); setCampaignFeedExpanded(true); }} className="shrink-0 text-xs font-semibold text-violet-700 hover:text-violet-800 dark:text-violet-400 sm:rounded-full sm:px-3 sm:py-2 sm:transition sm:hover:bg-violet-50 dark:sm:hover:bg-violet-950/40">See all campaigns</button>}</div>
-    <div data-horizontal-strip className="flex flex-col gap-3 sm:gap-4">
-      {items.map((campaign) => <div key={campaign.id}><CampaignCard campaign={campaign} layout="horizontal" ctaVariant="participate" /></div>)}
+    <div data-horizontal-strip className="grid auto-cols-[calc(50%-6px)] grid-flow-col snap-x snap-mandatory gap-3 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:auto-cols-[calc(33.333%-8px)] xl:auto-cols-[calc(25%-9px)]">
+      {items.map((campaign) => <div key={campaign.id} className="min-w-0 snap-start"><CampaignCard campaign={campaign} ctaVariant="participate" className="h-full" /></div>)}
     </div>
   </section> : null;
 
@@ -247,6 +251,8 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
             {renderEventStrip("Happening this weekend", results.weekendEvents)}
             {filters.userCoordinates && renderEventStrip("Events near you", results.nearbyEvents)}
             {renderEventStrip("Recently added", results.recentlyAddedEvents)}
+            {renderEventStrip("Online events — join from anywhere", onlineEvents)}
+            {renderEventStrip("Learn, grow & explore", learningEvents)}
             {renderEventStrip("Recently ended", results.recentlyEndedEvents)}
             {renderEventStrip("Popular events", results.popularEvents)}
             {results.events.length > 8 && <section className="mt-7 px-4 sm:px-0" aria-label="More upcoming events"><div className="space-y-4">{results.events.slice(8).map((event) => <EventCard key={event.id} event={event} friendsAttending={visibleSocialAttendance?.[event.id]} />)}</div></section>}
