@@ -118,8 +118,6 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
       if (!cancelled) { setLoading(false); setLoadingEventsMore(false); setLoadingCampaignsMore(false); }
     });
     return () => { cancelled = true; };
-  // fetchState.loadedKey intentionally distinguishes a new filter set from an appended page.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filters, filtersKey, urlSearch, eventOffset, campaignOffset, userId]);
 
   const resultEventIdsKey = useMemo(() => results.events.map((event) => event.id).join(","), [results.events]);
