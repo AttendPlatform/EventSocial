@@ -236,7 +236,7 @@ export function parseDiscoverFiltersFromSearchParams(
     "this_month",
   ];
 
-  const validSortOptions: DiscoverSortOption[] = ["upcoming", "popular", "nearest"];
+  const validSortOptions: DiscoverSortOption[] = ["for_you", "upcoming", "popular", "nearest"];
 
   const dateFilter = validDateFilters.includes(rawDate as DateFilterOption)
     ? (rawDate as DateFilterOption)
@@ -244,7 +244,7 @@ export function parseDiscoverFiltersFromSearchParams(
 
   const sortBy = validSortOptions.includes(rawSort as DiscoverSortOption)
     ? (rawSort as DiscoverSortOption)
-    : undefined;
+    : "for_you";
 
   const isOnline = rawOnline !== undefined ? rawOnline === "true" || rawOnline === "1" : undefined;
   const isFree = rawFree !== undefined ? rawFree === "true" || rawFree === "1" : undefined;
