@@ -92,6 +92,8 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
   const eventOffset = Math.max(0, options.eventOffset ?? 0);
   const campaignOffset = Math.max(0, options.campaignOffset ?? 0);
   const eventPageSize = Math.min(40, Math.max(1, options.eventPageSize ?? 12));
+  const eventQueryOffset = filters.sortBy === "for_you" ? 0 : eventOffset;
+  const eventQuerySize = filters.sortBy === "for_you" ? Math.min(100, eventOffset + eventPageSize) : eventPageSize;
   const campaignPageSize = Math.min(30, Math.max(1, options.campaignPageSize ?? 8));
   const includeRecommendations = options.includeRecommendations ?? (eventOffset === 0 && campaignOffset === 0);
   const nowDate = new Date();
@@ -130,7 +132,7 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
 
   const [categoryResult, eventResult, campaignResult] = await Promise.all([
     supabase.from("event_categories").select("id, name, slug, icon").order("name"),
-    eventQuery.range(eventOffset, eventOffset + eventPageSize - 1),
+    eventQuery.range(eventQueryOffset, eventQueryOffset + eventQuerySize - 1),
     supabase.from("campaigns").select("id, event_id, creator_id, title, slug, description, status, views, generations, downloads, participants, created_at", { count: "exact" }).eq("status", "published").order("created_at", { ascending: false }).range(campaignOffset, campaignOffset + campaignPageSize - 1),
   ]);
   if (eventResult.error) throw eventResult.error;
@@ -242,7 +244,10 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
     ...event,
     viewerStatus: viewerStatusByEventId.get(event.id) ?? null,
   });
-  const events = rankEvents(rawEvents.map(toEvent).filter((event) => matchesEvent(event, filters, search, range, boundingBox)).map(withViewerStatus), filters, categoryFrequency);
+  const rankedEvents = rankEvents(rawEvents.map(toEvent).filter((event) => matchesEvent(event, filters, search, range, boundingBox)).map(withViewerStatus), filters, categoryFrequency);
+  const events = filters.sortBy === "for_you"
+    ? rankedEvents.slice(eventOffset, eventOffset + eventPageSize)
+    : rankedEvents;
   const extraRows = [
     ...(weekendResult.data ?? []),
     ...(popularResult.data ?? []),
