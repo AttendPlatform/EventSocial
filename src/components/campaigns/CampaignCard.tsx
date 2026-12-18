@@ -55,7 +55,48 @@ export function CampaignCard({
       })()
     : "Date TBA";
 
-  if (layout === "horizontal") {
+  if (layout === "discover") {
+      const statusLabel = campaign.status === "published" || campaign.status === "active" ? "Live" : campaign.status || "Campaign";
+      return (
+        <article
+          onClick={onClick}
+          className={`group relative flex h-full flex-col overflow-hidden rounded-[20px] border border-neutral-200 bg-white p-2.5 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-violet-300 hover:shadow-lg hover:shadow-violet-500/10 dark:border-neutral-800 dark:bg-neutral-900 ${className}`}
+        >
+          <Link href={`/campaign/${campaign.slug}`} className="relative block aspect-[16/10] overflow-hidden rounded-[14px] bg-violet-900">
+            {previewImage ? (
+              <OptimizedImage src={previewImage} alt={campaign.title} fill sizes="(max-width: 640px) 92vw, (max-width: 1024px) 45vw, 30vw" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+            ) : (
+              <div className="flex h-full items-center justify-center bg-gradient-to-br from-violet-800 to-indigo-900"><Sparkles className="h-10 w-10 text-violet-200" /></div>
+            )}
+            <div className="absolute inset-0 bg-gradient-to-t from-neutral-950/75 via-transparent to-neutral-950/10" />
+            <span className="absolute left-3 top-3 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-800 shadow-sm">{statusLabel}</span>
+            {showSaveButton && <div className="absolute right-2 top-2"><SaveButton targetId={campaign.id} targetType="campaign" initialSaved={isSaved} variant="overlay" /></div>}
+            <span className="absolute bottom-3 left-3 right-3 line-clamp-2 font-serif text-xl font-bold leading-tight text-white sm:text-2xl">{campaign.title}</span>
+          </Link>
+          <div className="flex flex-1 flex-col px-1 pb-1 pt-3">
+            <h3 className="line-clamp-2 font-serif text-base font-bold leading-snug text-neutral-900 dark:text-neutral-100">{campaign.title}</h3>
+            {parentEvent && (
+              <div className="mt-2 flex min-w-0 items-center gap-1.5 text-xs text-neutral-500 dark:text-neutral-400">
+                <CalendarDays className="h-3.5 w-3.5 shrink-0 text-neutral-400" />
+                <span className="min-w-0 truncate">{parentEvent.title}{parentEvent.start_at ? " · " + formattedDate : ""}</span>
+              </div>
+            )}
+            {descriptionText && <p className="mt-2 line-clamp-2 text-xs leading-5 text-neutral-500 dark:text-neutral-400">{descriptionText}</p>}
+            <div className="mt-auto flex items-center justify-between gap-3 border-t border-neutral-100 pt-3 dark:border-neutral-800">
+              <div className="flex min-w-0 items-center gap-1.5 text-xs text-neutral-500 dark:text-neutral-400">
+                <Users className="h-4 w-4 shrink-0 text-violet-600" />
+                <span className="truncate">{formatCampaignParticipants(participantCount)} joined</span>
+              </div>
+              <Link href={`/campaign/${campaign.slug}`} className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-full bg-violet-600 px-4 text-xs font-semibold text-white shadow-sm transition hover:bg-violet-700">
+                {ctaLabel === "Participate" ? "Join campaign" : ctaLabel}
+              </Link>
+            </div>
+          </div>
+        </article>
+      );
+    }
+  
+    if (layout === "horizontal") {
     return (
       <article
         onClick={onClick}
