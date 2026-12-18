@@ -164,7 +164,7 @@ export function EventCard({
             href={`/events/${event.id}`}
             className="shrink-0 rounded-full bg-violet-600 px-2.5 sm:px-3 py-1 text-[10px] sm:text-[11px] font-semibold text-white shadow-sm transition hover:bg-violet-700"
           >
-            Attend
+            {actionLabel}
           </Link>
         ) : (
           <span className="shrink-0 rounded-full bg-neutral-100 px-2.5 py-1 text-[10px] font-semibold text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400">
