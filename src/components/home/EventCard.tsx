@@ -159,7 +159,11 @@ export function EventCard({
           />
         </div>
 
-        {viewerStatus === "attended" ? (\n          <span className="shrink-0 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">Attended</span>\n        ) : viewerStatus === "attending" || viewerStatus === "registered" || viewerStatus === "ticketed" ? (\n          <span className="shrink-0 rounded-full bg-violet-50 px-2.5 py-1 text-[10px] font-semibold text-violet-700 dark:bg-violet-950/40 dark:text-violet-300">Attending</span>\n        ) : canAttend ? (
+        {viewerStatus === "attended" ? (
+          <span className="shrink-0 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">Attended</span>
+        ) : viewerStatus === "attending" || viewerStatus === "registered" || viewerStatus === "ticketed" ? (
+          <span className="shrink-0 rounded-full bg-violet-50 px-2.5 py-1 text-[10px] font-semibold text-violet-700 dark:bg-violet-950/40 dark:text-violet-300">Attending</span>
+        ) : canAttend ? (
           <Link
             href={`/events/${event.id}`}
             className="shrink-0 rounded-full bg-violet-600 px-2.5 sm:px-3 py-1 text-[10px] sm:text-[11px] font-semibold text-white shadow-sm transition hover:bg-violet-700"
