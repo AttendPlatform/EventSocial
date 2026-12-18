@@ -25,9 +25,7 @@ export function EventCard({
 }) {
   const category = "category" in event && event.category ? event.category : getCategory(event as Event);
   const eventStatus = "status" in event ? event.status : "published";
-  const eventEndAt = "end_at" in event ? event.end_at : null;
-  const eventEndTime = new Date(eventEndAt || event.start_at || "").getTime();
-  const canAttend = eventStatus === "published" && Number.isFinite(eventEndTime) && eventEndTime > Date.now();
+  const canAttend = eventStatus === "published" && !( "isEnded" in event && event.isEnded );
   const viewerStatus = "viewerStatus" in event ? event.viewerStatus : null;
   const participationModel = "participation_model" in event ? event.participation_model : "free";
   const participationConfig = "participation_config" in event && event.participation_config && typeof event.participation_config === "object"
