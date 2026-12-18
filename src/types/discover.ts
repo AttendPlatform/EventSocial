@@ -7,7 +7,7 @@ export type DateFilterOption =
 
 export type LocationFilterMode = "all" | "near_me" | "online" | "city";
 
-export type DiscoverSortOption = "upcoming" | "popular" | "nearest";
+export type DiscoverSortOption = "for_you" | "upcoming" | "popular" | "nearest";
 
 export interface DiscoverDateRange {
   start: string;
