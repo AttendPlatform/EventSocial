@@ -87,8 +87,8 @@ export function DiscoverFilterBar({ filters, onFiltersChange, categories, isPend
       <div className="flex items-center gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <label className="relative inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-neutral-200 bg-white px-3 text-xs font-semibold text-neutral-700 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200">
           <span>Sort</span>
-          <select aria-label="Sort events" value={filters.sortBy ?? "upcoming"} onChange={(event) => onFiltersChange({ ...filters, sortBy: event.target.value as "upcoming" | "popular" | "nearest" })} className="cursor-pointer bg-transparent outline-none">
-            <option value="upcoming">Soonest</option>
+          <select aria-label="Sort events" value={filters.sortBy ?? "for_you"} onChange={(event) => onFiltersChange({ ...filters, sortBy: event.target.value as "for_you" | "upcoming" | "popular" | "nearest" })} className="cursor-pointer bg-transparent outline-none">
+            <option value="for_you">For you</option>\n            <option value="upcoming">Soonest</option>
             <option value="popular">Popular</option>
             <option value="nearest" disabled={!filters.userCoordinates}>Nearest</option>
           </select>
