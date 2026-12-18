@@ -32,7 +32,7 @@ export interface DiscoverResults {
   eventsHasMore: boolean;
   campaignsHasMore: boolean;
 }
-export interface DiscoverPageOptions { eventOffset?: number; campaignOffset?: number; eventPageSize?: number; campaignPageSize?: number; }
+export interface DiscoverPageOptions { eventOffset?: number; campaignOffset?: number; eventPageSize?: number; campaignPageSize?: number; includeRecommendations?: boolean; }
 
 const EVENT_COLUMNS = `
   id, creator_id, category_id, title, slug, description, cover_image,
@@ -83,6 +83,7 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
   const campaignOffset = Math.max(0, options.campaignOffset ?? 0);
   const eventPageSize = Math.min(40, Math.max(1, options.eventPageSize ?? 12));
   const campaignPageSize = Math.min(30, Math.max(1, options.campaignPageSize ?? 8));
+  const includeRecommendations = options.includeRecommendations ?? (eventOffset === 0 && campaignOffset === 0);
   const nowDate = new Date();
   const now = nowDate.toISOString();
   const search = filters.search?.trim().toLocaleLowerCase() ?? "";
@@ -120,7 +121,7 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
   const [categoryResult, eventResult, campaignResult] = await Promise.all([
     supabase.from("event_categories").select("id, name, slug, icon").order("name"),
     eventQuery.range(eventOffset, eventOffset + eventPageSize - 1),
-    supabase.from("campaigns").select("id, event_id, creator_id, title, slug, description, status, views, generations, downloads, participants, created_at", { count: "exact" }).eq("status", "published").order("created_at", { ascending: false }).limit(200),
+    supabase.from("campaigns").select("id, event_id, creator_id, title, slug, description, status, views, generations, downloads, participants, created_at", { count: "exact" }).eq("status", "published").order("created_at", { ascending: false }).range(campaignOffset, campaignOffset + campaignPageSize - 1),
   ]);
   if (eventResult.error) throw eventResult.error;
   if (campaignResult.error) throw campaignResult.error;
@@ -129,13 +130,13 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
   const categories = categoryResult.data ?? [];
   const weekendRange = resolveDateFilterRange("this_weekend");
   const [weekendResult, nearbyResult, recentResult, popularResult, attendanceResult, recentlyAddedResult] = await Promise.all([
-    weekendRange
+    includeRecommendations && weekendRange
       ? supabase.from("events").select(EVENT_COLUMNS).eq("status", "published")
           .gte("start_at", weekendRange.start).lte("start_at", weekendRange.end)
           .or(`start_at.gte.${now},and(start_at.lt.${now},end_at.gte.${now})`)
           .order("start_at", { ascending: true }).limit(12)
       : Promise.resolve({ data: [], error: null }),
-    filters.userCoordinates
+    includeRecommendations && filters.userCoordinates
       ? (() => {
           const box = calculateBoundingBox(filters.userCoordinates!, 60);
           return supabase.from("events").select(EVENT_COLUMNS).eq("status", "published")
@@ -144,16 +145,16 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
             .order("start_at", { ascending: true }).limit(20);
         })()
       : Promise.resolve({ data: [], error: null }),
-    supabase.from("events").select(EVENT_COLUMNS).in("status", ["published", "completed"])
+    includeRecommendations ? supabase.from("events").select(EVENT_COLUMNS).in("status", ["published", "completed"])
       .lt("end_at", now).gte("end_at", new Date(nowDate.getTime() - 30 * 86400000).toISOString())
       .order("end_at", { ascending: false }).limit(12),
-    supabase.from("events").select(EVENT_COLUMNS).eq("status", "published")
+    includeRecommendations ? supabase.from("events").select(EVENT_COLUMNS).eq("status", "published")
       .or(`start_at.gte.${now},and(start_at.lt.${now},end_at.gte.${now})`)
       .order("participant_count", { ascending: false }).limit(20),
-    filters.viewerUserId
+    includeRecommendations && filters.viewerUserId
       ? supabase.from("event_participants").select("event_id").eq("user_id", filters.viewerUserId).eq("status", "attended").limit(200)
       : Promise.resolve({ data: [], error: null }),
-    supabase.from("events").select(EVENT_COLUMNS).eq("status", "published")
+    includeRecommendations ? supabase.from("events").select(EVENT_COLUMNS).eq("status", "published")
       .or(`start_at.gte.${now},and(start_at.lt.${now},end_at.gte.${now})`)
       .gte("created_at", new Date(nowDate.getTime() - 14 * 86400000).toISOString())
       .order("created_at", { ascending: false }).limit(12),
@@ -166,11 +167,11 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
   if (recentlyAddedResult.error) throw recentlyAddedResult.error;
   const attendedIds = [...new Set((attendanceResult.data ?? []).map((row) => row.event_id).filter((id): id is string => Boolean(id)))];
   const [pastResult, attendedCategoriesResult] = await Promise.all([
-    attendedIds.length
+    includeRecommendations && attendedIds.length
       ? supabase.from("events").select(EVENT_COLUMNS).in("id", attendedIds).in("status", ["published", "completed"])
           .order("end_at", { ascending: false }).limit(12)
       : Promise.resolve({ data: [], error: null }),
-    attendedIds.length
+    includeRecommendations && attendedIds.length
       ? supabase.from("events").select("category_id").in("id", attendedIds)
       : Promise.resolve({ data: [], error: null }),
   ]);
@@ -181,7 +182,7 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
     if (row.category_id) categoryFrequency.set(row.category_id, (categoryFrequency.get(row.category_id) ?? 0) + 1);
   }
   const attendedCategoryIds = [...categoryFrequency.keys()];
-  const recommendedResult = attendedCategoryIds.length
+  const recommendedResult = includeRecommendations && attendedCategoryIds.length
     ? await supabase.from("events").select(EVENT_COLUMNS).eq("status", "published")
         .in("category_id", attendedCategoryIds)
         .or(`start_at.gte.${now},and(start_at.lt.${now},end_at.gte.${now})`)
@@ -287,6 +288,5 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
       || (Number(b.views ?? 0) + Number(b.generations ?? 0) + Number(b.downloads ?? 0)) - (Number(a.views ?? 0) + Number(a.generations ?? 0) + Number(a.downloads ?? 0));
   });
 
-  const paginatedCampaigns = campaigns.slice(campaignOffset, campaignOffset + campaignPageSize);
-  return { events, campaigns: paginatedCampaigns, weekendEvents, popularEvents, nearbyEvents, recommendedEvents, pastAttendanceEvents, recentlyEndedEvents, recentlyAddedEvents, categories, eventsHasMore: eventOffset + eventPageSize < (eventResult.count ?? 0), campaignsHasMore: campaignOffset + campaignPageSize < campaigns.length };
+  return { events, campaigns, weekendEvents, popularEvents, nearbyEvents, recommendedEvents, pastAttendanceEvents, recentlyEndedEvents, recentlyAddedEvents, categories, eventsHasMore: eventOffset + eventPageSize < (eventResult.count ?? 0), campaignsHasMore: campaignOffset + campaignPageSize < (campaignResult.count ?? 0) };
 }
