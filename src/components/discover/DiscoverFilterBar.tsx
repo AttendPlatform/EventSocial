@@ -82,14 +82,6 @@ export function DiscoverFilterBar({ filters, onFiltersChange, categories, isPend
       </form>
 
       <div className="flex items-center gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:flex-wrap lg:overflow-visible">
-        <label className="relative inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-neutral-200 bg-white px-3 text-xs font-semibold text-neutral-700 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200">
-          <span>Sort</span>
-          <select aria-label="Sort events" value={filters.sortBy ?? "for_you"} onChange={(event) => onFiltersChange({ ...filters, sortBy: event.target.value as "for_you" | "upcoming" | "popular" | "nearest" })} className="cursor-pointer bg-transparent outline-none">
-            <option value="for_you">For you</option>\n            <option value="upcoming">Soonest</option>
-            <option value="popular">Popular</option>
-            <option value="nearest" disabled={!filters.userCoordinates}>Nearest</option>
-          </select>
-        </label>
         <button type="button" onClick={() => setLocationOpen(true)} className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-violet-200 bg-violet-50 px-3 text-xs font-semibold text-violet-800 dark:border-violet-900 dark:bg-violet-950/40 dark:text-violet-200">
           {locating ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <MapPin className="h-3.5 w-3.5" />}
           <span>{locationLabel}</span><ChevronDown className="h-3 w-3" />
@@ -104,6 +96,14 @@ export function DiscoverFilterBar({ filters, onFiltersChange, categories, isPend
           className={`inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-3 text-xs font-semibold transition ${filters.isFree ? "border-violet-600 bg-violet-600 text-white" : "border-neutral-200 bg-white text-neutral-700 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200"}`}>
           <span className={`relative h-4 w-7 rounded-full transition ${filters.isFree ? "bg-white/35" : "bg-neutral-200 dark:bg-neutral-700"}`}><span className={`absolute top-0.5 h-3 w-3 rounded-full bg-white transition ${filters.isFree ? "left-3.5" : "left-0.5"}`} /></span>Free
         </button>
+        <label className="relative inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-neutral-200 bg-white px-3 text-xs font-semibold text-neutral-700 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200">
+          <span>Sort</span>
+          <select aria-label="Sort events" value={filters.sortBy ?? "for_you"} onChange={(event) => onFiltersChange({ ...filters, sortBy: event.target.value as "for_you" | "upcoming" | "popular" | "nearest" })} className="cursor-pointer bg-transparent outline-none">
+            <option value="for_you">For you</option>\n            <option value="upcoming">Soonest</option>
+            <option value="popular">Popular</option>
+            <option value="nearest" disabled={!filters.userCoordinates}>Nearest</option>
+          </select>
+        </label>
       </div>
       {locationOpen && (
         <div className="fixed inset-0 z-[100] flex items-end justify-center bg-neutral-950/45 p-0 backdrop-blur-[2px] sm:items-center sm:p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) setLocationOpen(false); }}>
