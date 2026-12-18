@@ -147,17 +147,20 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
       : Promise.resolve({ data: [], error: null }),
     includeRecommendations ? supabase.from("events").select(EVENT_COLUMNS).in("status", ["published", "completed"])
       .lt("end_at", now).gte("end_at", new Date(nowDate.getTime() - 30 * 86400000).toISOString())
-      .order("end_at", { ascending: false }).limit(12),
+      .order("end_at", { ascending: false }).limit(12)
+      : Promise.resolve({ data: [], error: null }),
     includeRecommendations ? supabase.from("events").select(EVENT_COLUMNS).eq("status", "published")
       .or(`start_at.gte.${now},and(start_at.lt.${now},end_at.gte.${now})`)
-      .order("participant_count", { ascending: false }).limit(20),
+      .order("participant_count", { ascending: false }).limit(20)
+      : Promise.resolve({ data: [], error: null }),
     includeRecommendations && filters.viewerUserId
       ? supabase.from("event_participants").select("event_id").eq("user_id", filters.viewerUserId).eq("status", "attended").limit(200)
       : Promise.resolve({ data: [], error: null }),
     includeRecommendations ? supabase.from("events").select(EVENT_COLUMNS).eq("status", "published")
       .or(`start_at.gte.${now},and(start_at.lt.${now},end_at.gte.${now})`)
       .gte("created_at", new Date(nowDate.getTime() - 14 * 86400000).toISOString())
-      .order("created_at", { ascending: false }).limit(12),
+      .order("created_at", { ascending: false }).limit(12)
+      : Promise.resolve({ data: [], error: null }),
   ]);
   if (weekendResult.error) throw weekendResult.error;
   if (nearbyResult.error) throw nearbyResult.error;
