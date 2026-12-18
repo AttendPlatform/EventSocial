@@ -62,8 +62,8 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
       const delta = currentY - lastScrollYRef.current;
       setIsScrolled(currentY > 80);
       if (currentY <= 80) setShowTabBar(true);
-      else if (delta > 6) setShowTabBar(true);
-      else if (delta < -6) setShowTabBar(false);
+      else if (delta > 6) setShowTabBar(false);
+      else if (delta < -6) setShowTabBar(true);
       lastScrollYRef.current = currentY;
     };
     window.addEventListener("scroll", handleScroll, { passive: true });
