@@ -63,8 +63,6 @@ export default function AvatarStack({
 
     if (initialAttendees.length > 0) return;
 
-    if (fallbackCount === 0 && !attendeeCache.has(eventId)) return;
-
     let active = true;
 
     if (attendeeCache.has(eventId)) {
