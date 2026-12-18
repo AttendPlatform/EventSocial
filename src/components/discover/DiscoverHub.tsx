@@ -19,7 +19,7 @@ import type { FeaturedEventWithEvent, PromotionalBannerRecord } from "@/types/pr
 const PAGE_EVENTS = 12;
 const PAGE_CAMPAIGNS = 8;
 const EMPTY_RESULTS: DiscoverResults = { events: [], campaigns: [], weekendEvents: [], popularEvents: [], nearbyEvents: [], recommendedEvents: [], pastAttendanceEvents: [], recentlyEndedEvents: [], recentlyAddedEvents: [], categories: [], eventsHasMore: false, campaignsHasMore: false };
-const DEFAULT_FILTERS: DiscoverFilters = { dateFilter: "all", sortBy: "upcoming" };
+const DEFAULT_FILTERS: DiscoverFilters = { dateFilter: "all", sortBy: "for_you" };
 
 function subscribePopState(callback: () => void) {
   window.addEventListener("popstate", callback);
@@ -142,7 +142,7 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
 
   const visibleSocialAttendance = userId && socialAttendance.ownerId === userId ? socialAttendance.map : undefined;
   const hasFilters = Boolean(filters.search || filters.city || filters.isOnline || filters.isFree || filters.nearMe || filters.categoryId || (filters.dateFilter && filters.dateFilter !== "all"));
-  const clearFilters = () => handleFiltersChange({ dateFilter: "all", sortBy: "upcoming" });
+  const clearFilters = () => handleFiltersChange({ dateFilter: "all", sortBy: "for_you" });
   const eventHeading = filters.nearMe ? "Events near you" : filters.city ? `Events in ${filters.city}` : filters.isOnline ? "Online events" : "Upcoming events";
   const showPromotions = !hasFilters;
   const handleTouchStart = (event: TouchEvent<HTMLDivElement>) => {
