@@ -181,7 +181,7 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
   const renderCampaignStrip = (title: string, items: DiscoverResults["campaigns"]) => items.length ? <section key={title} className="mt-8 px-4 sm:px-0 lg:mt-10" aria-label={title}>
     <div className="mb-4 flex items-center justify-between gap-3"><h2 className="font-serif text-xl font-bold sm:text-2xl lg:text-[1.65rem]">{title}</h2>{activeTab === "events" && <button type="button" onClick={() => { setActiveTab("campaigns"); setCampaignFeedExpanded(true); }} className="shrink-0 rounded-full px-3 py-2 text-xs font-semibold text-violet-700 transition hover:bg-violet-50 dark:text-violet-400 dark:hover:bg-violet-950/40">See all campaigns</button>}</div>
     <div data-horizontal-strip className="grid grid-flow-col auto-cols-[calc(50%-6px)] gap-3 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:grid-flow-row lg:grid-cols-3 lg:overflow-visible xl:grid-cols-4">
-      {items.map((campaign) => <div key={campaign.id} className="min-w-0"><CampaignCard campaign={campaign} layout="vertical" ctaVariant="participate" className="h-full" /></div>)}
+      {items.map((campaign) => <div key={campaign.id} className="min-w-0"><CampaignCard campaign={campaign} layout="discover" ctaVariant="participate" className="h-full" /></div>)}
     </div>
   </section> : null;
 
