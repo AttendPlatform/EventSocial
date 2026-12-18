@@ -59,6 +59,13 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
     lastScrollYRef.current = window.scrollY;
     const handleScroll = () => {
       const currentY = window.scrollY;
+      // Scroll-responsive tab navigation is a mobile-only convenience.
+      if (window.matchMedia("(min-width: 768px)").matches) {
+        setIsScrolled(false);
+        setShowTabBar(true);
+        lastScrollYRef.current = currentY;
+        return;
+      }
       const delta = currentY - lastScrollYRef.current;
       setIsScrolled(currentY > 80);
       if (currentY <= 80) setShowTabBar(true);
@@ -66,8 +73,13 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
       else if (delta < -6) setShowTabBar(true);
       lastScrollYRef.current = currentY;
     };
+    handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    window.addEventListener("resize", handleScroll);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleScroll);
+    };
   }, []);
 
   useEffect(() => {
