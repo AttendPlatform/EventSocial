@@ -178,7 +178,7 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
   const recommendationPool = [...results.recommendedEvents, ...results.nearbyEvents, ...results.weekendEvents, ...results.recentlyAddedEvents, ...results.popularEvents, ...results.events];
   const uniqueRecommendationPool = [...new Map(recommendationPool.map((event) => [event.id, event])).values()];
   const onlineEvents = uniqueRecommendationPool.filter((event) => event.is_online);
-  const learningEvents = uniqueRecommendationPool.filter((event) => /learn|education|workshop|training|seminar|course|lecture|masterclass|career development/i.test(event.category?.name ?? ""));
+  const learningEvents = uniqueRecommendationPool.filter((event) => /learn|education|workshop|training|seminar|course|lecture|masterclass|career|professional development|skill|academic|science/i.test(event.category?.name ?? ""));
   const usedEventIds = new Set<string>();
   if (activeTab === "events" && !hasFilters) results.events.forEach((event) => usedEventIds.add(event.id));
   const renderEventStrip = (title: string, items: DiscoverResults["events"], showSeeMore = true) => {
