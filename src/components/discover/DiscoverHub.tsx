@@ -167,29 +167,29 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
       return true;
     });
     if (!unique.length) return null;
-    return <section key={title} className="mt-7 px-4 sm:px-0" aria-label={title}>
-      <div className="mb-3 flex items-center justify-between gap-3">
-        <h2 className="font-serif text-xl font-bold sm:text-2xl">{title}</h2>
-        {showSeeMore && <button type="button" onClick={() => setExpandedFeed((current) => current === title ? null : title)} className="shrink-0 text-xs font-semibold text-violet-700 hover:text-violet-800 dark:text-violet-400">{expandedFeed === title ? "Show less" : "See all"}</button>}
+    return <section key={title} className="mt-8 px-4 sm:px-0 lg:mt-10" aria-label={title}>
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <h2 className="font-serif text-xl font-bold sm:text-2xl lg:text-[1.65rem]">{title}</h2>
+        {showSeeMore && <button type="button" onClick={() => setExpandedFeed((current) => current === title ? null : title)} className="shrink-0 rounded-full px-3 py-2 text-xs font-semibold text-violet-700 transition hover:bg-violet-50 dark:text-violet-400 dark:hover:bg-violet-950/40">{expandedFeed === title ? "Show less" : "See all"}</button>}
       </div>
-      <div data-horizontal-strip className={expandedFeed === title ? "grid grid-cols-2 gap-3" : "flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"}>
-        {unique.map((event) => <div key={event.id} className={expandedFeed === title ? "min-w-0" : "w-[calc(50%-6px)] min-w-[calc(50%-6px)] shrink-0 snap-start"}><EventCard event={event} friendsAttending={visibleSocialAttendance?.[event.id]} /></div>)}
+      <div data-horizontal-strip className={expandedFeed === title ? "grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3" : "grid grid-flow-col auto-cols-[calc(50%-6px)] gap-3 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:grid-flow-row lg:grid-cols-3 lg:overflow-visible xl:grid-cols-4"}>
+        {unique.map((event) => <div key={event.id} className="min-w-0"><EventCard event={event} friendsAttending={visibleSocialAttendance?.[event.id]} /></div>)}
       </div>
     </section>;
   };
-  const renderCampaignStrip = (title: string, items: DiscoverResults["campaigns"]) => items.length ? <section key={title} className="mt-7 px-4 sm:px-0" aria-label={title}>
-    <div className="mb-3 flex items-center justify-between gap-3"><h2 className="font-serif text-xl font-bold sm:text-2xl">{title}</h2>{activeTab === "events" && <button type="button" onClick={() => setActiveTab("campaigns")} className="shrink-0 text-xs font-semibold text-violet-700 hover:text-violet-800 dark:text-violet-400">See all</button>}</div>
-    <div data-horizontal-strip className="grid grid-flow-col auto-cols-[calc(50%-6px)] snap-x snap-mandatory gap-3 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-      {items.map((campaign) => <div key={campaign.id} className="min-w-0 snap-start"><CampaignCard campaign={campaign} layout="vertical" ctaVariant="participate" /></div>)}
+  const renderCampaignStrip = (title: string, items: DiscoverResults["campaigns"]) => items.length ? <section key={title} className="mt-8 px-4 sm:px-0 lg:mt-10" aria-label={title}>
+    <div className="mb-4 flex items-center justify-between gap-3"><h2 className="font-serif text-xl font-bold sm:text-2xl lg:text-[1.65rem]">{title}</h2>{activeTab === "events" && <button type="button" onClick={() => setActiveTab("campaigns")} className="shrink-0 rounded-full px-3 py-2 text-xs font-semibold text-violet-700 transition hover:bg-violet-50 dark:text-violet-400 dark:hover:bg-violet-950/40">See all campaigns</button>}</div>
+    <div data-horizontal-strip className="grid grid-flow-col auto-cols-[calc(50%-6px)] gap-3 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:grid-flow-row lg:grid-cols-3 lg:overflow-visible xl:grid-cols-4">
+      {items.map((campaign) => <div key={campaign.id} className="min-w-0"><CampaignCard campaign={campaign} layout="vertical" ctaVariant="participate" className="h-full" /></div>)}
     </div>
   </section> : null;
 
   return (
     <div onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd} className="min-h-screen bg-[#faf9f7] pb-24 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100 md:pb-16">
-      <div className="mx-auto max-w-7xl px-0 py-3 sm:px-5 sm:py-5 lg:px-8">
-        <nav aria-label="Discover sections" className="mb-4 flex border-b border-neutral-200 px-4 dark:border-neutral-800 sm:px-0">
-          <button type="button" onClick={() => setActiveTab("events")} className={activeTab === "events" ? "min-h-11 flex-1 border-b-[3px] border-violet-600 text-sm font-semibold text-violet-700" : "min-h-11 flex-1 border-b-[3px] border-transparent text-sm font-semibold text-neutral-500"}>Events</button>
-          <button type="button" onClick={() => setActiveTab("campaigns")} className={activeTab === "campaigns" ? "min-h-11 flex-1 border-b-[3px] border-violet-600 text-sm font-semibold text-violet-700" : "min-h-11 flex-1 border-b-[3px] border-transparent text-sm font-semibold text-neutral-500"}>Campaigns</button>
+      <div className="mx-auto w-full max-w-[1440px] px-0 py-3 sm:px-6 sm:py-6 lg:px-10 xl:px-12">
+        <nav aria-label="Discover sections" className="mb-6 flex w-full gap-1 border-b border-neutral-200 px-4 dark:border-neutral-800 sm:w-fit sm:rounded-full sm:border sm:bg-white sm:p-1 sm:shadow-sm dark:sm:border-neutral-800 dark:sm:bg-neutral-900">
+          <button type="button" onClick={() => setActiveTab("events")} className={activeTab === "events" ? "min-h-10 min-w-28 rounded-full bg-violet-600 px-5 text-sm font-semibold text-white shadow-sm sm:min-w-32" : "min-h-10 min-w-28 rounded-full px-5 text-sm font-semibold text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 sm:min-w-32"}>Events</button>
+          <button type="button" onClick={() => setActiveTab("campaigns")} className={activeTab === "campaigns" ? "min-h-10 min-w-28 rounded-full bg-violet-600 px-5 text-sm font-semibold text-white shadow-sm sm:min-w-32" : "min-h-10 min-w-28 rounded-full px-5 text-sm font-semibold text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 sm:min-w-32"}>Campaigns</button>
         </nav>
         <div className="px-4 sm:px-0">
           <DiscoverFilterBar key={filters.search ?? "empty-search"} filters={filters} onFiltersChange={handleFiltersChange} categories={results.categories} isPending={loading} searchPlaceholder={activeTab === "campaigns" ? "Search campaigns, events, hosts" : "Search events, hosts, places"} />
@@ -210,7 +210,7 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
             {loading && results.events.length === 0 ? <DiscoverCardSkeletons kind="event" count={3} /> :
               results.events.length ? <>
                 <div data-horizontal-strip className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                  {results.events.map((event) => <div key={event.id} className="w-[min(88vw,600px)] shrink-0 snap-start sm:w-[min(68vw,620px)]"><EventCard event={event} friendsAttending={visibleSocialAttendance?.[event.id]} /></div>)}
+                  {results.events.map((event) => <div key={event.id} className="min-w-0"><EventCard event={event} friendsAttending={visibleSocialAttendance?.[event.id]} /></div>)}
                 </div>
                 {results.eventsHasMore && <div className="mt-5 flex justify-center"><button type="button" disabled={loading} onClick={() => { setLoadingEventsMore(true); setEventOffset((value) => value + PAGE_EVENTS); }} className="inline-flex h-10 items-center gap-2 rounded-full border border-neutral-200 bg-white px-5 text-sm font-semibold text-neutral-800 shadow-sm dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100">{loadingEventsMore && <LoaderCircle className="h-4 w-4 animate-spin" />}Load more events</button></div>}
               </> : !loading ? <div className="rounded-2xl border border-dashed border-neutral-200 bg-white px-6 py-10 text-center dark:border-neutral-800 dark:bg-neutral-900"><CalendarDays className="mx-auto h-7 w-7 text-neutral-300" /><h3 className="mt-3 text-sm font-semibold">No events found</h3><p className="mt-1 text-xs text-neutral-500">Try another search or adjust your filters.</p></div> : null}
@@ -219,7 +219,7 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
           <>
             {loading && results.events.length === 0 ? <div className="mt-6 px-4 sm:px-0"><DiscoverCardSkeletons kind="event" count={2} /></div> : null}
             {results.events.length > 0 && <section className="mt-7 px-4 sm:px-0" aria-label="Explore events" aria-busy={loading}>
-              <div className="space-y-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3 2xl:gap-6">
                 {results.events.slice(0, 4).map((event) => <EventCard key={event.id} event={event} friendsAttending={visibleSocialAttendance?.[event.id]} />)}
               </div>
               {results.eventsHasMore && <div className="mt-5 flex justify-center"><button type="button" disabled={loading} onClick={() => setEventOffset((value) => value + PAGE_EVENTS)} className="inline-flex h-10 items-center gap-2 rounded-full border border-neutral-200 bg-white px-5 text-sm font-semibold text-neutral-800 shadow-sm dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100">{loadingEventsMore && <LoaderCircle className="h-4 w-4 animate-spin" />}Load more events</button></div>}
