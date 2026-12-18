@@ -43,6 +43,7 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<"events" | "campaigns">("events");
   const [expandedFeed, setExpandedFeed] = useState<string | null>(null);
+  const [campaignFeedExpanded, setCampaignFeedExpanded] = useState(false);
   const [loadingEventsMore, setLoadingEventsMore] = useState(false);
   const [loadingCampaignsMore, setLoadingCampaignsMore] = useState(false);
   const results = fetchState.results;
@@ -178,7 +179,7 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
     </section>;
   };
   const renderCampaignStrip = (title: string, items: DiscoverResults["campaigns"]) => items.length ? <section key={title} className="mt-8 px-4 sm:px-0 lg:mt-10" aria-label={title}>
-    <div className="mb-4 flex items-center justify-between gap-3"><h2 className="font-serif text-xl font-bold sm:text-2xl lg:text-[1.65rem]">{title}</h2>{activeTab === "events" && <button type="button" onClick={() => setActiveTab("campaigns")} className="shrink-0 rounded-full px-3 py-2 text-xs font-semibold text-violet-700 transition hover:bg-violet-50 dark:text-violet-400 dark:hover:bg-violet-950/40">See all campaigns</button>}</div>
+    <div className="mb-4 flex items-center justify-between gap-3"><h2 className="font-serif text-xl font-bold sm:text-2xl lg:text-[1.65rem]">{title}</h2>{activeTab === "events" && <button type="button" onClick={() => { setActiveTab("campaigns"); setCampaignFeedExpanded(true); }} className="shrink-0 rounded-full px-3 py-2 text-xs font-semibold text-violet-700 transition hover:bg-violet-50 dark:text-violet-400 dark:hover:bg-violet-950/40">See all campaigns</button>}</div>
     <div data-horizontal-strip className="grid grid-flow-col auto-cols-[calc(50%-6px)] gap-3 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:grid-flow-row lg:grid-cols-3 lg:overflow-visible xl:grid-cols-4">
       {items.map((campaign) => <div key={campaign.id} className="min-w-0"><CampaignCard campaign={campaign} layout="vertical" ctaVariant="participate" className="h-full" /></div>)}
     </div>
@@ -188,8 +189,8 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
     <div onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd} className="min-h-screen bg-[#faf9f7] pb-24 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100 md:pb-16">
       <div className="mx-auto w-full max-w-[1440px] px-0 py-3 sm:px-6 sm:py-6 lg:px-10 xl:px-12">
         <nav aria-label="Discover sections" className="mb-6 flex w-full gap-1 border-b border-neutral-200 px-4 dark:border-neutral-800 sm:w-fit sm:rounded-full sm:border sm:bg-white sm:p-1 sm:shadow-sm dark:sm:border-neutral-800 dark:sm:bg-neutral-900">
-          <button type="button" onClick={() => setActiveTab("events")} className={activeTab === "events" ? "min-h-10 min-w-28 rounded-full bg-violet-600 px-5 text-sm font-semibold text-white shadow-sm sm:min-w-32" : "min-h-10 min-w-28 rounded-full px-5 text-sm font-semibold text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 sm:min-w-32"}>Events</button>
-          <button type="button" onClick={() => setActiveTab("campaigns")} className={activeTab === "campaigns" ? "min-h-10 min-w-28 rounded-full bg-violet-600 px-5 text-sm font-semibold text-white shadow-sm sm:min-w-32" : "min-h-10 min-w-28 rounded-full px-5 text-sm font-semibold text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 sm:min-w-32"}>Campaigns</button>
+          <button type="button" onClick={() => { setActiveTab("events"); setCampaignFeedExpanded(false); }} className={activeTab === "events" ? "min-h-10 min-w-28 rounded-full bg-violet-600 px-5 text-sm font-semibold text-white shadow-sm sm:min-w-32" : "min-h-10 min-w-28 rounded-full px-5 text-sm font-semibold text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 sm:min-w-32"}>Events</button>
+          <button type="button" onClick={() => { setActiveTab("campaigns"); setCampaignFeedExpanded(false); }} className={activeTab === "campaigns" ? "min-h-10 min-w-28 rounded-full bg-violet-600 px-5 text-sm font-semibold text-white shadow-sm sm:min-w-32" : "min-h-10 min-w-28 rounded-full px-5 text-sm font-semibold text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 sm:min-w-32"}>Campaigns</button>
         </nav>
         <div className="px-4 sm:px-0">
           <DiscoverFilterBar key={filters.search ?? "empty-search"} filters={filters} onFiltersChange={handleFiltersChange} categories={results.categories} isPending={loading} searchPlaceholder={activeTab === "campaigns" ? "Search campaigns, events, hosts" : "Search events, hosts, places"} />
@@ -240,8 +241,10 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
         {activeTab === "campaigns" && (
           <>
             {loading && results.campaigns.length === 0 ? <div className="mt-6 px-4 sm:px-0"><DiscoverCardSkeletons kind="campaign" count={2} /></div> : null}
-            {renderCampaignStrip("Recommended campaigns", results.campaigns.slice(0, 4))}
-            {renderCampaignStrip("More campaigns to explore", results.campaigns.slice(4))}
+            {campaignFeedExpanded ? renderCampaignStrip("All campaigns", results.campaigns) : <>
+              {renderCampaignStrip("Recommended campaigns", results.campaigns.slice(0, 4))}
+              {renderCampaignStrip("More campaigns to explore", results.campaigns.slice(4))}
+            </>}
             {renderEventStrip("Events you might like", results.recommendedEvents.length ? results.recommendedEvents : results.popularEvents)}
             {results.campaignsHasMore && <div className="mt-5 flex justify-center"><button type="button" disabled={loading} onClick={() => { setLoadingCampaignsMore(true); setCampaignOffset((value) => value + PAGE_CAMPAIGNS); }} className="inline-flex h-10 items-center gap-2 rounded-full border border-neutral-200 bg-white px-5 text-sm font-semibold text-neutral-800 shadow-sm dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100">{loadingCampaignsMore && <LoaderCircle className="h-4 w-4 animate-spin" />}Load more campaigns</button></div>}
             {!loading && results.campaigns.length === 0 && <div className="mt-6 rounded-2xl border border-dashed border-neutral-200 bg-white px-6 py-10 text-center dark:border-neutral-800 dark:bg-neutral-900"><ImageIcon className="mx-auto h-7 w-7 text-neutral-300" /><h3 className="mt-3 text-sm font-semibold">No campaigns to show</h3><p className="mt-1 text-xs text-neutral-500">Published campaigns connected to events will appear here.</p></div>}
