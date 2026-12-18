@@ -13,6 +13,7 @@ export type DiscoverEvent = Pick<EventRow, "id" | "creator_id" | "category_id" |
   organizerName: string | null;
   distanceKm?: number;
   viewerStatus?: string | null;
+  isEnded?: boolean;
 };
 export interface DiscoverCampaign extends CampaignCardData {
   event: (CampaignParentEventSummary & { category?: Pick<CategoryRow, "id" | "name" | "slug" | "icon"> | null; latitude?: number | null; longitude?: number | null; description?: string | null }) | null;
@@ -222,7 +223,7 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
   const profileNameMap = new Map((profilesResult.data ?? []).map((profile) => [profile.id, profile.display_name || profile.full_name || profile.username || null]));
   const templateMap = new Map<string, CampaignTemplatePreview>();
   for (const template of templatesResult.data ?? []) if (template.campaign_id && !templateMap.has(template.campaign_id)) templateMap.set(template.campaign_id, template as CampaignTemplatePreview);
-  const toEvent = (row: Omit<DiscoverEvent, "category" | "organizerName">): DiscoverEvent => ({ ...row, category: row.category_id ? categoryMap.get(row.category_id) ?? null : null, organizerName: profileNameMap.get(row.creator_id) ?? null });
+  const toEvent = (row: Omit<DiscoverEvent, "category" | "organizerName">): DiscoverEvent => ({ ...row, category: row.category_id ? categoryMap.get(row.category_id) ?? null : null, organizerName: profileNameMap.get(row.creator_id) ?? null, isEnded: new Date(row.end_at || row.start_at).getTime() <= Date.now() });
   const eventsById = new Map(((parentEventsResult.data ?? []) as unknown as Omit<DiscoverEvent, "category" | "organizerName">[]).map((row) => [row.id, toEvent(row)]));
   const allFeedEventIds = [...new Set([
     ...rawEvents.map((event) => event.id),
