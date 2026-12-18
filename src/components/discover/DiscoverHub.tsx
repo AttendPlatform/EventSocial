@@ -42,6 +42,7 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
   });
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<"events" | "campaigns">("events");
+  const [expandedFeed, setExpandedFeed] = useState<string | null>(null);
   const [loadingEventsMore, setLoadingEventsMore] = useState(false);
   const [loadingCampaignsMore, setLoadingCampaignsMore] = useState(false);
   const results = fetchState.results;
@@ -155,7 +156,7 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
   const personalizedRecommendationTitle = strongestAttendedCategory ? `Because you attended ${strongestAttendedCategory} events` : null;
   const usedEventIds = new Set<string>();
   if (activeTab === "events" && !hasFilters) results.events.forEach((event) => usedEventIds.add(event.id));
-  const renderEventStrip = (title: string, items: DiscoverResults["events"], showSeeMore = false) => {
+  const renderEventStrip = (title: string, items: DiscoverResults["events"], showSeeMore = true) => {
     const unique = items.filter((event) => {
       if (usedEventIds.has(event.id)) return false;
       usedEventIds.add(event.id);
@@ -165,10 +166,10 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
     return <section key={title} className="mt-7 px-4 sm:px-0" aria-label={title}>
       <div className="mb-3 flex items-center justify-between gap-3">
         <h2 className="font-serif text-xl font-bold sm:text-2xl">{title}</h2>
-        {showSeeMore && <button type="button" onClick={() => setActiveTab("events")} className="shrink-0 text-xs font-semibold text-violet-700 hover:text-violet-800 dark:text-violet-400">See more</button>}
+        {showSeeMore && <button type="button" onClick={() => setExpandedFeed((current) => current === title ? null : title)} className="shrink-0 text-xs font-semibold text-violet-700 hover:text-violet-800 dark:text-violet-400">{expandedFeed === title ? "Show less" : "See all"}</button>}
       </div>
-      <div data-horizontal-strip className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {unique.map((event) => <div key={event.id} className="w-[calc(50%-6px)] min-w-[calc(50%-6px)] shrink-0 snap-start"><EventCard event={event} friendsAttending={visibleSocialAttendance?.[event.id]} /></div>)}
+      <div data-horizontal-strip className={expandedFeed === title ? "grid grid-cols-2 gap-3" : "flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"}>
+        {unique.map((event) => <div key={event.id} className={expandedFeed === title ? "min-w-0" : "w-[calc(50%-6px)] min-w-[calc(50%-6px)] shrink-0 snap-start"}><EventCard event={event} friendsAttending={visibleSocialAttendance?.[event.id]} /></div>)}
       </div>
     </section>;
   };
@@ -225,6 +226,7 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
             {renderEventStrip("Happening this weekend", results.weekendEvents)}
             {filters.userCoordinates && renderEventStrip("Events near you", results.nearbyEvents)}
             {renderEventStrip("Recently added", results.recentlyAddedEvents)}
+            {renderEventStrip("Recently ended", results.recentlyEndedEvents)}
             {renderEventStrip("Popular events", results.popularEvents)}
             {results.events.length > 8 && <section className="mt-7 px-4 sm:px-0" aria-label="More upcoming events"><div className="space-y-4">{results.events.slice(8).map((event) => <EventCard key={event.id} event={event} friendsAttending={visibleSocialAttendance?.[event.id]} />)}</div></section>}
             {!loading && !results.events.length && !results.weekendEvents.length && !results.popularEvents.length && !results.nearbyEvents.length && !results.recommendedEvents.length && !results.pastAttendanceEvents.length && !results.recentlyAddedEvents.length && !results.recentlyEndedEvents.length && <div className="mt-6 rounded-2xl border border-dashed border-neutral-200 bg-white px-6 py-10 text-center dark:border-neutral-800 dark:bg-neutral-900"><CalendarDays className="mx-auto h-7 w-7 text-neutral-300" /><h3 className="mt-3 text-sm font-semibold">Discover events around you</h3><p className="mt-1 text-xs text-neutral-500">New events and experiences will appear here as organisers publish them.</p></div>}
