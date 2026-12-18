@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type TouchEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { CalendarDays, Image as ImageIcon, Search, LoaderCircle } from "lucide-react";
 import { getSocialAttendanceForEventsAction } from "@/app/actions/social";
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -42,6 +42,8 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
   });
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<"events" | "campaigns">("events");
+  const [showTabBar, setShowTabBar] = useState(true);
+  const lastScrollYRef = useRef(0);
   const [expandedFeed, setExpandedFeed] = useState<string | null>(null);
   const [campaignFeedExpanded, setCampaignFeedExpanded] = useState(false);
   const [loadingEventsMore, setLoadingEventsMore] = useState(false);
@@ -51,7 +53,20 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
   const userId = useAuthStore((state) => state.user?.id ?? null);
   const [socialAttendance, setSocialAttendance] = useState<{ ownerId: string | null; map: SocialAttendanceMap }>({ ownerId: null, map: {} });
   const fetchedSocialRef = useRef<{ userId: string | null; ids: Set<string> }>({ userId: null, ids: new Set() });
-  const touchStartRef = useRef<{ x: number; y: number; inStrip: boolean } | null>(null);
+
+  useEffect(() => {
+    lastScrollYRef.current = window.scrollY;
+    const handleScroll = () => {
+      const currentY = window.scrollY;
+      const delta = currentY - lastScrollYRef.current;
+      if (currentY <= 24) setShowTabBar(true);
+      else if (delta > 6) setShowTabBar(true);
+      else if (delta < -6) setShowTabBar(false);
+      lastScrollYRef.current = currentY;
+    };
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   useEffect(() => {
     const handlePopState = () => { setFiltersOverride(null); setEventOffset(0); setCampaignOffset(0); setLoading(true); setLoadingEventsMore(false); setLoadingCampaignsMore(false); setFetchState({ loadedKey: null, results: EMPTY_RESULTS, error: "" }); };
@@ -142,19 +157,6 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
   const clearFilters = () => handleFiltersChange({ dateFilter: "all", sortBy: "for_you" });
   const eventHeading = filters.nearMe ? "Events near you" : filters.city ? `Events in ${filters.city}` : filters.isOnline ? "Online events" : "Upcoming events";
   const showPromotions = !hasFilters;
-  const handleTouchStart = (event: TouchEvent<HTMLDivElement>) => {
-    const touch = event.touches[0];
-    touchStartRef.current = { x: touch.clientX, y: touch.clientY, inStrip: Boolean((event.target as HTMLElement).closest("[data-horizontal-strip]")) };
-  };
-  const handleTouchEnd = (event: TouchEvent<HTMLDivElement>) => {
-    const start = touchStartRef.current;
-    touchStartRef.current = null;
-    if (!start || start.inStrip || (event.target as HTMLElement).closest("[data-horizontal-strip]")) return;
-    const touch = event.changedTouches[0];
-    const dx = touch.clientX - start.x;
-    const dy = touch.clientY - start.y;
-    if (Math.abs(dx) > 75 && Math.abs(dx) > Math.abs(dy) * 1.3) setActiveTab(dx < 0 ? "campaigns" : "events");
-  };
   const attendedCategoryCounts = new Map<string, number>();
   results.pastAttendanceEvents.forEach((event) => { const category = event.category?.name; if (category) attendedCategoryCounts.set(category, (attendedCategoryCounts.get(category) ?? 0) + 1); });
   const strongestAttendedCategory = [...attendedCategoryCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
@@ -186,9 +188,9 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
   </section> : null;
 
   return (
-    <div onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd} className="min-h-screen bg-[#faf9f7] pb-24 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100 md:pb-16">
+    <div className="min-h-screen bg-[#faf9f7] pb-24 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100 md:pb-16">
       <div className="mx-auto max-w-7xl px-0 py-3 sm:px-5 sm:py-5 lg:px-8">
-        <nav aria-label="Discover sections" className="mb-4 flex border-b border-neutral-200 px-4 dark:border-neutral-800 sm:mb-6 sm:w-fit sm:rounded-full sm:border sm:bg-white sm:p-1 sm:shadow-sm dark:sm:border-neutral-800 dark:sm:bg-neutral-900">
+        <nav aria-label="Discover sections" className={`sticky top-0 z-30 mb-4 flex border-b border-neutral-200 bg-[#faf9f7]/95 px-4 backdrop-blur-sm transition-transform duration-200 dark:border-neutral-800 dark:bg-neutral-950/95 sm:mb-6 sm:w-fit sm:rounded-full sm:border sm:bg-white sm:p-1 sm:shadow-sm dark:sm:border-neutral-800 dark:sm:bg-neutral-900 ${showTabBar ? "translate-y-0" : "-translate-y-full"}`}>
           <button type="button" onClick={() => { setActiveTab("events"); setCampaignFeedExpanded(false); }} className={activeTab === "events" ? "min-h-11 flex-1 border-b-[3px] border-violet-600 text-sm font-semibold text-violet-700 sm:min-h-10 sm:flex-none sm:min-w-32 sm:rounded-full sm:border-0 sm:bg-violet-600 sm:px-5 sm:text-white sm:shadow-sm" : "min-h-11 flex-1 border-b-[3px] border-transparent text-sm font-semibold text-neutral-500 sm:min-h-10 sm:flex-none sm:min-w-32 sm:rounded-full sm:px-5 sm:transition sm:hover:bg-neutral-100 sm:hover:text-neutral-900 dark:sm:text-neutral-400 dark:sm:hover:bg-neutral-800"}>Events</button>
           <button type="button" onClick={() => { setActiveTab("campaigns"); setCampaignFeedExpanded(false); }} className={activeTab === "campaigns" ? "min-h-11 flex-1 border-b-[3px] border-violet-600 text-sm font-semibold text-violet-700 sm:min-h-10 sm:flex-none sm:min-w-32 sm:rounded-full sm:border-0 sm:bg-violet-600 sm:px-5 sm:text-white sm:shadow-sm" : "min-h-11 flex-1 border-b-[3px] border-transparent text-sm font-semibold text-neutral-500 sm:min-h-10 sm:flex-none sm:min-w-32 sm:rounded-full sm:px-5 sm:transition sm:hover:bg-neutral-100 sm:hover:text-neutral-900 dark:sm:text-neutral-400 dark:sm:hover:bg-neutral-800"}>Campaigns</button>
         </nav>
