@@ -212,7 +212,6 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
   for (const template of templatesResult.data ?? []) if (template.campaign_id && !templateMap.has(template.campaign_id)) templateMap.set(template.campaign_id, template as CampaignTemplatePreview);
   const toEvent = (row: Omit<DiscoverEvent, "category" | "organizerName">): DiscoverEvent => ({ ...row, category: row.category_id ? categoryMap.get(row.category_id) ?? null : null, organizerName: profileNameMap.get(row.creator_id) ?? null });
   const eventsById = new Map(((parentEventsResult.data ?? []) as unknown as Omit<DiscoverEvent, "category" | "organizerName">[]).map((row) => [row.id, toEvent(row)]));
-  const events = rankEvents(rawEvents.map(toEvent).filter((event) => matchesEvent(event, filters, search, range, boundingBox)).map(withViewerStatus), filters);
   const allFeedEventIds = [...new Set([
     ...rawEvents.map((event) => event.id),
     ...(weekendResult.data ?? []).map((event) => event.id),
@@ -233,6 +232,7 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
     ...event,
     viewerStatus: viewerStatusByEventId.get(event.id) ?? null,
   });
+  const events = rankEvents(rawEvents.map(toEvent).filter((event) => matchesEvent(event, filters, search, range, boundingBox)).map(withViewerStatus), filters);
   const extraRows = [
     ...(weekendResult.data ?? []),
     ...(popularResult.data ?? []),
