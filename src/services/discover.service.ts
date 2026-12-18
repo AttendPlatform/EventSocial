@@ -165,7 +165,7 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
       .or(`start_at.gte.${now},and(start_at.lt.${now},end_at.gte.${now})`)
       .order("participant_count", { ascending: false }).limit(20)
       : Promise.resolve({ data: [], error: null }),
-    includeRecommendations && filters.viewerUserId
+    (includeRecommendations || filters.sortBy === "for_you") && filters.viewerUserId
       ? supabase.from("event_participants").select("event_id").eq("user_id", filters.viewerUserId).eq("status", "attended").limit(200)
       : Promise.resolve({ data: [], error: null }),
     includeRecommendations ? supabase.from("events").select(EVENT_COLUMNS).eq("status", "published")
@@ -182,11 +182,11 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
   if (recentlyAddedResult.error) throw recentlyAddedResult.error;
   const attendedIds = [...new Set((attendanceResult.data ?? []).map((row) => row.event_id).filter((id): id is string => Boolean(id)))];
   const [pastResult, attendedCategoriesResult] = await Promise.all([
-    includeRecommendations && attendedIds.length
+    (includeRecommendations || filters.sortBy === "for_you") && attendedIds.length
       ? supabase.from("events").select(EVENT_COLUMNS).in("id", attendedIds).in("status", ["published", "completed"])
           .order("end_at", { ascending: false }).limit(12)
       : Promise.resolve({ data: [], error: null }),
-    includeRecommendations && attendedIds.length
+    (includeRecommendations || filters.sortBy === "for_you") && attendedIds.length
       ? supabase.from("events").select("category_id").in("id", attendedIds)
       : Promise.resolve({ data: [], error: null }),
   ]);
