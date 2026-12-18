@@ -10,6 +10,7 @@ import AvatarStack from "@/components/ui/AvatarStack";
 import SaveButton from "@/components/ui/SaveButton";
 import { OptimizedImage } from "@/components/ui/OptimizedImage";
 import { FriendsAttendingBadge } from "@/components/social";
+import { getCurrencySymbol } from "@/types/events";
 
 export function EventCard({
   event,
@@ -27,6 +28,27 @@ export function EventCard({
   const eventEndAt = "end_at" in event ? event.end_at : null;
   const eventEndTime = new Date(eventEndAt || event.start_at || "").getTime();
   const canAttend = eventStatus === "published" && Number.isFinite(eventEndTime) && eventEndTime > Date.now();
+  const viewerStatus = "viewerStatus" in event ? event.viewerStatus : null;
+  const participationModel = "participation_model" in event ? event.participation_model : "free";
+  const participationConfig = "participation_config" in event && event.participation_config && typeof event.participation_config === "object"
+    ? event.participation_config as Record<string, unknown>
+    : {};
+  const ticketPrice = typeof participationConfig.ticket_price === "number" ? participationConfig.ticket_price : null;
+  const currency = typeof participationConfig.currency === "string" ? participationConfig.currency : "NGN";
+  const priceLabel = participationModel === "paid" && ticketPrice !== null
+    ? `${getCurrencySymbol(currency)}${ticketPrice.toLocaleString("en-NG")}`
+    : null;
+  const actionLabel = viewerStatus === "attended"
+    ? "Attended"
+    : viewerStatus === "attending" || viewerStatus === "registered" || viewerStatus === "ticketed"
+      ? "Attending"
+      : participationModel === "paid"
+        ? "Get tickets"
+        : participationModel === "registration"
+          ? "Register"
+          : participationModel === "external"
+            ? "Join event"
+            : "Attend";
 
   const formattedDate = event.start_at
     ? (() => {
@@ -64,6 +86,11 @@ export function EventCard({
           <div className="flex h-full w-full items-center justify-center bg-violet-800" />
         )}
 
+        {(participationModel === "free" || participationModel === "registration" || priceLabel) && (
+          <span className="absolute right-2 top-2 rounded-full bg-neutral-950/80 px-2 py-0.5 text-[9px] font-semibold text-white shadow-sm backdrop-blur">
+            {priceLabel ?? (participationModel === "registration" ? "Registration" : "Free")}
+          </span>
+        )}
         {category?.name && (
           <span className="absolute left-2 top-2 rounded-full bg-violet-200/90 px-2 py-0.5 text-[9px] sm:text-[10px] font-semibold uppercase text-violet-900 shadow-sm backdrop-blur">
             {category.name}
@@ -132,7 +159,7 @@ export function EventCard({
           />
         </div>
 
-        {canAttend ? (
+        {viewerStatus === "attended" ? (\n          <span className="shrink-0 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">Attended</span>\n        ) : viewerStatus === "attending" || viewerStatus === "registered" || viewerStatus === "ticketed" ? (\n          <span className="shrink-0 rounded-full bg-violet-50 px-2.5 py-1 text-[10px] font-semibold text-violet-700 dark:bg-violet-950/40 dark:text-violet-300">Attending</span>\n        ) : canAttend ? (
           <Link
             href={`/events/${event.id}`}
             className="shrink-0 rounded-full bg-violet-600 px-2.5 sm:px-3 py-1 text-[10px] sm:text-[11px] font-semibold text-white shadow-sm transition hover:bg-violet-700"
