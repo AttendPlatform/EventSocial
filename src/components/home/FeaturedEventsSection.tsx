@@ -73,13 +73,7 @@ export function FeaturedEventsSection({
 
   const orderedItems = useMemo(() => {
     const items = initialItems ?? fetchedItems;
-    const now = Date.now();
-    const valid = items.filter((item) => {
-      const event = item.event;
-      if (!event || event.status !== "published") return false;
-      const eventEnd = new Date(event.end_at || event.start_at).getTime();
-      return Number.isFinite(eventEnd) && eventEnd > now;
-    });
+    const valid = items.filter((item) => item.event?.status === "published");
     return sortFeaturedEventsByPriority(valid).slice(0, maxItems);
   }, [initialItems, fetchedItems, maxItems]);
 
