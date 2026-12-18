@@ -53,7 +53,7 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
   const touchStartRef = useRef<{ x: number; y: number; inStrip: boolean } | null>(null);
 
   useEffect(() => {
-    const handlePopState = () => { setFiltersOverride(null); setEventOffset(0); setCampaignOffset(0); setLoadingEventsMore(false); setLoadingCampaignsMore(false); setFetchState({ loadedKey: null, results: EMPTY_RESULTS, error: "" }); };
+    const handlePopState = () => { setFiltersOverride(null); setEventOffset(0); setCampaignOffset(0); setLoading(true); setLoadingEventsMore(false); setLoadingCampaignsMore(false); setFetchState({ loadedKey: null, results: EMPTY_RESULTS, error: "" }); };
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
@@ -61,6 +61,7 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
   const handleFiltersChange = useCallback((nextFilters: DiscoverFilters) => {
     setEventOffset(0);
     setCampaignOffset(0);
+    setLoading(true);
     setLoadingEventsMore(false);
     setLoadingCampaignsMore(false);
     setFetchState({ loadedKey: null, results: EMPTY_RESULTS, error: "" });
@@ -73,9 +74,6 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
   useEffect(() => {
     if (urlSearch === null) return;
     let cancelled = false;
-    setLoading(true);
-    if (eventOffset > 0) setLoadingEventsMore(true);
-    if (campaignOffset > 0) setLoadingCampaignsMore(true);
     getDiscoverData(createClient(), { ...filters, viewerUserId: userId }, {
       eventOffset, campaignOffset, eventPageSize: PAGE_EVENTS, campaignPageSize: PAGE_CAMPAIGNS,
       includeRecommendations: eventOffset === 0 && campaignOffset === 0,
@@ -182,7 +180,7 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
     </section>;
   };
   const renderCampaignStrip = (title: string, items: DiscoverResults["campaigns"]) => items.length ? <section key={title} className="mt-7 px-4 sm:px-0" aria-label={title}>
-    <div className="mb-3 flex items-center justify-between gap-3"><h2 className="font-serif text-xl font-bold sm:text-2xl">{title}</h2><button type="button" onClick={() => setActiveTab("campaigns")} className="shrink-0 text-xs font-semibold text-violet-700 hover:text-violet-800 dark:text-violet-400">See more</button></div>
+    <div className="mb-3 flex items-center justify-between gap-3"><h2 className="font-serif text-xl font-bold sm:text-2xl">{title}</h2><button type="button" onClick={() => setActiveTab("campaigns")} className="shrink-0 text-xs font-semibold text-violet-700 hover:text-violet-800 dark:text-violet-400">See all</button></div>
     <div data-horizontal-strip className="grid grid-flow-col auto-cols-[calc(50%-6px)] snap-x snap-mandatory gap-3 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {items.map((campaign) => <div key={campaign.id} className="min-w-0 snap-start"><CampaignCard campaign={campaign} layout="vertical" ctaVariant="participate" /></div>)}
     </div>
@@ -196,7 +194,7 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
           <button type="button" onClick={() => setActiveTab("campaigns")} className={activeTab === "campaigns" ? "min-h-11 flex-1 border-b-[3px] border-violet-600 text-sm font-semibold text-violet-700" : "min-h-11 flex-1 border-b-[3px] border-transparent text-sm font-semibold text-neutral-500"}>Campaigns</button>
         </nav>
         <div className="px-4 sm:px-0">
-          <DiscoverFilterBar filters={filters} onFiltersChange={handleFiltersChange} categories={results.categories} isPending={loading} searchPlaceholder={activeTab === "campaigns" ? "Search campaigns, events, hosts" : "Search events, hosts, places"} />
+          <DiscoverFilterBar key={filters.search ?? "empty-search"} filters={filters} onFiltersChange={handleFiltersChange} categories={results.categories} isPending={loading} searchPlaceholder={activeTab === "campaigns" ? "Search campaigns, events, hosts" : "Search events, hosts, places"} />
         </div>
 
         {showPromotions && (
@@ -216,7 +214,7 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
                 <div data-horizontal-strip className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                   {results.events.map((event) => <div key={event.id} className="w-[min(88vw,600px)] shrink-0 snap-start sm:w-[min(68vw,620px)]"><EventCard event={event} friendsAttending={visibleSocialAttendance?.[event.id]} /></div>)}
                 </div>
-                {results.eventsHasMore && <div className="mt-5 flex justify-center"><button type="button" disabled={loading} onClick={() => setEventOffset((value) => value + PAGE_EVENTS)} className="inline-flex h-10 items-center gap-2 rounded-full border border-neutral-200 bg-white px-5 text-sm font-semibold text-neutral-800 shadow-sm dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100">{loadingEventsMore && <LoaderCircle className="h-4 w-4 animate-spin" />}Load more events</button></div>}
+                {results.eventsHasMore && <div className="mt-5 flex justify-center"><button type="button" disabled={loading} onClick={() => { setLoadingEventsMore(true); setEventOffset((value) => value + PAGE_EVENTS); }} className="inline-flex h-10 items-center gap-2 rounded-full border border-neutral-200 bg-white px-5 text-sm font-semibold text-neutral-800 shadow-sm dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100">{loadingEventsMore && <LoaderCircle className="h-4 w-4 animate-spin" />}Load more events</button></div>}
               </> : !loading ? <div className="rounded-2xl border border-dashed border-neutral-200 bg-white px-6 py-10 text-center dark:border-neutral-800 dark:bg-neutral-900"><CalendarDays className="mx-auto h-7 w-7 text-neutral-300" /><h3 className="mt-3 text-sm font-semibold">No events found</h3><p className="mt-1 text-xs text-neutral-500">Try another search or adjust your filters.</p></div> : null}
           </section>
         ) : (
@@ -247,7 +245,7 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
             {renderCampaignStrip("Recommended campaigns", results.campaigns.slice(0, 4))}
             {renderCampaignStrip("More campaigns to explore", results.campaigns.slice(4))}
             {renderEventStrip("Events you might like", results.recommendedEvents.length ? results.recommendedEvents : results.popularEvents)}
-            {results.campaignsHasMore && <div className="mt-5 flex justify-center"><button type="button" disabled={loading} onClick={() => setCampaignOffset((value) => value + PAGE_CAMPAIGNS)} className="inline-flex h-10 items-center gap-2 rounded-full border border-neutral-200 bg-white px-5 text-sm font-semibold text-neutral-800 shadow-sm dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100">{loadingCampaignsMore && <LoaderCircle className="h-4 w-4 animate-spin" />}Load more campaigns</button></div>}
+            {results.campaignsHasMore && <div className="mt-5 flex justify-center"><button type="button" disabled={loading} onClick={() => { setLoadingCampaignsMore(true); setCampaignOffset((value) => value + PAGE_CAMPAIGNS); }} className="inline-flex h-10 items-center gap-2 rounded-full border border-neutral-200 bg-white px-5 text-sm font-semibold text-neutral-800 shadow-sm dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100">{loadingCampaignsMore && <LoaderCircle className="h-4 w-4 animate-spin" />}Load more campaigns</button></div>}
             {!loading && results.campaigns.length === 0 && <div className="mt-6 rounded-2xl border border-dashed border-neutral-200 bg-white px-6 py-10 text-center dark:border-neutral-800 dark:bg-neutral-900"><ImageIcon className="mx-auto h-7 w-7 text-neutral-300" /><h3 className="mt-3 text-sm font-semibold">No campaigns to show</h3><p className="mt-1 text-xs text-neutral-500">Published campaigns connected to events will appear here.</p></div>}
           </>
         )}
