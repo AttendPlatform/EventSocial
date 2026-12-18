@@ -60,7 +60,13 @@ function matchesEvent(event: DiscoverEvent, filters: DiscoverFilters, search: st
   if (filters.isFree && event.participation_model !== "free" && event.participation_model !== "registration") return false;
   if (filters.city && !matchesLocationFilter(event.city, event.state, event.venue_name, event.address, filters.city)) return false;
   if (boundingBox && (event.latitude == null || event.longitude == null || !isWithinBoundingBox({ latitude: event.latitude, longitude: event.longitude }, boundingBox))) return false;
-  if (range) { const time = new Date(event.start_at).getTime(); if (!Number.isFinite(time) || time < new Date(range.start).getTime() || time > new Date(range.end).getTime()) return false; }
+  if (range) {
+    const startTime = new Date(event.start_at).getTime();
+    const endTime = new Date(event.end_at || event.start_at).getTime();
+    if (!Number.isFinite(startTime) || !Number.isFinite(endTime)
+      || endTime < new Date(range.start).getTime()
+      || startTime > new Date(range.end).getTime()) return false;
+  }
   return !search || [event.title, event.description, event.venue_name, event.address, event.city, event.state, event.organizerName, event.category?.name].some((value) => includesQuery(value, search));
 }
 function rankEvents(events: DiscoverEvent[], filters: DiscoverFilters): DiscoverEvent[] {
@@ -132,7 +138,7 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
   const [weekendResult, nearbyResult, recentResult, popularResult, attendanceResult, recentlyAddedResult] = await Promise.all([
     includeRecommendations && weekendRange
       ? supabase.from("events").select(EVENT_COLUMNS).eq("status", "published")
-          .gte("start_at", weekendRange.start).lte("start_at", weekendRange.end)
+          .or(`and(start_at.lte.${weekendRange.end},end_at.gte.${weekendRange.start}),and(start_at.gte.${weekendRange.start},start_at.lte.${weekendRange.end})`)
           .or(`start_at.gte.${now},and(start_at.lt.${now},end_at.gte.${now})`)
           .order("start_at", { ascending: true }).limit(12)
       : Promise.resolve({ data: [], error: null }),
@@ -260,9 +266,13 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
       || (b.participant_count ?? 0) - (a.participant_count ?? 0));
   const pastAttendanceEvents = mapExtra(pastResult.data).map(withViewerStatus)
     .filter((event) => new Date(event.end_at || event.start_at).getTime() < nowDate.getTime())
-    .sort((a, b) => new Date(b.end_at || b.start_at).getTime() - new Date(a.end_at || a.start_at).getTime());
+    .sort((a, b) => (categoryFrequency.get(b.category_id ?? "") ?? 0) - (categoryFrequency.get(a.category_id ?? "") ?? 0)
+      || (b.participant_count ?? 0) - (a.participant_count ?? 0)
+      || new Date(b.end_at || b.start_at).getTime() - new Date(a.end_at || a.start_at).getTime());
   const recentlyEndedEvents = mapExtra(recentResult.data).map(withViewerStatus)
-    .sort((a, b) => new Date(b.end_at || b.start_at).getTime() - new Date(a.end_at || a.start_at).getTime());
+    .sort((a, b) => (categoryFrequency.get(b.category_id ?? "") ?? 0) - (categoryFrequency.get(a.category_id ?? "") ?? 0)
+      || (b.participant_count ?? 0) - (a.participant_count ?? 0)
+      || new Date(b.end_at || b.start_at).getTime() - new Date(a.end_at || a.start_at).getTime());
   const recentlyAddedEvents = rankEvents(mapExtra(recentlyAddedResult.data).map(withViewerStatus), filters)
     .sort((a, b) => new Date(b.created_at ?? 0).getTime() - new Date(a.created_at ?? 0).getTime());
 
