@@ -180,7 +180,7 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
     </section>;
   };
   const renderCampaignStrip = (title: string, items: DiscoverResults["campaigns"]) => items.length ? <section key={title} className="mt-7 px-4 sm:px-0" aria-label={title}>
-    <div className="mb-3 flex items-center justify-between gap-3"><h2 className="font-serif text-xl font-bold sm:text-2xl">{title}</h2><button type="button" onClick={() => setActiveTab("campaigns")} className="shrink-0 text-xs font-semibold text-violet-700 hover:text-violet-800 dark:text-violet-400">See all</button></div>
+    <div className="mb-3 flex items-center justify-between gap-3"><h2 className="font-serif text-xl font-bold sm:text-2xl">{title}</h2>{activeTab === "events" && <button type="button" onClick={() => setActiveTab("campaigns")} className="shrink-0 text-xs font-semibold text-violet-700 hover:text-violet-800 dark:text-violet-400">See all</button>}</div>
     <div data-horizontal-strip className="grid grid-flow-col auto-cols-[calc(50%-6px)] snap-x snap-mandatory gap-3 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {items.map((campaign) => <div key={campaign.id} className="min-w-0 snap-start"><CampaignCard campaign={campaign} layout="vertical" ctaVariant="participate" /></div>)}
     </div>
