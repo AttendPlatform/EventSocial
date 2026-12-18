@@ -69,10 +69,14 @@ function matchesEvent(event: DiscoverEvent, filters: DiscoverFilters, search: st
   }
   return !search || [event.title, event.description, event.venue_name, event.address, event.city, event.state, event.organizerName, event.category?.name].some((value) => includesQuery(value, search));
 }
-function rankEvents(events: DiscoverEvent[], filters: DiscoverFilters): DiscoverEvent[] {
+function rankEvents(events: DiscoverEvent[], filters: DiscoverFilters, categoryFrequency?: Map<string, number>): DiscoverEvent[] {
   const coords = filters.userCoordinates;
   return events.map((event) => ({ ...event, distanceKm: coords && event.latitude != null && event.longitude != null ? calculateDistance(coords, { latitude: event.latitude, longitude: event.longitude }) : undefined }))
     .sort((a, b) => {
+      if (filters.sortBy === "for_you" && categoryFrequency) {
+        const categoryDifference = (categoryFrequency.get(b.category_id ?? "") ?? 0) - (categoryFrequency.get(a.category_id ?? "") ?? 0);
+        if (categoryDifference) return categoryDifference;
+      }
       if ((filters.nearMe || filters.sortBy === "nearest") && coords) {
         if (a.distanceKm == null && b.distanceKm != null) return 1;
         if (b.distanceKm == null && a.distanceKm != null) return -1;
@@ -238,7 +242,7 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
     ...event,
     viewerStatus: viewerStatusByEventId.get(event.id) ?? null,
   });
-  const events = rankEvents(rawEvents.map(toEvent).filter((event) => matchesEvent(event, filters, search, range, boundingBox)).map(withViewerStatus), filters);
+  const events = rankEvents(rawEvents.map(toEvent).filter((event) => matchesEvent(event, filters, search, range, boundingBox)).map(withViewerStatus), filters, categoryFrequency);
   const extraRows = [
     ...(weekendResult.data ?? []),
     ...(popularResult.data ?? []),
