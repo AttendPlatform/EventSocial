@@ -85,6 +85,14 @@ export function DiscoverFilterBar({ filters, onFiltersChange, categories, isPend
       </form>
 
       <div className="flex items-center gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <label className="relative inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-neutral-200 bg-white px-3 text-xs font-semibold text-neutral-700 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200">
+          <span>Sort</span>
+          <select aria-label="Sort events" value={filters.sortBy ?? "upcoming"} onChange={(event) => onFiltersChange({ ...filters, sortBy: event.target.value as "upcoming" | "popular" | "nearest" })} className="cursor-pointer bg-transparent outline-none">
+            <option value="upcoming">Soonest</option>
+            <option value="popular">Popular</option>
+            <option value="nearest" disabled={!filters.userCoordinates}>Nearest</option>
+          </select>
+        </label>
         <button type="button" onClick={() => setLocationOpen(true)} className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-violet-200 bg-violet-50 px-3 text-xs font-semibold text-violet-800 dark:border-violet-900 dark:bg-violet-950/40 dark:text-violet-200">
           {locating ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <MapPin className="h-3.5 w-3.5" />}
           <span>{locationLabel}</span><ChevronDown className="h-3 w-3" />
