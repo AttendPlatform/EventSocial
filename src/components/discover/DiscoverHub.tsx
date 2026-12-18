@@ -78,6 +78,7 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
     if (campaignOffset > 0) setLoadingCampaignsMore(true);
     getDiscoverData(createClient(), { ...filters, viewerUserId: userId }, {
       eventOffset, campaignOffset, eventPageSize: PAGE_EVENTS, campaignPageSize: PAGE_CAMPAIGNS,
+      includeRecommendations: eventOffset === 0 && campaignOffset === 0,
     }).then((data) => {
       if (cancelled) return;
       setFetchState((previous) => {
@@ -93,6 +94,13 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
             ...data,
             events: eventOffset === 0 || !sameFilter ? data.events : uniqueById(previous.results.events, data.events),
             campaigns: campaignOffset === 0 || !sameFilter ? data.campaigns : uniqueById(previous.results.campaigns, data.campaigns),
+            weekendEvents: sameFilter && eventOffset + campaignOffset > 0 ? previous.results.weekendEvents : data.weekendEvents,
+            popularEvents: sameFilter && eventOffset + campaignOffset > 0 ? previous.results.popularEvents : data.popularEvents,
+            nearbyEvents: sameFilter && eventOffset + campaignOffset > 0 ? previous.results.nearbyEvents : data.nearbyEvents,
+            recommendedEvents: sameFilter && eventOffset + campaignOffset > 0 ? previous.results.recommendedEvents : data.recommendedEvents,
+            pastAttendanceEvents: sameFilter && eventOffset + campaignOffset > 0 ? previous.results.pastAttendanceEvents : data.pastAttendanceEvents,
+            recentlyEndedEvents: sameFilter && eventOffset + campaignOffset > 0 ? previous.results.recentlyEndedEvents : data.recentlyEndedEvents,
+            recentlyAddedEvents: sameFilter && eventOffset + campaignOffset > 0 ? previous.results.recentlyAddedEvents : data.recentlyAddedEvents,
             categories: data.categories,
             eventsHasMore: data.eventsHasMore,
             campaignsHasMore: data.campaignsHasMore,
