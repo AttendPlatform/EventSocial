@@ -171,15 +171,15 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
     return <section key={title} className="mt-7 px-4 sm:px-0 lg:mt-10" aria-label={title}>
       <div className="mb-3 flex items-center justify-between gap-3 lg:mb-4">
         <h2 className="font-serif text-xl font-bold sm:text-2xl lg:text-[1.65rem]">{title}</h2>
-        {showSeeMore && <button type="button" onClick={() => setExpandedFeed((current) => current === title ? null : title)} className="shrink-0 rounded-full px-3 py-2 text-xs font-semibold text-violet-700 transition hover:bg-violet-50 dark:text-violet-400 dark:hover:bg-violet-950/40">{expandedFeed === title ? "Show less" : "See all"}</button>}
+        {showSeeMore && <button type="button" onClick={() => setExpandedFeed((current) => current === title ? null : title)} className="shrink-0 text-xs font-semibold text-violet-700 hover:text-violet-800 dark:text-violet-400 sm:rounded-full sm:px-3 sm:py-2 sm:transition sm:hover:bg-violet-50 dark:sm:hover:bg-violet-950/40">{expandedFeed === title ? "Show less" : "See all"}</button>}
       </div>
       <div data-horizontal-strip className={expandedFeed === title ? "grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-4" : "flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:grid lg:grid-flow-row lg:grid-cols-3 lg:overflow-visible xl:grid-cols-4"}>
         {unique.map((event) => <div key={event.id} className={expandedFeed === title ? "min-w-0" : "w-[calc(50%-6px)] min-w-[calc(50%-6px)] shrink-0 snap-start"}><EventCard event={event} friendsAttending={visibleSocialAttendance?.[event.id]} /></div>)}
       </div>
     </section>;
   };
-  const renderCampaignStrip = (title: string, items: DiscoverResults["campaigns"]) => items.length ? <section key={title} className="mt-8 px-4 sm:px-0 lg:mt-10" aria-label={title}>
-    <div className="mb-4 flex items-center justify-between gap-3"><h2 className="font-serif text-xl font-bold sm:text-2xl lg:text-[1.65rem]">{title}</h2>{activeTab === "events" && <button type="button" onClick={() => { setActiveTab("campaigns"); setCampaignFeedExpanded(true); }} className="shrink-0 rounded-full px-3 py-2 text-xs font-semibold text-violet-700 transition hover:bg-violet-50 dark:text-violet-400 dark:hover:bg-violet-950/40">See all campaigns</button>}</div>
+  const renderCampaignStrip = (title: string, items: DiscoverResults["campaigns"]) => items.length ? <section key={title} className="mt-7 px-4 sm:px-0 lg:mt-10" aria-label={title}>
+    <div className="mb-3 flex items-center justify-between gap-3 lg:mb-4"><h2 className="font-serif text-xl font-bold sm:text-2xl lg:text-[1.65rem]">{title}</h2>{activeTab === "events" && <button type="button" onClick={() => { setActiveTab("campaigns"); setCampaignFeedExpanded(true); }} className="shrink-0 text-xs font-semibold text-violet-700 hover:text-violet-800 dark:text-violet-400 sm:rounded-full sm:px-3 sm:py-2 sm:transition sm:hover:bg-violet-50 dark:sm:hover:bg-violet-950/40">See all campaigns</button>}</div>
     <div data-horizontal-strip className="grid grid-flow-col auto-cols-[calc(50%-6px)] snap-x snap-mandatory gap-3 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:grid-flow-row lg:grid-cols-3 lg:overflow-visible xl:grid-cols-4">
       {items.map((campaign) => <div key={campaign.id} className="min-w-0 snap-start"><CampaignCard campaign={campaign} layout="discover" ctaVariant="participate" className="h-full" /></div>)}
     </div>
