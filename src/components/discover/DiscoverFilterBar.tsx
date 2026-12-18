@@ -69,7 +69,7 @@ export function DiscoverFilterBar({ filters, onFiltersChange, categories, isPend
   }
 
   return (
-    <section className="space-y-3 rounded-2xl border border-neutral-200/80 bg-white/70 p-3 shadow-sm backdrop-blur-sm dark:border-neutral-800 dark:bg-neutral-900/60 sm:p-4 lg:rounded-3xl lg:p-5" aria-busy={isPending}>
+    <section className="space-y-3 lg:rounded-3xl lg:border lg:border-neutral-200/80 lg:bg-white/70 lg:p-5 lg:shadow-sm lg:backdrop-blur-sm dark:lg:border-neutral-800 dark:lg:bg-neutral-900/60" aria-busy={isPending}>
       <form onSubmit={submitSearch} className="relative">
         <label className="relative block">
           <span className="sr-only">Search events, campaigns, hosts and places</span>
@@ -81,7 +81,7 @@ export function DiscoverFilterBar({ filters, onFiltersChange, categories, isPend
         </label>
       </form>
 
-      <div className="flex flex-wrap items-center gap-2.5 pb-0.5">
+      <div className="flex items-center gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:flex-wrap lg:overflow-visible">
         <label className="relative inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-neutral-200 bg-white px-3 text-xs font-semibold text-neutral-700 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200">
           <span>Sort</span>
           <select aria-label="Sort events" value={filters.sortBy ?? "for_you"} onChange={(event) => onFiltersChange({ ...filters, sortBy: event.target.value as "for_you" | "upcoming" | "popular" | "nearest" })} className="cursor-pointer bg-transparent outline-none">
