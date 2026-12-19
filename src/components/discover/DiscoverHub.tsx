@@ -206,8 +206,8 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
           <div key={campaign.id} className="w-[calc(50%-6px)] min-w-[calc(50%-6px)] shrink-0 snap-start">
             <CampaignCard
               campaign={campaign}
+              layout="vertical"
               ctaVariant="participate"
-              className="h-full"
             />
           </div>
         ))}
