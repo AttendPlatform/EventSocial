@@ -288,11 +288,11 @@ export function PromotionalBannerSlot({
             onClick={handleBannerClick}
             className="block"
           >
-            {innerContent}
+            <div key={activeBanner.id} className="discover-banner-enter">{innerContent}</div>
           </a>
         ) : (
           <Link href={destination} onClick={handleBannerClick} className="block">
-            {innerContent}
+            <div key={activeBanner.id} className="discover-banner-enter">{innerContent}</div>
           </Link>
         )}
 
