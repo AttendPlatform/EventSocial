@@ -10,6 +10,7 @@ import { parseDiscoverFiltersFromSearchParams, serializeDiscoverFiltersToSearchP
 import type { SocialAttendanceMap } from "@/types/social";
 import { DiscoverFilterBar } from "@/components/discover/DiscoverFilterBar";
 import { DiscoverCardSkeletons } from "@/components/discover/DiscoverCardSkeletons";
+import { DiscoverCarousel } from "@/components/discover/DiscoverCarousel";
 import { EventCard } from "@/components/home/EventCard";
 import { FeaturedEventsSection } from "@/components/home/FeaturedEventsSection";
 import { PromotionalBannerSlot } from "@/components/home/PromotionalBannerSlot";
@@ -193,17 +194,23 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
         <h2 className="font-serif text-xl font-bold sm:text-2xl lg:text-[1.65rem]">{title}</h2>
         {showSeeMore && <button type="button" onClick={() => setExpandedFeed((current) => current === title ? null : title)} className="shrink-0 text-xs font-semibold text-violet-700 hover:text-violet-800 dark:text-violet-400 sm:rounded-full sm:px-3 sm:py-2 sm:transition sm:hover:bg-violet-50 dark:sm:hover:bg-violet-950/40">{expandedFeed === title ? "Show less" : "See all"}</button>}
       </div>
-      <div data-horizontal-strip className={expandedFeed === title ? "grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-4" : "flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:grid lg:grid-flow-row lg:grid-cols-3 lg:overflow-visible xl:grid-cols-4"}>
-        {unique.map((event) => <div key={event.id} className={expandedFeed === title ? "min-w-0" : "w-[calc(50%-6px)] min-w-[calc(50%-6px)] shrink-0 snap-start"}><EventCard event={event} friendsAttending={visibleSocialAttendance?.[event.id]} /></div>)}
-      </div>
+      {expandedFeed === title ? (
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-4">
+          {unique.map((event) => <div key={event.id} className="min-w-0"><EventCard event={event} friendsAttending={visibleSocialAttendance?.[event.id]} /></div>)}
+        </div>
+      ) : (
+        <DiscoverCarousel label={title} className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:grid lg:grid-flow-row lg:grid-cols-3 lg:overflow-visible xl:grid-cols-4">
+          {unique.map((event) => <div key={event.id} className="w-[calc(50%-6px)] min-w-[calc(50%-6px)] shrink-0 snap-start"><EventCard event={event} friendsAttending={visibleSocialAttendance?.[event.id]} /></div>)}
+        </DiscoverCarousel>
+      )}
     </section>;
   };
   const renderCampaignStrip = (title: string, items: DiscoverResults["campaigns"]) => items.length ? <section key={title} className="mt-7 px-4 sm:px-0 lg:mt-10" aria-label={title}>
     <div className="mb-3 flex items-center justify-between gap-3 lg:mb-4"><h2 className="font-serif text-xl font-bold sm:text-2xl lg:text-[1.65rem]">{title}</h2>{activeTab === "events" && <button type="button" onClick={() => { setActiveTab("campaigns"); setCampaignFeedExpanded(true); }} className="shrink-0 text-xs font-semibold text-violet-700 hover:text-violet-800 dark:text-violet-400 sm:rounded-full sm:px-3 sm:py-2 sm:transition sm:hover:bg-violet-50 dark:sm:hover:bg-violet-950/40">See all campaigns</button>}</div>
     {activeTab === "events" ? (
-      <div data-horizontal-strip className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <DiscoverCarousel label={title} className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {Array.from({ length: Math.ceil(items.length / 2) }, (_, pageIndex) => (
-          <div key={pageIndex} className="w-full min-w-full shrink-0 snap-start">
+          <div key={pageIndex} className="w-[calc(100%-1.25rem)] min-w-[calc(100%-1.25rem)] shrink-0 snap-start sm:w-[calc(100%-2rem)] sm:min-w-[calc(100%-2rem)]">
             <div className="flex flex-col gap-3 sm:gap-4">
               {items.slice(pageIndex * 2, pageIndex * 2 + 2).map((campaign) => (
                 <CampaignCard
@@ -216,7 +223,7 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
             </div>
           </div>
         ))}
-      </div>
+      </DiscoverCarousel>
     ) : (
       <div className="flex flex-col gap-3 sm:gap-4">
         {items.map((campaign) => (
@@ -256,9 +263,9 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
             <div className="mb-3"><h2 className="font-serif text-xl font-bold sm:text-2xl">{eventHeading}</h2></div>
             {loading && results.events.length === 0 ? <DiscoverCardSkeletons kind="event" count={3} layout="carousel" /> :
               results.events.length ? <>
-                <div data-horizontal-strip className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                  {results.events.map((event) => <div key={event.id} className="w-[min(88vw,600px)] shrink-0 snap-start sm:w-[min(68vw,620px)]"><EventCard event={event} friendsAttending={visibleSocialAttendance?.[event.id]} /></div>)}
-                </div>
+                <DiscoverCarousel label={eventHeading} className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                  {results.events.map((event) => <div key={event.id} className="w-[min(84vw,600px)] shrink-0 snap-start sm:w-[min(66vw,620px)]"><EventCard event={event} friendsAttending={visibleSocialAttendance?.[event.id]} /></div>)}
+                </DiscoverCarousel>
                 {results.eventsHasMore && <div className="mt-5 flex justify-center"><button type="button" disabled={loading} onClick={() => { setLoadingEventsMore(true); setEventOffset((value) => value + PAGE_EVENTS); }} className="inline-flex h-10 items-center gap-2 rounded-full border border-neutral-200 bg-white px-5 text-sm font-semibold text-neutral-800 shadow-sm dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100">{loadingEventsMore && <LoaderCircle className="h-4 w-4 animate-spin" />}Load more events</button></div>}
               </> : !loading ? <div className="rounded-2xl border border-dashed border-neutral-200 bg-white px-6 py-10 text-center dark:border-neutral-800 dark:bg-neutral-900"><CalendarDays className="mx-auto h-7 w-7 text-neutral-300" /><h3 className="mt-3 text-sm font-semibold">No events found</h3><p className="mt-1 text-xs text-neutral-500">Try another search or adjust your filters.</p></div> : null}
           </section>
