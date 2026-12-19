@@ -254,7 +254,7 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
         {activeTab === "events" && (hasFilters ? (
           <section className="mt-6 px-4 sm:mt-8 sm:px-0" aria-busy={loading}>
             <div className="mb-3"><h2 className="font-serif text-xl font-bold sm:text-2xl">{eventHeading}</h2></div>
-            {loading && results.events.length === 0 ? <DiscoverCardSkeletons kind="event" count={3} /> :
+            {loading && results.events.length === 0 ? <DiscoverCardSkeletons kind="event" count={3} layout="carousel" /> :
               results.events.length ? <>
                 <div data-horizontal-strip className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                   {results.events.map((event) => <div key={event.id} className="w-[min(88vw,600px)] shrink-0 snap-start sm:w-[min(68vw,620px)]"><EventCard event={event} friendsAttending={visibleSocialAttendance?.[event.id]} /></div>)}
@@ -271,6 +271,14 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
               </div>
               {results.eventsHasMore && <div className="mt-5 flex justify-center"><button type="button" disabled={loading} onClick={() => setEventOffset((value) => value + PAGE_EVENTS)} className="inline-flex h-10 items-center gap-2 rounded-full border border-neutral-200 bg-white px-5 text-sm font-semibold text-neutral-800 shadow-sm dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100">{loadingEventsMore && <LoaderCircle className="h-4 w-4 animate-spin" />}Load more events</button></div>}
             </section>}
+            {loading && results.campaigns.length === 0 ? (
+              <section className="mt-7 px-4 sm:px-0 lg:mt-10" aria-label="Campaigns you can join" aria-busy="true">
+                <div className="mb-3 flex items-center justify-between gap-3 lg:mb-4">
+                  <h2 className="font-serif text-xl font-bold sm:text-2xl lg:text-[1.65rem]">Campaigns you can join</h2>
+                </div>
+                <DiscoverCardSkeletons kind="campaign" count={2} layout="stacked-carousel" />
+              </section>
+            ) : null}
             {renderCampaignStrip("Campaigns you can join", results.campaigns.slice(0, 4))}
             {results.events.length > 4 && <section className="mt-7 px-4 sm:px-0" aria-label="More events"><div className="space-y-4">{results.events.slice(4, 8).map((event) => <EventCard key={event.id} event={event} friendsAttending={visibleSocialAttendance?.[event.id]} />)}</div></section>}
             {personalizedRecommendationTitle && renderEventStrip(personalizedRecommendationTitle, results.recommendedEvents)}
