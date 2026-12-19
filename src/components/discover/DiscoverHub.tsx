@@ -232,7 +232,7 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
   </section> : null;
 
   return (
-    <div className="min-h-screen bg-[#faf9f7] pb-24 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100 md:pb-16">
+    <div data-discover-page className="min-h-screen bg-[#faf9f7] pb-24 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100 md:pb-16">
       <div className="mx-auto max-w-7xl px-0 py-3 sm:px-5 sm:py-5 lg:px-8">
         <nav aria-label="Discover sections" className={`${isScrolled ? "fixed inset-x-0 top-0 z-50 w-full shadow-md sm:left-1/2 sm:right-auto sm:w-fit sm:-translate-x-1/2" : "relative"} mb-4 flex border-b border-neutral-200 bg-[#faf9f7]/95 px-4 backdrop-blur-sm transition-transform duration-200 dark:border-neutral-800 dark:bg-neutral-950/95 sm:mb-6 sm:rounded-full sm:border sm:bg-white sm:p-1 sm:shadow-sm dark:sm:border-neutral-800 dark:sm:bg-neutral-900 ${showTabBar ? "translate-y-0" : "-translate-y-full"}`}>
           <button type="button" onClick={() => { setActiveTab("events"); setCampaignFeedExpanded(false); }} className={activeTab === "events" ? "min-h-11 flex-1 border-b-[3px] border-violet-600 text-sm font-semibold text-violet-700 sm:min-h-10 sm:flex-none sm:min-w-32 sm:rounded-full sm:border-0 sm:bg-violet-600 sm:px-5 sm:text-white sm:shadow-sm" : "min-h-11 flex-1 border-b-[3px] border-transparent text-sm font-semibold text-neutral-500 sm:min-h-10 sm:flex-none sm:min-w-32 sm:rounded-full sm:px-5 sm:transition sm:hover:bg-neutral-100 sm:hover:text-neutral-900 dark:sm:text-neutral-400 dark:sm:hover:bg-neutral-800"}>Events</button>
