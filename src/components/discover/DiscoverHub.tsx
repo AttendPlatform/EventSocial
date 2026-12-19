@@ -202,13 +202,18 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
     <div className="mb-3 flex items-center justify-between gap-3 lg:mb-4"><h2 className="font-serif text-xl font-bold sm:text-2xl lg:text-[1.65rem]">{title}</h2>{activeTab === "events" && <button type="button" onClick={() => { setActiveTab("campaigns"); setCampaignFeedExpanded(true); }} className="shrink-0 text-xs font-semibold text-violet-700 hover:text-violet-800 dark:text-violet-400 sm:rounded-full sm:px-3 sm:py-2 sm:transition sm:hover:bg-violet-50 dark:sm:hover:bg-violet-950/40">See all campaigns</button>}</div>
     {activeTab === "events" ? (
       <div data-horizontal-strip className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {items.map((campaign) => (
-          <div key={campaign.id} className="w-[calc(50%-6px)] min-w-[calc(50%-6px)] shrink-0 snap-start">
-            <CampaignCard
-              campaign={campaign}
-              layout="vertical"
-              ctaVariant="participate"
-            />
+        {Array.from({ length: Math.ceil(items.length / 2) }, (_, pageIndex) => (
+          <div key={pageIndex} className="w-full min-w-full shrink-0 snap-start">
+            <div className="flex flex-col gap-3 sm:gap-4">
+              {items.slice(pageIndex * 2, pageIndex * 2 + 2).map((campaign) => (
+                <CampaignCard
+                  key={campaign.id}
+                  campaign={campaign}
+                  layout="horizontal"
+                  ctaVariant="participate"
+                />
+              ))}
+            </div>
           </div>
         ))}
       </div>
