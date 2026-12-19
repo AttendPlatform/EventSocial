@@ -85,12 +85,12 @@ export function EventCard({
         )}
 
         {(participationModel === "free" || participationModel === "registration" || priceLabel) && (
-          <span className="absolute right-2 top-2 rounded-full bg-neutral-950/80 px-3 py-1.5 text-xs font-semibold text-white shadow-sm backdrop-blur">
+          <span className="absolute right-2 top-2 rounded-full bg-neutral-950/80 px-3 py-1.5 text-xs sm:text-sm font-semibold text-white shadow-sm backdrop-blur">
             {priceLabel ?? (participationModel === "registration" ? "Registration" : "Free")}
           </span>
         )}
         {category?.name && (
-          <span className="absolute left-2 top-2 rounded-full bg-violet-200/90 px-3 py-1.5 text-[11px] sm:text-xs font-semibold uppercase text-violet-900 shadow-sm backdrop-blur">
+          <span className="absolute left-2 top-2 rounded-full bg-violet-200/90 px-3 py-1.5 text-xs sm:text-sm font-semibold uppercase text-violet-900 shadow-sm backdrop-blur">
             {category.name}
           </span>
         )}
@@ -102,7 +102,7 @@ export function EventCard({
           href={`/events/${event.id}`}
           className="min-w-0 flex-1"
         >
-          <h3 className="line-clamp-2 font-serif text-base sm:text-lg font-semibold leading-snug text-neutral-900 group-hover:text-violet-700 dark:text-neutral-100 dark:group-hover:text-violet-300">
+          <h3 className="line-clamp-2 font-serif text-lg sm:text-xl font-semibold leading-snug text-neutral-900 group-hover:text-violet-700 dark:text-neutral-100 dark:group-hover:text-violet-300">
             {event.title}
           </h3>
         </Link>
@@ -119,19 +119,19 @@ export function EventCard({
 
       {/* DESCRIPTION */}
       {event.description && (
-        <p className="mt-1 hidden line-clamp-2 text-sm leading-5 text-neutral-600 dark:text-neutral-400 @min-[300px]:block">
+        <p className="mt-1 hidden line-clamp-2 text-sm leading-5 text-neutral-600 dark:text-neutral-400 @min-[380px]:block">
           {event.description}
         </p>
       )}
 
       {/* DATE + TIME */}
-      <div className="mt-2 flex min-w-0 items-center gap-2 text-sm font-medium text-neutral-800 dark:text-neutral-200">
+      <div className="mt-2 flex min-w-0 items-center gap-2 text-base font-medium text-neutral-800 dark:text-neutral-200">
         <CalendarDays className="h-3.5 w-3.5 shrink-0 text-violet-600 sm:h-4 sm:w-4" />
         <span className="truncate">{formattedDate}</span>
       </div>
 
       {/* LOCATION */}
-      <div className="mt-1.5 flex min-w-0 items-center gap-2 text-sm font-medium text-neutral-800 dark:text-neutral-200">
+      <div className="mt-1.5 flex min-w-0 items-center gap-2 text-base font-medium text-neutral-800 dark:text-neutral-200">
         <MapPin className="h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0 text-neutral-400" />
         <span className="truncate">
           {event.is_online
@@ -158,18 +158,18 @@ export function EventCard({
         </div>
 
         {viewerStatus === "attended" ? (
-          <span className="shrink-0 rounded-full bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">Attended</span>
+          <span className="shrink-0 rounded-full bg-emerald-50 px-3.5 py-2.5 text-base font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">Attended</span>
         ) : viewerStatus === "attending" || viewerStatus === "registered" || viewerStatus === "ticketed" ? (
-          <span className="shrink-0 rounded-full bg-violet-50 px-3 py-2 text-sm font-semibold text-violet-700 dark:bg-violet-950/40 dark:text-violet-300">Attending</span>
+          <span className="shrink-0 rounded-full bg-violet-50 px-3.5 py-2.5 text-base font-semibold text-violet-700 dark:bg-violet-950/40 dark:text-violet-300">Attending</span>
         ) : canAttend ? (
           <Link
             href={`/events/${event.id}`}
-            className="shrink-0 rounded-full bg-violet-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700"
+            className="shrink-0 rounded-full bg-violet-600 px-4 py-2.5 text-base font-semibold text-white shadow-sm transition hover:bg-violet-700"
           >
             {actionLabel}
           </Link>
         ) : (
-          <span className="shrink-0 rounded-full bg-neutral-100 px-3 py-2 text-sm font-semibold text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400">
+          <span className="shrink-0 rounded-full bg-neutral-100 px-3.5 py-2.5 text-base font-semibold text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400">
             Event ended
           </span>
         )}
