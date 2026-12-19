@@ -200,8 +200,15 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
   };
   const renderCampaignStrip = (title: string, items: DiscoverResults["campaigns"]) => items.length ? <section key={title} className="mt-7 px-4 sm:px-0 lg:mt-10" aria-label={title}>
     <div className="mb-3 flex items-center justify-between gap-3 lg:mb-4"><h2 className="font-serif text-xl font-bold sm:text-2xl lg:text-[1.65rem]">{title}</h2>{activeTab === "events" && <button type="button" onClick={() => { setActiveTab("campaigns"); setCampaignFeedExpanded(true); }} className="shrink-0 text-xs font-semibold text-violet-700 hover:text-violet-800 dark:text-violet-400 sm:rounded-full sm:px-3 sm:py-2 sm:transition sm:hover:bg-violet-50 dark:sm:hover:bg-violet-950/40">See all campaigns</button>}</div>
-    <div data-horizontal-strip className="grid auto-cols-[calc(50%-6px)] grid-flow-col snap-x snap-mandatory gap-3 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:auto-cols-[calc(33.333%-8px)] xl:auto-cols-[calc(25%-9px)]">
-      {items.map((campaign) => <div key={campaign.id} className="min-w-0 snap-start"><CampaignCard campaign={campaign} ctaVariant="participate" className="h-full" /></div>)}
+    <div className="flex flex-col gap-3 sm:gap-4">
+      {items.map((campaign) => (
+        <CampaignCard
+          key={campaign.id}
+          campaign={campaign}
+          layout="horizontal"
+          ctaVariant="participate"
+        />
+      ))}
     </div>
   </section> : null;
 
