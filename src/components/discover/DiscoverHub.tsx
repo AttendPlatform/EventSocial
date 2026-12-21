@@ -87,8 +87,8 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
   useEffect(() => {
     let cancelled = false;
     const saved = readSavedDiscoverLocation();
-    if (saved) setSavedCoordinates(saved);
-    if (!navigator.geolocation) return;
+    if (saved) queueMicrotask(() => { if (!cancelled) setSavedCoordinates(saved); });
+    if (!navigator.geolocation) return () => { cancelled = true; };
     navigator.geolocation.getCurrentPosition(({ coords }) => {
       if (cancelled) return;
       const next = { latitude: coords.latitude, longitude: coords.longitude };
