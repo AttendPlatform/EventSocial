@@ -21,8 +21,8 @@ export function DiscoverFilterBar({ filters, onFiltersChange, categories, isPend
   const [locationOpen, setLocationOpen] = useState(false);
   const [locationSearch, setLocationSearch] = useState("");
   const [locating, setLocating] = useState(false);
-  const locationRail = useHorizontalElastic();
-  const categoryRail = useHorizontalElastic();
+  const { railRef: locationRailRef, edge: locationEdge, touchHandlers: locationTouchHandlers } = useHorizontalElastic();
+  const { railRef: categoryRailRef, edge: categoryEdge, touchHandlers: categoryTouchHandlers } = useHorizontalElastic();
   const inputRef = useRef<HTMLInputElement | null>(null);
   const filtersRef = useRef(filters);
   useEffect(() => { filtersRef.current = filters; }, [filters]);
@@ -86,8 +86,8 @@ export function DiscoverFilterBar({ filters, onFiltersChange, categories, isPend
         </label>
       </form>
 
-      <div className="discover-elastic-wrap min-w-0" data-edge={locationRail.edge ?? undefined}>
-      <div ref={locationRail.railRef} {...locationRail.touchHandlers} className="discover-elastic-viewport flex items-center gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:flex-wrap lg:overflow-visible">
+      <div className="discover-elastic-wrap min-w-0" data-edge={locationEdge ?? undefined}>
+      <div ref={locationRailRef} {...locationTouchHandlers} className="discover-elastic-viewport flex items-center gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:flex-wrap lg:overflow-visible">
         <button type="button" onClick={() => setLocationOpen(true)} className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-violet-200 bg-violet-50 px-3 text-xs font-semibold text-violet-800 dark:border-violet-900 dark:bg-violet-950/40 dark:text-violet-200">
           {locating ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <MapPin className="h-3.5 w-3.5" />}
           <span>{locationLabel}</span><ChevronDown className="h-3 w-3" />
@@ -152,8 +152,8 @@ export function DiscoverFilterBar({ filters, onFiltersChange, categories, isPend
       )}
       {locationError && <p role="status" className="text-xs text-amber-700 dark:text-amber-300">{locationError}</p>}
 
-      <div className="discover-elastic-wrap relative -mx-4 min-w-0 sm:mx-0" data-edge={categoryRail.edge ?? undefined}>
-      <div ref={categoryRail.railRef} {...categoryRail.touchHandlers} className="discover-elastic-viewport discover-filter-rail flex items-center gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:px-0" aria-label="Filter events by category" role="group">
+      <div className="discover-elastic-wrap relative -mx-4 min-w-0 sm:mx-0" data-edge={categoryEdge ?? undefined}>
+      <div ref={categoryRailRef} {...categoryTouchHandlers} className="discover-elastic-viewport discover-filter-rail flex items-center gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:px-0" aria-label="Filter events by category" role="group">
         <button type="button" aria-pressed={!filters.categoryId} onClick={() => toggleCategory(undefined)}
           className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-4 text-xs font-semibold transition ${!filters.categoryId ? "border-violet-600 bg-violet-600 text-white" : "border-neutral-200 bg-white text-neutral-700 hover:border-violet-300 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200"}`}>
           <Tag className="h-3.5 w-3.5" />All categories
