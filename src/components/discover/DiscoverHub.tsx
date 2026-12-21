@@ -183,10 +183,8 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
           },
         };
       });
-    }).catch((cause: unknown) => {
+    }).catch(() => {
       if (!cancelled) {
-        if (eventOffset > 0) setEventOffset(Math.max(0, eventOffset - PAGE_EVENTS));
-        if (campaignOffset > 0) setCampaignOffset(Math.max(0, campaignOffset - PAGE_CAMPAIGNS));
         setFetchState((previous) => ({
           ...previous, loadedKey: filtersKey,
           error: "We couldn’t load the latest events and campaigns. Check your connection and try again.",
