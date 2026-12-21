@@ -53,6 +53,12 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
   });
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<"events" | "campaigns">("events");
+  const switchTab = useCallback((tab: "events" | "campaigns") => {
+    setActiveTab(tab);
+    setCampaignFeedExpanded(false);
+    setExpandedFeed(null);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, []);
   const [showTabBar, setShowTabBar] = useState(true);
   const [isScrolled, setIsScrolled] = useState(false);
   const lastScrollYRef = useRef(0);
@@ -237,7 +243,7 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
     </section>;
   };
   const renderCampaignStrip = (title: string, items: DiscoverResults["campaigns"]) => items.length ? <section key={title} className="discover-section mt-7 px-4 sm:px-0 lg:mt-10" aria-label={title}>
-    <div className="mb-3 flex items-center justify-between gap-3 lg:mb-4"><h2 className="font-serif text-xl font-bold sm:text-2xl lg:text-[1.65rem]">{title}</h2>{activeTab === "events" && <button type="button" onClick={() => { setActiveTab("campaigns"); setCampaignFeedExpanded(true); }} className="shrink-0 text-xs font-semibold text-violet-700 hover:text-violet-800 dark:text-violet-400 sm:rounded-full sm:px-3 sm:py-2 sm:transition sm:hover:bg-violet-50 dark:sm:hover:bg-violet-950/40">See all campaigns</button>}</div>
+    <div className="mb-3 flex items-center justify-between gap-3 lg:mb-4"><h2 className="font-serif text-xl font-bold sm:text-2xl lg:text-[1.65rem]">{title}</h2>{activeTab === "events" && <button type="button" onClick={() => { setActiveTab("campaigns"); setCampaignFeedExpanded(true); setExpandedFeed(null); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="shrink-0 text-xs font-semibold text-violet-700 hover:text-violet-800 dark:text-violet-400 sm:rounded-full sm:px-3 sm:py-2 sm:transition sm:hover:bg-violet-50 dark:sm:hover:bg-violet-950/40">See all campaigns</button>}</div>
     {activeTab === "events" ? (
       <DiscoverCarousel label={title} className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {Array.from({ length: Math.ceil(items.length / 2) }, (_, pageIndex) => (
@@ -273,8 +279,8 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
     <div data-discover-page className="min-h-screen bg-[#faf9f7] pb-24 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100 md:pb-16">
       <div className="mx-auto max-w-7xl px-0 py-3 sm:px-5 sm:py-5 lg:px-8">
         <nav aria-label="Discover sections" className={`${isScrolled ? "fixed inset-x-0 top-0 z-50 w-full shadow-md sm:left-1/2 sm:right-auto sm:w-fit sm:-translate-x-1/2" : "relative"} mb-4 flex border-b border-neutral-200 bg-[#faf9f7]/95 px-4 backdrop-blur-sm transition-transform duration-200 dark:border-neutral-800 dark:bg-neutral-950/95 sm:mb-6 sm:rounded-full sm:border sm:bg-white sm:p-1 sm:shadow-sm dark:sm:border-neutral-800 dark:sm:bg-neutral-900 ${showTabBar ? "translate-y-0" : "-translate-y-full"}`}>
-          <button type="button" onClick={() => { setActiveTab("events"); setCampaignFeedExpanded(false); }} className={activeTab === "events" ? "min-h-11 flex-1 transition-colors duration-200 active:scale-[0.97] border-b-[3px] border-violet-600 text-sm font-semibold text-violet-700 sm:min-h-10 sm:flex-none sm:min-w-32 sm:rounded-full sm:border-0 sm:bg-violet-600 sm:px-5 sm:text-white sm:shadow-sm" : "min-h-11 flex-1 transition-colors duration-200 active:scale-[0.97] border-b-[3px] border-transparent text-sm font-semibold text-neutral-500 sm:min-h-10 sm:flex-none sm:min-w-32 sm:rounded-full sm:px-5 sm:transition sm:hover:bg-neutral-100 sm:hover:text-neutral-900 dark:sm:text-neutral-400 dark:sm:hover:bg-neutral-800"}>Events</button>
-          <button type="button" onClick={() => { setActiveTab("campaigns"); setCampaignFeedExpanded(false); }} className={activeTab === "campaigns" ? "min-h-11 flex-1 transition-colors duration-200 active:scale-[0.97] border-b-[3px] border-violet-600 text-sm font-semibold text-violet-700 sm:min-h-10 sm:flex-none sm:min-w-32 sm:rounded-full sm:border-0 sm:bg-violet-600 sm:px-5 sm:text-white sm:shadow-sm" : "min-h-11 flex-1 transition-colors duration-200 active:scale-[0.97] border-b-[3px] border-transparent text-sm font-semibold text-neutral-500 sm:min-h-10 sm:flex-none sm:min-w-32 sm:rounded-full sm:px-5 sm:transition sm:hover:bg-neutral-100 sm:hover:text-neutral-900 dark:sm:text-neutral-400 dark:sm:hover:bg-neutral-800"}>Campaigns</button>
+          <button type="button" onClick={() => switchTab("events")} className={activeTab === "events" ? "min-h-11 flex-1 transition-colors duration-200 active:scale-[0.97] border-b-[3px] border-violet-600 text-sm font-semibold text-violet-700 sm:min-h-10 sm:flex-none sm:min-w-32 sm:rounded-full sm:border-0 sm:bg-violet-600 sm:px-5 sm:text-white sm:shadow-sm" : "min-h-11 flex-1 transition-colors duration-200 active:scale-[0.97] border-b-[3px] border-transparent text-sm font-semibold text-neutral-500 sm:min-h-10 sm:flex-none sm:min-w-32 sm:rounded-full sm:px-5 sm:transition sm:hover:bg-neutral-100 sm:hover:text-neutral-900 dark:sm:text-neutral-400 dark:sm:hover:bg-neutral-800"}>Events</button>
+          <button type="button" onClick={() => switchTab("campaigns")} className={activeTab === "campaigns" ? "min-h-11 flex-1 transition-colors duration-200 active:scale-[0.97] border-b-[3px] border-violet-600 text-sm font-semibold text-violet-700 sm:min-h-10 sm:flex-none sm:min-w-32 sm:rounded-full sm:border-0 sm:bg-violet-600 sm:px-5 sm:text-white sm:shadow-sm" : "min-h-11 flex-1 transition-colors duration-200 active:scale-[0.97] border-b-[3px] border-transparent text-sm font-semibold text-neutral-500 sm:min-h-10 sm:flex-none sm:min-w-32 sm:rounded-full sm:px-5 sm:transition sm:hover:bg-neutral-100 sm:hover:text-neutral-900 dark:sm:text-neutral-400 dark:sm:hover:bg-neutral-800"}>Campaigns</button>
         </nav>
         <div className="px-4 sm:px-0">
           <DiscoverFilterBar key={filters.search ?? "empty-search"} filters={filters} onFiltersChange={handleFiltersChange} categories={results.categories} isPending={loading} searchPlaceholder={activeTab === "campaigns" ? "Search campaigns, events, hosts" : "Search events, hosts, places"} />
