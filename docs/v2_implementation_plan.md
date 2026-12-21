@@ -28,7 +28,7 @@ The original brief was reviewed against the repository and against payment, conc
 
 | # | Problem | Resolution |
 | :-- | :-- | :-- |
-| 1 | Phase naming drifts. The Phase 0 section ends with "Phase A acceptance", the Phase A section ends with "Phase B acceptance", and sprints use a different grouping again. | Single numbering in section 12: Phase 0 to Phase F, each with its own acceptance block, mapped to sprints. |
+| 1 | Phase naming drifts. The Phase 0 section ends with "Phase A acceptance", the Phase A section ends with "Phase B acceptance", and sprints use a different grouping again. | Single numbering in section 12: Phase 0 to Phase F, each with its own acceptance block, mapped to weeks. |
 | 2 | "Currently, attending an event should mean more than..." mixes present and desired state. | Reworded as a V2 objective. |
 | 3 | The 20% reserve is mentioned in section 9 but never defined elsewhere. | Removed. The decisions table states there is no EventSocial reserve, and refund funding risk is handled explicitly in section 9. |
 | 4 | Acceptance tests (section 14) and per-phase acceptance lists overlap and differ. | One acceptance block per phase plus a single release gate in section 14. |
@@ -38,7 +38,7 @@ The original brief was reviewed against the repository and against payment, conc
 | # | Problem | Risk | Resolution |
 | :-- | :-- | :-- | :-- |
 | 5 | The 2% platform fee and the processing fee are described but the formulas are not. When the attendee bears processing fees, the charge must be grossed up, and Paystack's fee has a percentage, a flat component and a cap. | Organizer proceeds or EventSocial revenue is off by small amounts on every sale. | Section 6 defines the exact formulas, integer math, rounding policy, and requires a fee-model configuration table so rates are data, not constants. |
-| 6 | Paystack fee schedule, subaccount `bearer` semantics, `transaction_charge` and USD eligibility are assumed. | Wrong settlement split. | Sprint 1 gate: written Paystack confirmation of fees, split mode, settlement window and USD support before any money code ships. Fee logic stays behind a `PaymentProvider` interface. |
+| 6 | Paystack fee schedule, subaccount `bearer` semantics, `transaction_charge` and USD eligibility are assumed. | Wrong settlement split. | Week 1 (Phase 0) gate: written Paystack confirmation of fees, split mode, settlement window and USD support before any money code ships. Fee logic stays behind a `PaymentProvider` interface. |
 | 7 | "No reserve" plus "refunds processed through Paystack" conflicts when the organizer has already been settled. | Refunds fail or EventSocial silently funds them. | Section 9 defines refund eligibility against provider balance, a `refund_pending_funds` state, and an explicit rule that EventSocial never covers refunds from its own money without a decision from the product owner. |
 | 8 | It is not stated whether the 2% platform fee is refunded on a refund. | Reconciliation disputes. | Open decision D3. Default in plan: platform fee refunded proportionally, processing fee not refunded. Stored per refund row so either choice is reversible. |
 | 9 | VAT or other tax on platform fees is not mentioned. | Compliance. | Open decision D4. Schema carries a `tax_minor` column defaulting to 0. |
@@ -70,8 +70,8 @@ The original brief was reviewed against the repository and against payment, conc
 
 | # | Problem | Resolution |
 | :-- | :-- | :-- |
-| 28 | Six sprints put payments, wallet, check-in, comms, imports and analytics in a linear chain gated by an external Paystack approval. | Paystack account work starts on day one, in parallel with Phase 0. Payment code ships behind a feature flag and runs against Paystack test mode until approval lands. |
-| 29 | Sprint 5 mixes communications with external imports. | Kept together for capacity, but each has its own PR and acceptance block. |
+| 28 | Six weeks put payments, wallet, check-in, comms, imports and analytics in a linear chain gated by an external Paystack approval. | Paystack account work starts on day one, in parallel with Phase 0. Payment code ships behind a feature flag and runs against Paystack test mode until approval lands. |
+| 29 | Week 5 mixes communications with external imports. | Kept together for capacity, but each has its own PR and acceptance block. |
 | 30 | No rollback plan for money migrations. | Migrations are additive and forward only in production. Rollback is a feature flag switch plus a documented down script for staging. |
 
 ---
@@ -396,5 +396,5 @@ All of the following must pass.
 | Paystack approval or settlement terms differ from assumptions | Provider interface, feature flag, D1 gate |
 | Rounding or fee schedule drift | Fee schedule as data, per-transaction reconciliation |
 | Refunds when organizer balance is empty | `pending_funds` state, no EventSocial funding without a decision |
-| Scope across six sprints | Phase PRs stay small, offline check-in and provider APIs deferred |
+| Scope across six weeks | Phase PRs stay small, offline check-in and provider APIs deferred |
 | Privilege regression from role matrix | Migration diff report before enforcing, tested per role |
