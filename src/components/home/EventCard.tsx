@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays, MapPin, UserRound } from "lucide-react";
+import { CalendarDays, MapPin } from "lucide-react";
 import type { Event } from "@/types/home";
 import type { DiscoverEvent } from "@/services/discover.service";
 import type { FriendAttendingSummary } from "@/types/social";
@@ -122,13 +122,6 @@ export function EventCard({
         <p className="mt-1 hidden line-clamp-2 text-sm leading-5 text-neutral-600 dark:text-neutral-400 @min-[380px]:block">
           {event.description}
         </p>
-      )}
-
-      {"organizerName" in event && event.organizerName && (
-        <div className="mt-1.5 flex min-w-0 items-center gap-1.5 text-xs text-neutral-500 dark:text-neutral-400">
-          <UserRound className="h-3.5 w-3.5 shrink-0 text-violet-500" />
-          <span className="truncate">Hosted by <span className="font-semibold text-neutral-700 dark:text-neutral-300">{event.organizerName}</span></span>
-        </div>
       )}
 
       {/* DATE + TIME */}
