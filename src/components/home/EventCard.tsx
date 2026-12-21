@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays, MapPin } from "lucide-react";
+import { CalendarDays, MapPin, UserRound } from "lucide-react";
 import type { Event } from "@/types/home";
 import type { DiscoverEvent } from "@/services/discover.service";
 import type { FriendAttendingSummary } from "@/types/social";
@@ -124,6 +124,13 @@ export function EventCard({
         </p>
       )}
 
+      {"organizerName" in event && event.organizerName && (
+        <div className="mt-1.5 flex min-w-0 items-center gap-1.5 text-xs text-neutral-500 dark:text-neutral-400">
+          <UserRound className="h-3.5 w-3.5 shrink-0 text-violet-500" />
+          <span className="truncate">Hosted by <span className="font-semibold text-neutral-700 dark:text-neutral-300">{event.organizerName}</span></span>
+        </div>
+      )}
+
       {/* DATE + TIME */}
       <div className="mt-2 flex min-w-0 items-center gap-2 text-base font-medium text-neutral-800 dark:text-neutral-200">
         <CalendarDays className="h-3.5 w-3.5 shrink-0 text-violet-600 sm:h-4 sm:w-4" />
@@ -139,6 +146,11 @@ export function EventCard({
             : [event.city, event.state].filter(Boolean).join(", ") || ("venue_name" in event && event.venue_name ? event.venue_name : "Location TBA")}
         </span>
       </div>
+      {"distanceKm" in event && typeof event.distanceKm === "number" && Number.isFinite(event.distanceKm) && (
+        <p className="mt-1 text-[11px] font-medium text-violet-700 dark:text-violet-400">
+          {event.distanceKm < 1 ? "Less than 1 km away" : `${event.distanceKm.toFixed(event.distanceKm < 10 ? 1 : 0)} km away`}
+        </p>
+      )}
 
       {friendsAttending && friendsAttending.length > 0 && (
         <div className="mt-1.5">
