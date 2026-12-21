@@ -114,7 +114,7 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
   const nowDate = new Date();
   const now = nowDate.toISOString();
   const search = filters.search?.trim().toLocaleLowerCase() ?? "";
-  const safeSearch = search.replace(/[,%()]/g, " ").trim();
+  const safeSearch = search.replace(/[,%*()"]/g, " ").trim();
   const range = resolveDateFilterRange(filters.dateFilter);
   const boundingBox = filters.nearMe && filters.userCoordinates ? calculateBoundingBox(filters.userCoordinates, 60) : null;
 
@@ -123,9 +123,11 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
   if (typeof filters.isOnline === "boolean") eventQuery = eventQuery.eq("is_online", filters.isOnline);
   if (filters.isFree) eventQuery = eventQuery.in("participation_model", ["free", "registration"]);
   if (filters.city) {
-    const city = filters.city.replace(/[,%()]/g, " ").trim();
-    const locationTerms = normalizedLocationTerms(city);
-    eventQuery = eventQuery.or([...locationTerms, `venue_name.ilike.%${city}%`, `address.ilike.%${city}%`].join(","));
+    const city = filters.city.replace(/[,%*()"]/g, " ").trim();
+    if (city) {
+      const locationTerms = normalizedLocationTerms(city);
+      eventQuery = eventQuery.or([...locationTerms, `venue_name.ilike.%${city}%`, `address.ilike.%${city}%`].join(","));
+    }
   }
   if (boundingBox) {
     eventQuery = eventQuery.gte("latitude", boundingBox.minLat).lte("latitude", boundingBox.maxLat)
