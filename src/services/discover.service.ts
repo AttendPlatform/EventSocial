@@ -106,10 +106,10 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
   const eventPageSize = Math.min(40, Math.max(1, options.eventPageSize ?? 12));
   const clientRankedFeed = filters.sortBy === "for_you" || (filters.sortBy === "nearest" && Boolean(filters.userCoordinates));
   const eventQueryOffset = clientRankedFeed ? 0 : eventOffset;
-  const eventQuerySize = clientRankedFeed ? Math.min(100, eventOffset + eventPageSize) : eventPageSize;
+  const eventQuerySize = clientRankedFeed ? Math.min(101, eventOffset + eventPageSize + 1) : eventPageSize;
   const campaignPageSize = Math.min(30, Math.max(1, options.campaignPageSize ?? 8));
   const campaignQueryOffset = filters.userCoordinates ? 0 : campaignOffset;
-  const campaignQuerySize = filters.userCoordinates ? Math.min(100, campaignOffset + campaignPageSize) : campaignPageSize;
+  const campaignQuerySize = filters.userCoordinates ? Math.min(101, campaignOffset + campaignPageSize + 1) : campaignPageSize;
   const includeRecommendations = options.includeRecommendations ?? (eventOffset === 0 && campaignOffset === 0);
   const nowDate = new Date();
   const now = nowDate.toISOString();
@@ -283,7 +283,8 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
   for (const profile of extraProfilesResult.data ?? []) profileNameMap.set(profile.id, profile.display_name || profile.full_name || profile.username || null);
   const mapExtra = (rows: unknown): DiscoverEvent[] => ((rows ?? []) as unknown as Omit<DiscoverEvent, "category" | "organizerName">[])
     .map(toEvent);
-  const eventCandidates = [...new Map([...rawEvents.map(toEvent), ...mapExtra(nearbyResult.data)].map((event) => [event.id, event])).values()];
+  const rankedCandidateRows = clientRankedFeed ? mapExtra(nearbyResult.data) : [];
+  const eventCandidates = [...new Map([...rawEvents.map(toEvent), ...rankedCandidateRows].map((event) => [event.id, event])).values()];
   const rankedEvents = rankEvents(eventCandidates.filter((event) => matchesEvent(event, filters, search, range, boundingBox)).map(withViewerStatus), filters, categoryFrequency);
   const events = clientRankedFeed
     ? rankedEvents.slice(eventOffset, eventOffset + eventPageSize)
