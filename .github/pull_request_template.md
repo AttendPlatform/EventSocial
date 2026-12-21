@@ -2,10 +2,12 @@
 <!-- Provide a concise summary of the changes introduced in this pull request and the user or system need they fulfill. -->
 
 ## Roadmap Context
-- **Milestone Phase**: [e.g. Week 1 - Smart Notification Foundation]
-- **Scheduled Week & Day**: [e.g. Week 1, Days 1-4]
-- **Target Deliverable**: [e.g. Unified Smart Engine, Abandoned Recovery & Visual Popups]
-- **Implementation Plan Reference**: [docs/smart_notification_implementation_plan.md](docs/smart_notification_implementation_plan.md)
+- **Milestone Phase**: [e.g. Phase A - Foundation, Payments and Ticketing Core]
+- **Scheduled Week & Day**: [e.g. Week 2, Day 2]
+- **Parent Weekly Branch**: [e.g. feat/v2-w2-payments-foundation]
+- **Target Deliverable**: [e.g. Orders, order items, reservations, and checkout RPC]
+- **Reviewer**: Sanaullah (Tech Lead)
+- **Implementation Plan Reference**: [docs/v2_implementation_plan.md](docs/v2_implementation_plan.md)
 
 ## Type of Change
 <!-- Check all options that apply by replacing [ ] with [x] -->
