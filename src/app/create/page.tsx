@@ -698,15 +698,6 @@ export default function CreateEventPage() {
                     </label>
                   )}
 
-                  <div className="mt-3 flex items-start gap-2 rounded-xl bg-violet-50/70 p-3">
-                    <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-violet-600" />
-                    <p className="text-xs leading-5 text-violet-800">
-                      <strong>A little design tip:</strong> Square artwork
-                      often works well as an event thumbnail. Landscape and
-                      portrait images are welcome too. Your original image
-                      proportions will be preserved.
-                    </p>
-                  </div>
                 </div>
 
                 {/* Title */}
