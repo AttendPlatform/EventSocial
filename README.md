@@ -103,7 +103,9 @@ EventSocial/
 │   ├── database_schema_and_migration_plan.md # Schema recovery and migration rollout plan
 │   ├── smart_notification_implementation_plan.md # Smart notification and engagement roadmap
 │   ├── v1_implementation_plan.md # Completed V1 architectural roadmap
-│   └── v2_implementation_plan.md # Active V2 payments, ticketing, and ops roadmap
+│   ├── v2_implementation_plan.md # Active V2 payments, ticketing, and ops roadmap
+│   ├── v2_paystack_inquiry_d1.md # Paystack D1 confirmation checklist and D1-D7 tracker
+│   └── v2_phase0_audit.md  # V2 Phase 0 pre-phase audit note
 ├── public/                 # Static assets and PWA service worker
 │   ├── icons/              # Brand logo, apple-touch-icon, and maskable PWA icons
 │   ├── favicon.png
