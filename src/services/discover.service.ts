@@ -74,6 +74,13 @@ function rankEvents(events: DiscoverEvent[], filters: DiscoverFilters, categoryF
   const coords = filters.userCoordinates;
   return events.map((event) => ({ ...event, distanceKm: coords && event.latitude != null && event.longitude != null ? calculateDistance(coords, { latitude: event.latitude, longitude: event.longitude }) : undefined }))
     .sort((a, b) => {
+      // For You starts with nearby opportunities when a saved location is available,
+      // then falls back to category affinity and upcoming/popular relevance.
+      if (filters.sortBy === "for_you" && coords) {
+        if (a.distanceKm == null && b.distanceKm != null) return 1;
+        if (b.distanceKm == null && a.distanceKm != null) return -1;
+        if (a.distanceKm != null && b.distanceKm != null && a.distanceKm !== b.distanceKm) return a.distanceKm - b.distanceKm;
+      }
       if (filters.sortBy === "for_you" && categoryFrequency) {
         const categoryDifference = (categoryFrequency.get(b.category_id ?? "") ?? 0) - (categoryFrequency.get(a.category_id ?? "") ?? 0);
         if (categoryDifference) return categoryDifference;
@@ -297,16 +304,17 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
     if (search && ![campaign.title, campaign.description, parent.title, parent.description, parent.venue_name, parent.address, parent.city, parent.state, parent.organizerName, profileNameMap.get(campaign.creator_id ?? "") ?? null, parent.category?.name].some((value) => includesQuery(value, search))) return [];
     return [{ ...campaign, event: { ...parent, category: parent.category }, template: templateMap.get(campaign.id) ?? null } as DiscoverCampaign];
   }).sort((a, b) => {
-    const categoryScore = (campaign: DiscoverCampaign) => categoryFrequency.get(campaign.event?.category?.id ?? "") ?? 0;
-    const categoryDifference = categoryScore(b) - categoryScore(a);
-    if (categoryDifference) return categoryDifference;
     if (filters.userCoordinates) {
       const distanceFor = (campaign: DiscoverCampaign) => campaign.event?.latitude != null && campaign.event.longitude != null
         ? calculateDistance(filters.userCoordinates!, { latitude: campaign.event.latitude, longitude: campaign.event.longitude })
         : Number.POSITIVE_INFINITY;
       const distanceDifference = distanceFor(a) - distanceFor(b);
       if (Number.isFinite(distanceDifference) && distanceDifference !== 0) return distanceDifference;
+      if (distanceFor(a) !== distanceFor(b)) return distanceFor(a) - distanceFor(b);
     }
+    const categoryScore = (campaign: DiscoverCampaign) => categoryFrequency.get(campaign.event?.category?.id ?? "") ?? 0;
+    const categoryDifference = categoryScore(b) - categoryScore(a);
+    if (categoryDifference) return categoryDifference;
     return new Date(b.created_at ?? 0).getTime() - new Date(a.created_at ?? 0).getTime()
       || (Number(b.views ?? 0) + Number(b.generations ?? 0) + Number(b.downloads ?? 0)) - (Number(a.views ?? 0) + Number(a.generations ?? 0) + Number(a.downloads ?? 0));
   });
