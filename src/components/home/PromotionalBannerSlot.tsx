@@ -261,14 +261,15 @@ export function PromotionalBannerSlot({
         className="group relative touch-pan-y"
         onTouchStart={(event) => {
           const touch = event.touches[0];
+          if (!touch) return;
           touchStartRef.current = { x: touch.clientX, y: touch.clientY };
           suppressClickRef.current = false;
         }}
         onTouchEnd={(event) => {
           const start = touchStartRef.current;
           touchStartRef.current = null;
-          if (!start || activeBanners.length < 2) return;
           const touch = event.changedTouches[0];
+          if (!start || !touch || activeBanners.length < 2) return;
           const dx = touch.clientX - start.x;
           const dy = touch.clientY - start.y;
           if (Math.abs(dx) < 45 || Math.abs(dx) <= Math.abs(dy) * 1.25) return;
