@@ -175,7 +175,7 @@ export function CampaignCard({
       className={`group relative flex flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-violet-300 hover:shadow-xl hover:shadow-violet-500/10 focus-within:ring-2 focus-within:ring-violet-500 focus-within:ring-offset-2 dark:border-neutral-800 dark:bg-neutral-900 dark:focus-within:ring-offset-neutral-950 ${className}`}
     >
       {/* ARTWORK PREVIEW */}
-      <div className="relative w-full max-h-[420px] overflow-hidden bg-neutral-100 dark:bg-neutral-800"\n        style={{ aspectRatio: String(artworkRatio) }}>
+      <div className="relative w-full overflow-hidden bg-neutral-100 dark:bg-neutral-800"\n        style={{ aspectRatio: String(artworkRatio), maxWidth: `min(100%, ${420 * artworkRatio}px)`, marginInline: "auto" }}>
         <Link
           href={`/campaign/${campaign.slug}`}
           className="block h-full w-full"
