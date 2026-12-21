@@ -2,26 +2,29 @@
 
 Welcome to the EventSocial engineering team. This guide outlines our development workflow, daily cadence, branch management strategy, and pull request standards.
 
-All development follows the accelerated roadmap specified in [docs/v1_implementation_plan.md](docs/v1_implementation_plan.md).
+All active V2 development follows the 6-week, 4-days-per-week roadmap specified in [docs/v2_implementation_plan.md](docs/v2_implementation_plan.md).
 
 ---
 
 ## 1. Engineering Ownership & Operating Cadence
 
-### Ownership
-- **Solo Full-Stack Engineering**:
-  - Owns architectural design, Supabase database schemas, SQL RPCs, and RLS security policies.
-  - Implements backend domain services, UI/UX components, and automated verification test suites (`scripts/smart-notifications/week*/verify-sn-*.ts`).
-  - Runs build, typecheck, and milestone regression checks before merging weekly parent branches into `main`.
+### Team Structure
+- **Sanaullah (Tech Lead)**:
+  - Owns architectural decisions, RLS and security reviews, core fee/crypto/webhook helpers, and milestone verification suites (`verify:m5` onward).
+  - Dedicates roughly 2 hours per day to hands-on lead deliverables and roughly 2 hours per day to daily sync, PR reviews, merging daily PRs into the active weekly parent branch, merging the weekly parent branch into `main`, and cutting the next week's parent branch.
+- **Hardik (Backend, Payments & Reliability)**:
+  - Owns database migrations, RLS helpers, Postgres money RPCs, Paystack integration, webhook reliability, expiry/reconciliation jobs, check-in/refund/communications/import backends, and SQL/integration tests.
+- **Favour (Full-Stack UI & Operations)**:
+  - Owns checkout UX, `/tickets` wallet and QR/backup screens, organizer dashboard extensions, check-in scanner UI, refund/communications/import UIs, and responsive dark-mode polish.
 
 ### The 4-Hour Daily Workflow
-Engineering operates on a focused cadence of **4 hours per day, 4 days per week** (16 hours per week).
+Engineering operates on a focused cadence of **4 hours per day, 4 days per week** (16 hours per week per person, 48 team hours per week).
 
-Each day represents a complete, self-contained unit of work:
-1. Work on the active weekly parent branch cut from `main`.
-2. Implement the day's 4-hour deliverables from [docs/smart_notification_implementation_plan.md](docs/smart_notification_implementation_plan.md).
-3. Test locally (`npm test`, `npx tsc --noEmit`, `npm run build`), create atomic commits, and push to the weekly parent branch.
-4. At the end of the week, open a Pull Request from the weekly parent branch targeting `main` using the project PR template and merge once all checks pass.
+Each day represents a self-contained unit of work:
+1. Pull the active weekly parent branch created from `main` by Sanaullah.
+2. Cut your daily branch from the active weekly parent branch and implement the day's deliverables from [docs/v2_implementation_plan.md](docs/v2_implementation_plan.md).
+3. Run verification checks (`npm test`, `npx tsc --noEmit`, `npm run build`), make multiple small atomic commits, push your branch, raise a PR targeting the active weekly parent branch using [.github/pull_request_template.md](.github/pull_request_template.md), and tag Sanaullah as reviewer.
+4. Sanaullah reviews and merges approved daily PRs into the weekly parent branch. At the end of Day 4, Sanaullah runs milestone verification, merges the weekly parent branch into `main` via PR, and creates the next week's parent branch from `main`.
 
 ---
 
