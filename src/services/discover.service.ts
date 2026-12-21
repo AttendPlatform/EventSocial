@@ -8,7 +8,7 @@ import type { CampaignCardData, CampaignParentEventSummary, CampaignTemplatePrev
 
 type EventRow = Database["public"]["Tables"]["events"]["Row"];
 type CategoryRow = Database["public"]["Tables"]["event_categories"]["Row"];
-export type DiscoverEvent = Pick<EventRow, "id" | "creator_id" | "category_id" | "title" | "slug" | "description" | "cover_image" | "cover_card_image" | "cover_blur" | "venue_name" | "address" | "city" | "state" | "country" | "is_online" | "online_url" | "start_at" | "end_at" | "status" | "views" | "participant_count" | "created_at" | "latitude" | "longitude" | "participation_model" | "participation_config"> & {
+export type DiscoverEvent = Pick<EventRow, "id" | "creator_id" | "category_id" | "title" | "slug" | "description" | "cover_image" | "cover_card_image" | "cover_blur" | "cover_width" | "cover_height" | "venue_name" | "address" | "city" | "state" | "country" | "is_online" | "online_url" | "start_at" | "end_at" | "status" | "views" | "participant_count" | "created_at" | "latitude" | "longitude" | "participation_model" | "participation_config"> & {
   category: Pick<CategoryRow, "id" | "name" | "slug" | "icon"> | null;
   organizerName: string | null;
   distanceKm?: number;
@@ -36,7 +36,7 @@ export interface DiscoverResults {
 export interface DiscoverPageOptions { eventOffset?: number; campaignOffset?: number; eventPageSize?: number; campaignPageSize?: number; includeRecommendations?: boolean; }
 
 const EVENT_COLUMNS = `
-  id, creator_id, category_id, title, slug, description, cover_image, cover_card_image, cover_blur,
+  id, creator_id, category_id, title, slug, description, cover_image, cover_card_image, cover_blur, cover_width, cover_height,
   venue_name, address, city, state, country, is_online, online_url,
   start_at, end_at, status, views, participant_count, created_at, latitude, longitude,
   participation_model, participation_config
