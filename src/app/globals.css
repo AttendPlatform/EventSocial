@@ -529,3 +529,13 @@
     transform: none;
   }
 }
+
+
+@keyframes event-card-in {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-\[event-card-in_320ms_ease-out_both\] { animation: none !important; }
+}
