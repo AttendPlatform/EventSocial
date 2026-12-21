@@ -44,7 +44,9 @@ export function DiscoverFilterBar({ filters, onFiltersChange, categories, isPend
       if (!navigator.geolocation) { setLocationError("Location is not available in this browser."); return; }
       setLocating(true);
       navigator.geolocation.getCurrentPosition(({ coords }) => {
-        onFiltersChange({ ...filters, city: undefined, isOnline: undefined, nearMe: true, sortBy: "nearest", userCoordinates: { latitude: coords.latitude, longitude: coords.longitude } });
+        const coordinates = { latitude: coords.latitude, longitude: coords.longitude };
+        try { window.localStorage.setItem("eventsocial:discover-location:v1", JSON.stringify({ ...coordinates, savedAt: Date.now() })); } catch { /* session still uses coordinates */ }
+        onFiltersChange({ ...filters, city: undefined, isOnline: undefined, nearMe: true, sortBy: "nearest", userCoordinates: coordinates });
         setLocating(false);
         setLocationOpen(false);
       }, () => {
