@@ -16,14 +16,15 @@ export function useHorizontalElastic() {
 
   const onTouchStart = useCallback((event: TouchEvent<HTMLDivElement>) => {
     const touch = event.touches[0];
+    if (!touch) return;
     touchStart.current = { x: touch.clientX, y: touch.clientY };
   }, []);
 
   const onTouchMove = useCallback((event: TouchEvent<HTMLDivElement>) => {
     const start = touchStart.current;
     const rail = railRef.current;
-    if (!start || !rail) return;
     const touch = event.touches[0];
+    if (!start || !rail || !touch) return;
     const dx = touch.clientX - start.x;
     const dy = touch.clientY - start.y;
     if (Math.abs(dx) < 14 || Math.abs(dx) < Math.abs(dy) * 1.15) return;
