@@ -471,9 +471,15 @@ feat/<member>-v2-w<week>-d<day>-<short-description>
 - **D and E**: unauthorized senders rejected, no duplicate notifications, external clicks create no tickets, duplicate imports are idempotent.
 - **F**: release gate in section 14.
 
-### Delivery process
+### 12.6 Delivery process and commit standards
 
-Before each phase publish: existing files and tables, what works, what is missing, proposed changes, migration impact, security implications, blockers. After each phase publish: work done, files and migrations, tests, limitations, outstanding issues, deployment notes. Use small PRs, one concern each. Payment and ticketing code is not enabled in production until migration, webhook, RLS and end-to-end tests pass and the feature flag is switched on deliberately.
+Before each phase publish: existing files and tables, what works, what is missing, proposed changes, migration impact, security implications, blockers. After each phase publish: work done, files and migrations, tests, limitations, outstanding issues, deployment notes.
+
+- **Small, frequent commits**: Split each day's work into multiple focused Conventional Commits with a low change count per commit instead of chunking unrelated edits into one commit.
+- **Clean code and docs**: Do not add unnecessary comments and never use em dashes anywhere in code, comments, PR descriptions, or documentation.
+- **PR discipline**: Every daily PR targets the active weekly parent branch (never `main`), uses [.github/pull_request_template.md](../.github/pull_request_template.md), and tags Sanaullah as reviewer.
+- **Weekly merges**: Sanaullah merges the weekly parent branch into `main` at the end of Day 4 once tests and CI pass, then cuts the next week's parent branch from `main`.
+- **Safe rollout**: Payment and ticketing code is not enabled in production until migration, webhook, RLS and end-to-end tests pass and the feature flag is switched on deliberately.
 
 ## 13. Testing Strategy
 
