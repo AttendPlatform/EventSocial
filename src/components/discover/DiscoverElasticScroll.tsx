@@ -39,8 +39,9 @@ export function DiscoverElasticScroll({
   const onTouchMove = (event: TouchEvent<HTMLDivElement>) => {
     const initialX = startX.current;
     const viewport = viewportRef.current;
-    if (initialX === null || !viewport) return;
-    const delta = event.touches[0].clientX - initialX;
+    const touch = event.touches[0];
+    if (initialX === null || !viewport || !touch) return;
+    const delta = touch.clientX - initialX;
     if (Math.abs(delta) < 14) return;
     const atStart = viewport.scrollLeft <= 1;
     const atEnd = viewport.scrollLeft + viewport.clientWidth >= viewport.scrollWidth - 2;
