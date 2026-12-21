@@ -100,8 +100,10 @@ EventSocial/
 │   │   └── db-migration-deploy.yml  # Production migration deployment
 │   └── pull_request_template.md
 ├── docs/                   # Implementation roadmaps and architectural plans
+│   ├── database_schema_and_migration_plan.md # Schema recovery and migration rollout plan
 │   ├── smart_notification_implementation_plan.md # Smart notification and engagement roadmap
-│   └── v1_implementation_plan.md
+│   ├── v1_implementation_plan.md # Completed V1 architectural roadmap
+│   └── v2_implementation_plan.md # Active V2 payments, ticketing, and ops roadmap
 ├── public/                 # Static assets and PWA service worker
 │   ├── icons/              # Brand logo, apple-touch-icon, and maskable PWA icons
 │   ├── favicon.png
