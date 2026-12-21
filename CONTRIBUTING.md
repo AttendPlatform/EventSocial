@@ -75,22 +75,22 @@ feat/<member>-v2-w<week>-d<day>-<short-description>
 ## 3. Daily Step-by-Step Execution Guide
 
 ### Step 1: Start the Day & Sync
-At the start of your 4-hour session, sync your local environment with the latest changes in the weekly parent branch:
+At the start of your 4-hour session, sync your local environment with the latest changes in the active weekly parent branch created by Sanaullah:
 
 ```bash
-git checkout feat/w5-phase4-organizer-saved-launch
-git pull origin feat/w5-phase4-organizer-saved-launch
+git checkout feat/v2-w2-payments-foundation
+git pull origin feat/v2-w2-payments-foundation
 ```
 
 ### Step 2: Create Your Daily Branch
-Create your feature branch directly from the updated weekly branch:
+Create your daily branch directly from the updated weekly parent branch:
 
 ```bash
-git checkout -b feat/uzair-w5-d9-organizer-shell
+git checkout -b feat/hardik-v2-w2-d2-orders-rpc
 ```
 
 ### Step 3: Review Specifications & Shared Types
-Before writing code, check your daily objectives in [docs/v1_implementation_plan.md](docs/v1_implementation_plan.md) and review shared data contracts in `src/types/` (such as `src/types/campaigns.ts` and `src/types/discover.ts`).
+Before writing code, check your daily objectives in [docs/v2_implementation_plan.md](docs/v2_implementation_plan.md) and review shared data contracts in `src/types/`.
 
 ### Step 4: Implement with Atomic Commits
 Break your work into multiple logical, atomic commits as you progress. Follow the Conventional Commits format:
@@ -127,18 +127,19 @@ npm run build
 Push your daily branch to GitHub:
 
 ```bash
-git push -u origin feat/uzair-w5-d9-organizer-shell
+git push -u origin feat/hardik-v2-w2-d2-orders-rpc
 ```
 
 Open a Pull Request on GitHub:
-- **Base branch**: The active weekly branch set up in advance by Sanaullah (e.g. `feat/w5-phase4-organizer-saved-launch`). Do NOT target `main` directly.
-- **Compare branch**: The active weekly parent branch (e.g. `feat/w2-promotions-banners-admin`).
-- **Title format**: `feat(w2): featured events, promotional banners & admin console`
+- **Base branch**: The active weekly parent branch created by Sanaullah (e.g. `feat/v2-w2-payments-foundation`). Do NOT target `main` directly.
+- **Compare branch**: Your daily branch (e.g. `feat/hardik-v2-w2-d2-orders-rpc`).
+- **Reviewer**: Always tag **Sanaullah** as the reviewer.
+- **Title format**: `feat(v2-w2-d2): add orders, items, and checkout rpc`
 - **Description**: Fill out the Pull Request template completely ([.github/pull_request_template.md](.github/pull_request_template.md)).
 
-### Step 7: Review, Merge & Milestone Conclusion
-- Verify all checks pass (`npm test`, `npx tsc --noEmit`, `npm run build`, and `verify:sn-*`).
-- Merge the weekly parent branch into `main` and clean up stale branches.
+### Step 7: Review, Weekly Merge & Next Week Setup
+- Sanaullah reviews each daily PR, checks security/RLS boundaries and test results, and merges approved PRs into the active weekly parent branch.
+- At the end of Day 4, after all daily PRs are merged, Sanaullah runs milestone verification (`npm test`, `npx tsc --noEmit`, `npm run build`, and the phase's `verify:m*` suite), opens a weekly milestone PR targeting `main` using the PR template, merges it into `main` once CI passes, cleans up merged branches, and creates the next week's parent branch from updated `main`.
 
 ---
 
