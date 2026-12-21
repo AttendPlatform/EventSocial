@@ -1,8 +1,8 @@
 export async function compressImageForUpload(
   file: File,
-  options: { maxDimension?: number; quality?: number } = {}
+  options: { maxDimension?: number; quality?: number; preserveSmaller?: boolean } = {}
 ): Promise<File> {
-  const { maxDimension = 1600, quality = 0.82 } = options;
+  const { maxDimension = 1600, quality = 0.82, preserveSmaller = true } = options;
 
   if (typeof window === "undefined" || !file.type.startsWith("image/")) {
     return file;
@@ -43,7 +43,7 @@ export async function compressImageForUpload(
         canvas.toBlob(resolve, outputType, quality)
       );
 
-      if (!blob || blob.size >= file.size) {
+      if (!blob || (preserveSmaller && blob.size >= file.size)) {
         return file;
       }
 
