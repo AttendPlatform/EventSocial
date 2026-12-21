@@ -42,3 +42,25 @@ This note fulfills the pre-phase publishing requirement in Section 12.6 of the V
 4. **Unrestricted authenticated UPDATE on `event_participants`**: `"Users and organizers can update event participation"` in `20261006171600_v1_phase0_attendance_schema.sql` places no `WITH CHECK` restriction on `status` or `participation_type`.
 5. **Public attendee view scope**: `public_event_attendees` in `20261204100000_harden_profile_notification_dispatch_and_blocking.sql` includes `ticketed` and `attended` rows. Phase 0 and Phase E must ensure hidden attendees and external imports remain excluded.
 6. **Environment variable naming drift**: `.env.example` lists `NEXT_PUBLIC_SUPABASE_ANON_KEY`, while `src/env.ts` parses `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. This should be aligned so new contributors configure local environments cleanly.
+
+## 4. What Is Missing for V2
+
+- `src/lib/payments/` directory (`provider.ts`, `paystack.ts`, `fees.ts`) does not exist yet.
+- `src/app/tickets/` wallet routes and `/dashboard/events/[id]/check-in` do not exist yet.
+- No `role_permissions` table, `has_event_permission(event_id, permission)` helper, or `rate_limits` table exist yet.
+- No V2 payment/ticketing tables (`ticket_types`, `orders`, `order_items`, `inventory_reservations`, `payment_transactions`, `payment_webhook_events`, `tickets`, `ticket_check_ins`, `refunds`, `organizer_verifications`, `payout_accounts`, `fee_schedules`, `reconciliation_flags`) exist yet.
+
+## 5. Proposed Phase 0 Changes (Week 1)
+
+- **Day 1**: Audit baseline (`Hardik`: RLS/migrations, `Favour`: paid UI/profile fields), publish this pre-phase audit note, open Paystack D1 inquiry, and assign D1-D7 owners (`Sanaullah`).
+- **Day 2**: Isolated migration adding `check_in` to `organizer_role` enum, `role_permissions` table, `has_event_permission` helper, and role-access diff report (`Hardik`); gate paid event UI for unverified organizers (`Favour`); finalize permission contract (`Sanaullah`).
+- **Day 3**: Replace public `event_organizers` policy with restricted host-card view, lock down `event_participants` client writes for `ticketed`/`attended`/`ticket_holder`, add `rate_limits` table and RPC (`Hardik`); switch public host card reads and add payment/USD feature flags (`Favour`); draft `PaymentProvider` and fee/rate-limit specs (`Sanaullah`).
+- **Day 4**: Verify migrations on clean and production-copy DBs with staging down-scripts (`Hardik`); smoke test V1 flows (`Favour`); decide inventory expiry scheduler, add `verify:m5`, publish exit report, merge weekly branch to `main`, and cut Week 2 branch (`Sanaullah`).
+
+## 6. Migration Impact, Security Implications and Blockers
+
+- **Migration impact**: `ALTER TYPE organizer_role ADD VALUE 'check_in'` must run in its own migration transaction before any policy or table references `'check_in'`. All Phase 0 migrations must be additive and forward-only for production, with staging down-scripts documented.
+- **Security implications**: Existing `event_organizers` rows must retain equivalent effective access until the role diff report is reviewed and approved. Replacing open `event_participants` write policies protects against self-granted tickets before Phase A starts.
+- **Blockers**:
+  - Open decision D1 (written Paystack confirmation of fees, subaccount split, settlement window, refunds, USD eligibility) blocks Phase B go-live, not Phase 0 or test-mode development.
+  - Hardik and Favour Day 1 audit PRs are pending submission for Sanaullah's review and merge into `feat/v2-w1-stability-audit`.
