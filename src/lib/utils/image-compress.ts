@@ -80,3 +80,24 @@ export async function createImageBlurDataURL(file: File): Promise<string | null>
     } finally { URL.revokeObjectURL(objectUrl); }
   } catch { return null; }
 }
+
+
+export async function getImageDimensions(file: File): Promise<{ width: number; height: number } | null> {
+  if (typeof window === "undefined" || !file.type.startsWith("image/")) return null;
+  try {
+    const objectUrl = URL.createObjectURL(file);
+    try {
+      const image = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const element = new window.Image();
+        element.onload = () => resolve(element);
+        element.onerror = reject;
+        element.src = objectUrl;
+      });
+      return { width: image.naturalWidth, height: image.naturalHeight };
+    } finally {
+      URL.revokeObjectURL(objectUrl);
+    }
+  } catch {
+    return null;
+  }
+}
