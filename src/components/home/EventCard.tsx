@@ -90,8 +90,8 @@ export function EventCard({
       {/* COVER */}
       <Link
         href={`/events/${event.id}`}
-        className="relative block aspect-[16/10] w-full max-h-[280px] overflow-hidden rounded-xl bg-neutral-100"
-        style={{ backgroundColor: categoryTint }}
+        className="relative block w-full overflow-hidden rounded-xl bg-neutral-100"
+        style={{ backgroundColor: categoryTint, aspectRatio: String(imageRatio), maxWidth: `min(100%, ${420 * imageRatio}px)`, marginInline: "auto" }}
         aria-label={`View ${event.title}`}
         onPointerDown={warmEventPage}
         onTouchStart={warmEventPage}
