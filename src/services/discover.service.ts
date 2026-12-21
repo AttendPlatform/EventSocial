@@ -13,6 +13,7 @@ export type DiscoverEvent = Pick<EventRow, "id" | "creator_id" | "category_id" |
   organizerName: string | null;
   distanceKm?: number;
   viewerStatus?: string | null;
+  isSaved?: boolean;
   isEnded?: boolean;
 };
 export interface DiscoverCampaign extends CampaignCardData {
@@ -248,15 +249,22 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
     ...(recommendedResult.data ?? []).map((event) => event.id),
     ...(recentlyAddedResult.data ?? []).map((event) => event.id),
   ])];
-  const viewerAttendanceResult = filters.viewerUserId && allFeedEventIds.length
-    ? await supabase.from("event_participants").select("event_id, status")
-        .eq("user_id", filters.viewerUserId).in("event_id", allFeedEventIds)
-    : { data: [], error: null };
+  const [viewerAttendanceResult, savedEventsResult] = filters.viewerUserId && allFeedEventIds.length
+    ? await Promise.all([
+        supabase.from("event_participants").select("event_id, status")
+          .eq("user_id", filters.viewerUserId).in("event_id", allFeedEventIds),
+        supabase.from("saved_events").select("event_id")
+          .eq("user_id", filters.viewerUserId).in("event_id", allFeedEventIds),
+      ])
+    : [{ data: [], error: null }, { data: [], error: null }];
   if (viewerAttendanceResult.error) throw viewerAttendanceResult.error;
+  if (savedEventsResult.error) throw savedEventsResult.error;
   const viewerStatusByEventId = new Map((viewerAttendanceResult.data ?? []).map((row) => [row.event_id, row.status]));
+  const savedEventIds = new Set((savedEventsResult.data ?? []).map((row) => row.event_id));
   const withViewerStatus = (event: DiscoverEvent): DiscoverEvent => ({
     ...event,
     viewerStatus: viewerStatusByEventId.get(event.id) ?? null,
+    isSaved: savedEventIds.has(event.id),
   });
   const extraRows = [
     ...(weekendResult.data ?? []),
