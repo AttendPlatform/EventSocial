@@ -20,6 +20,10 @@ export function DiscoverFilterBar({ filters, onFiltersChange, categories, isPend
   const [locationOpen, setLocationOpen] = useState(false);
   const [locationSearch, setLocationSearch] = useState("");
   const [locating, setLocating] = useState(false);
+  const categoryRailRef = useRef<HTMLDivElement | null>(null);
+  const categoryTouchStartX = useRef<number | null>(null);
+  const edgeResetRef = useRef<number | null>(null);
+  const [categoryEdge, setCategoryEdge] = useState<"start" | "end" | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const filtersRef = useRef(filters);
   useEffect(() => { filtersRef.current = filters; }, [filters]);
@@ -64,6 +68,28 @@ export function DiscoverFilterBar({ filters, onFiltersChange, categories, isPend
     inputRef.current?.blur();
     onFiltersChange({ ...filtersRef.current, search: search.trim() || undefined });
   }
+  function showCategoryEdge(edge: "start" | "end") {
+    setCategoryEdge(edge);
+    if (edgeResetRef.current !== null) window.clearTimeout(edgeResetRef.current);
+    edgeResetRef.current = window.setTimeout(() => setCategoryEdge(null), 260);
+  }
+
+  useEffect(() => () => {
+    if (edgeResetRef.current !== null) window.clearTimeout(edgeResetRef.current);
+  }, []);
+
+  function handleCategoryTouchMove(event: React.TouchEvent<HTMLDivElement>) {
+    const startX = categoryTouchStartX.current;
+    if (startX === null) return;
+    const delta = event.touches[0].clientX - startX;
+    const rail = categoryRailRef.current;
+    if (!rail || Math.abs(delta) < 12) return;
+    const atStart = rail.scrollLeft <= 1;
+    const atEnd = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 2;
+    if (delta > 0 && atStart) showCategoryEdge("start");
+    if (delta < 0 && atEnd) showCategoryEdge("end");
+  }
+
   function toggleCategory(categoryId?: string) {
     onFiltersChange({ ...filters, categoryId: filters.categoryId === categoryId ? undefined : categoryId });
   }
@@ -145,7 +171,8 @@ export function DiscoverFilterBar({ filters, onFiltersChange, categories, isPend
       )}
       {locationError && <p role="status" className="text-xs text-amber-700 dark:text-amber-300">{locationError}</p>}
 
-      <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:px-0" aria-label="Filter events by category">
+      <div className="discover-filter-rail-wrap relative -mx-4 sm:mx-0" data-edge={categoryEdge ?? undefined}>
+      <div ref={categoryRailRef} onTouchStart={(event) => { categoryTouchStartX.current = event.touches[0].clientX; }} onTouchMove={handleCategoryTouchMove} onTouchEnd={() => { categoryTouchStartX.current = null; }} onTouchCancel={() => { categoryTouchStartX.current = null; }} className="discover-filter-rail flex items-center gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:px-0" aria-label="Filter events by category" role="group">
         <button type="button" aria-pressed={!filters.categoryId} onClick={() => toggleCategory(undefined)}
           className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-4 text-xs font-semibold transition ${!filters.categoryId ? "border-violet-600 bg-violet-600 text-white" : "border-neutral-200 bg-white text-neutral-700 hover:border-violet-300 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200"}`}>
           <Tag className="h-3.5 w-3.5" />All categories
@@ -158,6 +185,7 @@ export function DiscoverFilterBar({ filters, onFiltersChange, categories, isPend
           </button>;
         })}
       </div>
+    </div>
     </section>
   );
 }
