@@ -325,10 +325,12 @@ Detailed workflows, branch naming conventions, quality requirements, and daily o
 - [.github/pull_request_template.md](.github/pull_request_template.md): Standard Pull Request description template
 
 ### Daily Workflow Summary
-1. Work from the active weekly parent branch cut from `main` (e.g. `feat/w1-smart-notifications-foundation`, `feat/w2-promotions-banners-admin`, `feat/w3-social-discovery-release`).
-2. Implement the day's 4-hour deliverables with clean, atomic commits following Conventional Commits.
-3. Pass all verification checks (`npm test`, `npx tsc --noEmit`, `npm run build`, and relevant `verify:sn-*` suites).
-4. At the end of each week, open a Pull Request targeting `main` using the PR template and merge once all checks pass.
+1. At the start of each week, Sanaullah creates the weekly parent branch from `main` (e.g. `feat/v2-w1-stability-audit` through `feat/v2-w6-analytics-qa-release`).
+2. Each working day, contributors pull the active weekly parent branch and cut a daily branch (`<type>/<member>-v2-w<week>-d<day>-<short-description>`).
+3. Implement the day's deliverables with small, frequent Conventional Commits (low diff per commit, no unnecessary comments, zero em dashes).
+4. Pass all verification checks (`npm test`, `npx tsc --noEmit`, `npm run build`, and relevant `verify:m*` suites).
+5. Push the daily branch, open a PR targeting the active weekly parent branch (never `main`) using [.github/pull_request_template.md](.github/pull_request_template.md), and tag Sanaullah as reviewer.
+6. Sanaullah reviews and merges approved PRs into the weekly parent branch; at the end of Day 4, he merges the weekly parent branch into `main` and creates the next week's parent branch.
 
 ## License
 
