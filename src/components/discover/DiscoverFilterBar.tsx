@@ -69,7 +69,7 @@ export function DiscoverFilterBar({ filters, onFiltersChange, categories, isPend
       city: value === "all" || value === "online" ? undefined : value,
       isOnline: value === "online" ? true : undefined,
       nearMe: false, userCoordinates: undefined,
-      sortBy: value === "all" ? "upcoming" : filters.sortBy,
+      sortBy: filters.sortBy === "nearest" ? "for_you" : filters.sortBy,
     });
   }
 
