@@ -101,7 +101,7 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
   const campaignOffset = Math.max(0, options.campaignOffset ?? 0);
   const eventPageSize = Math.min(40, Math.max(1, options.eventPageSize ?? 12));
   const eventQueryOffset = filters.sortBy === "for_you" ? 0 : eventOffset;
-  const eventQuerySize = filters.sortBy === "for_you" ? Math.min(100, eventOffset + eventPageSize) : eventPageSize;
+  const eventQuerySize = filters.sortBy === "for_you" ? (filters.userCoordinates ? 100 : Math.min(100, eventOffset + eventPageSize)) : eventPageSize;
   const campaignPageSize = Math.min(30, Math.max(1, options.campaignPageSize ?? 8));
   const campaignQueryOffset = filters.userCoordinates ? 0 : campaignOffset;
   const campaignQuerySize = filters.userCoordinates ? Math.min(100, campaignOffset + campaignPageSize) : campaignPageSize;
