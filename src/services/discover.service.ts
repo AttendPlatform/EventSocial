@@ -237,7 +237,11 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
   const profileNameMap = new Map((profilesResult.data ?? []).map((profile) => [profile.id, profile.display_name || profile.full_name || profile.username || null]));
   const templateMap = new Map<string, CampaignTemplatePreview>();
   for (const template of templatesResult.data ?? []) if (template.campaign_id && !templateMap.has(template.campaign_id)) templateMap.set(template.campaign_id, template as CampaignTemplatePreview);
-  const toEvent = (row: Omit<DiscoverEvent, "category" | "organizerName">): DiscoverEvent => ({ ...row, category: row.category_id ? categoryMap.get(row.category_id) ?? null : null, organizerName: profileNameMap.get(row.creator_id) ?? null, isEnded: new Date(row.end_at || row.start_at).getTime() <= Date.now() });
+  const toEvent = (row: Omit<DiscoverEvent, "category" | "organizerName">): DiscoverEvent => {
+    const rawEnd = row.end_at || row.start_at;
+    const endMs = rawEnd ? new Date(rawEnd).getTime() : Number.NaN;
+    return { ...row, category: row.category_id ? categoryMap.get(row.category_id) ?? null : null, organizerName: profileNameMap.get(row.creator_id) ?? null, isEnded: Number.isFinite(endMs) && endMs <= nowDate.getTime() };
+  };
   const eventsById = new Map(((parentEventsResult.data ?? []) as unknown as Omit<DiscoverEvent, "category" | "organizerName">[]).map((row) => [row.id, toEvent(row)]));
   const allFeedEventIds = [...new Set([
     ...rawEvents.map((event) => event.id),
@@ -298,7 +302,11 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
       || new Date(a.start_at).getTime() - new Date(b.start_at).getTime()
       || (b.participant_count ?? 0) - (a.participant_count ?? 0));
   const pastAttendanceEvents = mapExtra(pastResult.data).map(withViewerStatus)
-    .filter((event) => new Date(event.end_at || event.start_at).getTime() < nowDate.getTime())
+    .filter((event) => {
+      const rawEnd = event.end_at || event.start_at;
+      const endMs = rawEnd ? new Date(rawEnd).getTime() : Number.NaN;
+      return Number.isFinite(endMs) && endMs < nowDate.getTime();
+    })
     .sort((a, b) => (categoryFrequency.get(b.category_id ?? "") ?? 0) - (categoryFrequency.get(a.category_id ?? "") ?? 0)
       || (b.participant_count ?? 0) - (a.participant_count ?? 0)
       || new Date(b.end_at || b.start_at).getTime() - new Date(a.end_at || a.start_at).getTime());
@@ -314,7 +322,7 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
   const campaigns = rawCampaigns.flatMap((campaign) => {
     const parent = campaign.event_id ? eventsById.get(campaign.event_id) : null;
     if (!parent) return [];
-    const ended = new Date(parent.end_at || parent.start_at).getTime() < Date.now();
+    const ended = Boolean(parent.isEnded);
     const campaignFilters = ended ? { ...filters, dateFilter: "all" as const, nearMe: false, userCoordinates: undefined } : filters;
     if (!matchesEvent(parent, { ...campaignFilters, search: undefined }, "", ended ? null : range, ended ? null : boundingBox)) return [];
     if (search && ![campaign.title, campaign.description, parent.title, parent.description, parent.venue_name, parent.address, parent.city, parent.state, parent.organizerName, profileNameMap.get(campaign.creator_id ?? "") ?? null, parent.category?.name].some((value) => includesQuery(value, search))) return [];
