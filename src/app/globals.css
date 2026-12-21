@@ -485,23 +485,25 @@
 }
 
 
-/* Discover category rail: a small elastic response at either scroll boundary. */
-.discover-filter-rail-wrap {
+/* Shared elastic edge feedback for horizontally swipeable Discover rails. */
+.discover-elastic-wrap {
+  min-width: 0;
   overflow: hidden;
-  border-radius: 999px;
 }
-.discover-filter-rail {
+.discover-elastic-viewport {
   overscroll-behavior-inline: contain;
   -webkit-overflow-scrolling: touch;
-  transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transform: translateX(0) scaleX(1);
   transform-origin: center;
+  transition: transform 190ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  will-change: transform;
 }
-.discover-filter-rail-wrap[data-edge="end"] .discover-filter-rail {
-  transform: translateX(-3px) scaleX(1.025);
+.discover-elastic-wrap[data-edge="end"] > .discover-elastic-viewport {
+  transform: translateX(-3px) scaleX(1.018);
   transform-origin: right center;
 }
-.discover-filter-rail-wrap[data-edge="start"] .discover-filter-rail {
-  transform: translateX(3px) scaleX(1.025);
+.discover-elastic-wrap[data-edge="start"] > .discover-elastic-viewport {
+  transform: translateX(3px) scaleX(1.018);
   transform-origin: left center;
 }
 .discover-filter-rail button {
@@ -517,12 +519,13 @@
   transform: scale(0.96);
 }
 @media (prefers-reduced-motion: reduce) {
-  .discover-filter-rail,
+  .discover-elastic-viewport,
   .discover-filter-rail button {
     transition: none !important;
+    will-change: auto;
   }
-  .discover-filter-rail-wrap[data-edge="end"] .discover-filter-rail,
-  .discover-filter-rail-wrap[data-edge="start"] .discover-filter-rail {
+  .discover-elastic-wrap[data-edge="end"] > .discover-elastic-viewport,
+  .discover-elastic-wrap[data-edge="start"] > .discover-elastic-viewport {
     transform: none;
   }
 }
