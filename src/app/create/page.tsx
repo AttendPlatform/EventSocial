@@ -446,9 +446,6 @@ export default function CreateEventPage() {
         });
         const extension = compressedCover.name.split(".").pop() || "jpg";
         const filePath = `${user.id}/${created.id}/cover.${extension}`;
-        const cardCover = await compressImageForUpload(compressedCover, { maxDimension: 640, quality: 0.78 });
-        const blurDataURL = await createImageBlurDataURL(compressedCover);
-        const coverDimensions = await getImageDimensions(compressedCover);
 
         const { error: uploadError } = await supabase.storage
           .from("event-covers")
@@ -468,6 +465,11 @@ export default function CreateEventPage() {
             .from("event-covers")
             .getPublicUrl(filePath);
 
+          const [cardCover, blurDataURL, coverDimensions] = await Promise.all([
+            compressImageForUpload(compressedCover, { maxDimension: 640, quality: 0.78 }),
+            createImageBlurDataURL(compressedCover),
+            getImageDimensions(compressedCover),
+          ]);
           const cardExtension = cardCover.name.split(".").pop() || extension;
           const cardPath = `${user.id}/${created.id}/cover-card.${cardExtension}`;
           const { error: cardUploadError } = await supabase.storage
