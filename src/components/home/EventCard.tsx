@@ -57,6 +57,7 @@ export function EventCard({
             : "Attend";
 
   const cardImage = "cover_card_image" in event && event.cover_card_image ? event.cover_card_image : event.cover_image;
+  const hasAttendees = (event.participant_count ?? 0) > 0;
   const blurDataURL = "cover_blur" in event && typeof event.cover_blur === "string" ? event.cover_blur : undefined;
   const categoryTint = (() => {
     const value = category?.slug || category?.name || event.id;
@@ -89,7 +90,7 @@ export function EventCard({
       {/* COVER */}
       <Link
         href={`/events/${event.id}`}
-        className="relative block h-[232px] overflow-hidden rounded-xl bg-neutral-100 @max-[380px]:h-auto @max-[380px]:aspect-[4/5]"
+        className="relative block aspect-[16/10] w-full max-h-[280px] overflow-hidden rounded-xl bg-neutral-100"
         style={{ backgroundColor: categoryTint }}
         aria-label={`View ${event.title}`}
         onPointerDown={warmEventPage}
@@ -178,7 +179,7 @@ export function EventCard({
       )}
 
       {/* ATTENDEES + ATTEND ACTION */}
-      <div className="mt-2 flex items-center justify-between gap-1 border-t border-neutral-100 pt-1.5 dark:border-neutral-800 @max-[380px]:flex-col @max-[380px]:items-stretch">
+      <div className={`mt-2 flex items-center justify-between gap-2 border-t border-neutral-100 pt-1.5 dark:border-neutral-800 ${!hasAttendees ? "@max-[380px]:flex-col @max-[380px]:items-stretch" : ""}`} >
         <div className="min-w-0 flex-1">
           <AvatarStack
             eventId={event.id}
@@ -189,18 +190,18 @@ export function EventCard({
         </div>
 
         {viewerStatus === "attended" ? (
-          <span className="shrink-0 rounded-full bg-emerald-50 @max-[380px]:w-full @max-[380px]:text-center px-3.5 py-2.5 text-sm font-medium text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">Attended</span>
+          <span className="shrink-0 rounded-full bg-emerald-50 px-3.5 py-2.5 text-sm font-medium text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">Attended</span>
         ) : viewerStatus === "attending" || viewerStatus === "registered" || viewerStatus === "ticketed" ? (
-          <span className="shrink-0 rounded-full bg-violet-50 @max-[380px]:w-full @max-[380px]:text-center px-3.5 py-2.5 text-sm font-medium text-violet-700 dark:bg-violet-950/40 dark:text-violet-300">Attending</span>
+          <span className="shrink-0 rounded-full bg-violet-50 px-3.5 py-2.5 text-sm font-medium text-violet-700 dark:bg-violet-950/40 dark:text-violet-300">Attending</span>
         ) : canAttend ? (
           <Link
             href={`/events/${event.id}`}
-            className="shrink-0 rounded-full bg-violet-600 @max-[380px]:w-full @max-[380px]:text-center px-4 py-2.5 text-sm font-medium text-white shadow-sm transition duration-200 hover:bg-violet-700 hover:shadow-md active:scale-95"
+            className={`shrink-0 rounded-full bg-violet-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition duration-200 hover:bg-violet-700 hover:shadow-md active:scale-95 ${!hasAttendees ? "@max-[380px]:w-full @max-[380px]:text-center" : ""}`}
           >
             {actionLabel}
           </Link>
         ) : (
-          <span className="shrink-0 rounded-full bg-neutral-100 @max-[380px]:w-full @max-[380px]:text-center px-3.5 py-2.5 text-sm font-medium text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400">
+          <span className="shrink-0 rounded-full bg-neutral-100 px-3.5 py-2.5 text-sm font-medium text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400">
             Event ended
           </span>
         )}
