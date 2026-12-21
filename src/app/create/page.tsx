@@ -475,14 +475,17 @@ export default function CreateEventPage() {
           const { error: cardUploadError } = await supabase.storage
             .from("event-covers")
             .upload(cardPath, cardCover, { cacheControl: "31536000", upsert: true, contentType: cardCover.type });
+          if (cardUploadError) {
+            console.error("Cover thumbnail warning:", cardUploadError);
+          }
           const cardPublicUrl = cardUploadError ? null : supabase.storage.from("event-covers").getPublicUrl(cardPath).data.publicUrl;
 
           const { error: coverUpdateError } = await supabase
             .from("events")
             .update({ cover_image: publicUrl, cover_card_image: cardPublicUrl, cover_blur: blurDataURL, cover_width: coverDimensions?.width ?? null, cover_height: coverDimensions?.height ?? null })
             .eq("id", created.id);
-          if (coverUpdateError || cardUploadError) {
-            console.error("Cover metadata/thumbnail warning:", coverUpdateError || cardUploadError);
+          if (coverUpdateError) {
+            console.error("Cover metadata warning:", coverUpdateError);
             coverUploadFailed = true;
           }
         }
