@@ -46,7 +46,10 @@ export function PromotionalBannerSlot({
     []
   );
   const [failedImageIds, setFailedImageIds] = useState<Record<string, boolean>>({});
-  const [activeBannerIndex, setActiveBannerIndex] = useState(0);
+  const [bannerState, setBannerState] = useState<{ scopeKey: string; index: number }>({
+    scopeKey: "",
+    index: 0,
+  });
   const trackedImpressionRef = useRef<Set<string>>(new Set());
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const suppressClickRef = useRef(false);
@@ -126,19 +129,20 @@ export function PromotionalBannerSlot({
   }, [initialBanners, fetchedBanners, dismissedIds, sessionViews, sessionViewCap]);
 
   const activeBannerIdsKey = activeBanners.map((banner) => banner.id).join("|");
-  const normalizedBannerIndex = activeBanners.length ? activeBannerIndex % activeBanners.length : 0;
-
-  useEffect(() => {
-    setActiveBannerIndex(0);
-  }, [placement, activeBannerIdsKey]);
+  const bannerScopeKey = `${placement}:${activeBannerIdsKey}`;
+  const currentBannerIndex = bannerState.scopeKey === bannerScopeKey ? bannerState.index : 0;
+  const normalizedBannerIndex = activeBanners.length ? currentBannerIndex % activeBanners.length : 0;
 
   useEffect(() => {
     if (activeBanners.length < 2) return;
     const interval = window.setInterval(() => {
-      setActiveBannerIndex((index) => (index + 1) % activeBanners.length);
+      setBannerState((prev) => ({
+        scopeKey: bannerScopeKey,
+        index: ((prev.scopeKey === bannerScopeKey ? prev.index : 0) + 1) % activeBanners.length,
+      }));
     }, 6000);
     return () => window.clearInterval(interval);
-  }, [activeBanners.length]);
+  }, [activeBanners.length, bannerScopeKey]);
 
   const activeBanner = activeBanners.length
     ? activeBanners[normalizedBannerIndex]
@@ -269,9 +273,10 @@ export function PromotionalBannerSlot({
           const dy = touch.clientY - start.y;
           if (Math.abs(dx) < 45 || Math.abs(dx) <= Math.abs(dy) * 1.25) return;
           suppressClickRef.current = true;
-          setActiveBannerIndex((index) =>
-            (index + (dx < 0 ? 1 : activeBanners.length - 1)) % activeBanners.length
-          );
+          setBannerState((prev) => ({
+            scopeKey: bannerScopeKey,
+            index: ((prev.scopeKey === bannerScopeKey ? prev.index : 0) + (dx < 0 ? 1 : activeBanners.length - 1)) % activeBanners.length,
+          }));
         }}
         onClickCapture={(event) => {
           if (!suppressClickRef.current) return;
@@ -310,7 +315,7 @@ export function PromotionalBannerSlot({
               <button
                 key={banner.id}
                 type="button"
-                onClick={() => setActiveBannerIndex(index)}
+                onClick={() => setBannerState({ scopeKey: bannerScopeKey, index })}
                 aria-label={`Show promotion ${index + 1}`}
                 aria-pressed={index === normalizedBannerIndex}
                 className="flex h-6 w-6 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950/60"
