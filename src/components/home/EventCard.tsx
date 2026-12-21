@@ -57,7 +57,7 @@ export function EventCard({
             : "Attend";
 
   const cardImage = "cover_card_image" in event && event.cover_card_image ? event.cover_card_image : event.cover_image;
-  const hasAttendees = (event.participant_count ?? 0) > 0;
+  const hasAttendees = (event.participant_count ?? 0) > 0;\n  const sourceRatio = "cover_width" in event && event.cover_width && event.cover_height ? event.cover_width / event.cover_height : 1.6;\n  const imageRatio = Math.min(1.8, Math.max(0.62, sourceRatio));
   const blurDataURL = "cover_blur" in event && typeof event.cover_blur === "string" ? event.cover_blur : undefined;
   const categoryTint = (() => {
     const value = category?.slug || category?.name || event.id;
