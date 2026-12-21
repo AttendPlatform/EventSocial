@@ -77,9 +77,10 @@ function rankEvents(events: DiscoverEvent[], filters: DiscoverFilters, categoryF
       // For You starts with nearby opportunities when a saved location is available,
       // then falls back to category affinity and upcoming/popular relevance.
       if (filters.sortBy === "for_you" && coords) {
-        if (a.distanceKm == null && b.distanceKm != null) return 1;
-        if (b.distanceKm == null && a.distanceKm != null) return -1;
-        if (a.distanceKm != null && b.distanceKm != null && a.distanceKm !== b.distanceKm) return a.distanceKm - b.distanceKm;
+        const aIsLocal = a.distanceKm != null && a.distanceKm <= 60;
+        const bIsLocal = b.distanceKm != null && b.distanceKm <= 60;
+        if (aIsLocal !== bIsLocal) return aIsLocal ? -1 : 1;
+        if (aIsLocal && bIsLocal && a.distanceKm !== b.distanceKm) return a.distanceKm - b.distanceKm;
       }
       if (filters.sortBy === "for_you" && categoryFrequency) {
         const categoryDifference = (categoryFrequency.get(b.category_id ?? "") ?? 0) - (categoryFrequency.get(a.category_id ?? "") ?? 0);
@@ -310,9 +311,12 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
       const distanceFor = (campaign: DiscoverCampaign) => campaign.event?.latitude != null && campaign.event.longitude != null
         ? calculateDistance(filters.userCoordinates!, { latitude: campaign.event.latitude, longitude: campaign.event.longitude })
         : Number.POSITIVE_INFINITY;
-      const distanceDifference = distanceFor(a) - distanceFor(b);
-      if (Number.isFinite(distanceDifference) && distanceDifference !== 0) return distanceDifference;
-      if (distanceFor(a) !== distanceFor(b)) return distanceFor(a) - distanceFor(b);
+      const aDistance = distanceFor(a);
+      const bDistance = distanceFor(b);
+      const aIsLocal = aDistance <= 60;
+      const bIsLocal = bDistance <= 60;
+      if (aIsLocal !== bIsLocal) return aIsLocal ? -1 : 1;
+      if (aIsLocal && bIsLocal && aDistance !== bDistance) return aDistance - bDistance;
     }
     const categoryScore = (campaign: DiscoverCampaign) => categoryFrequency.get(campaign.event?.category?.id ?? "") ?? 0;
     const categoryDifference = categoryScore(b) - categoryScore(a);
