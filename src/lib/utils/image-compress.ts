@@ -57,3 +57,26 @@ export async function compressImageForUpload(
     return file;
   }
 }
+
+export async function createImageBlurDataURL(file: File): Promise<string | null> {
+  if (typeof window === "undefined" || !file.type.startsWith("image/")) return null;
+  if (file.type === "image/svg+xml" || file.type === "image/gif") return null;
+  try {
+    const objectUrl = URL.createObjectURL(file);
+    try {
+      const image = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const element = new window.Image();
+        element.onload = () => resolve(element);
+        element.onerror = reject;
+        element.src = objectUrl;
+      });
+      const canvas = document.createElement("canvas");
+      canvas.width = 16;
+      canvas.height = 16;
+      const context = canvas.getContext("2d");
+      if (!context) return null;
+      context.drawImage(image, 0, 0, 16, 16);
+      return canvas.toDataURL("image/webp", 0.35);
+    } finally { URL.revokeObjectURL(objectUrl); }
+  } catch { return null; }
+}
