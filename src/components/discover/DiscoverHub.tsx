@@ -53,15 +53,25 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
   });
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<"events" | "campaigns">("events");
+  const tabScrollPositionsRef = useRef<Record<"events" | "campaigns", number>>({ events: 0, campaigns: 0 });
   const switchTab = useCallback((tab: "events" | "campaigns") => {
+    if (tab === activeTab) return;
+    tabScrollPositionsRef.current[activeTab] = window.scrollY;
     setActiveTab(tab);
-    setCampaignFeedExpanded(false);
-    setExpandedFeed(null);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }, []);
+  }, [activeTab]);
   const [showTabBar, setShowTabBar] = useState(true);
   const [isScrolled, setIsScrolled] = useState(false);
   const lastScrollYRef = useRef(0);
+
+  // Keep an independent scroll position for each tab.
+  useEffect(() => {
+    const targetY = tabScrollPositionsRef.current[activeTab];
+    const frame = window.requestAnimationFrame(() => {
+      window.scrollTo({ top: targetY, behavior: "instant" });
+      lastScrollYRef.current = targetY;
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [activeTab]);
   const [expandedFeed, setExpandedFeed] = useState<string | null>(null);
   const [campaignFeedExpanded, setCampaignFeedExpanded] = useState(false);
   const [loadingEventsMore, setLoadingEventsMore] = useState(false);
@@ -96,6 +106,7 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
     lastScrollYRef.current = window.scrollY;
     const handleScroll = () => {
       const currentY = window.scrollY;
+      tabScrollPositionsRef.current[activeTab] = currentY;
       // Scroll-responsive tab navigation is a mobile-only convenience.
       if (window.matchMedia("(min-width: 768px)").matches) {
         setIsScrolled(false);
@@ -117,7 +128,7 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
       window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("resize", handleScroll);
     };
-  }, []);
+  }, [activeTab]);
 
   useEffect(() => {
     const handlePopState = () => { setFiltersOverride(null); setEventOffset(0); setCampaignOffset(0); setLoading(true); setLoadingEventsMore(false); setLoadingCampaignsMore(false); setFetchState({ loadedKey: null, results: EMPTY_RESULTS, error: "" }); };
@@ -243,7 +254,7 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
     </section>;
   };
   const renderCampaignStrip = (title: string, items: DiscoverResults["campaigns"]) => items.length ? <section key={title} className="discover-section mt-7 px-4 sm:px-0 lg:mt-10" aria-label={title}>
-    <div className="mb-3 flex items-center justify-between gap-3 lg:mb-4"><h2 className="font-serif text-xl font-bold sm:text-2xl lg:text-[1.65rem]">{title}</h2>{activeTab === "events" && <button type="button" onClick={() => { setActiveTab("campaigns"); setCampaignFeedExpanded(true); setExpandedFeed(null); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="shrink-0 text-xs font-semibold text-violet-700 hover:text-violet-800 dark:text-violet-400 sm:rounded-full sm:px-3 sm:py-2 sm:transition sm:hover:bg-violet-50 dark:sm:hover:bg-violet-950/40">See all campaigns</button>}</div>
+    <div className="mb-3 flex items-center justify-between gap-3 lg:mb-4"><h2 className="font-serif text-xl font-bold sm:text-2xl lg:text-[1.65rem]">{title}</h2>{activeTab === "events" && <button type="button" onClick={() => { setCampaignFeedExpanded(true); switchTab("campaigns"); }} className="shrink-0 text-xs font-semibold text-violet-700 hover:text-violet-800 dark:text-violet-400 sm:rounded-full sm:px-3 sm:py-2 sm:transition sm:hover:bg-violet-50 dark:sm:hover:bg-violet-950/40">See all campaigns</button>}</div>
     {activeTab === "events" ? (
       <DiscoverCarousel label={title} className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {Array.from({ length: Math.ceil(items.length / 2) }, (_, pageIndex) => (
