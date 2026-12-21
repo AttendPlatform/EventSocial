@@ -168,19 +168,22 @@ import { EventRow, ParticipationModel } from "@/types";
 import { AvatarStack } from "@/components/ui/AvatarStack";
 ```
 
-### V1 Architectural Guardrails
-Remember the constraints defined in Section 36 of the Development Brief:
-- No complex recommendation engines (use deterministic location and date ranking).
-- No PostGIS spatial queries (use simple bounding box and city presets).
-- No direct credit card processing gateways (use external ticket links or ticket tier displays for V1).
-- No full social network graphs (use `AvatarStack` social proof only).
-- Keep single start and end dates (no recurring event series engine in V1).
+### V2 Architectural Guardrails
+V1 is complete. All V2 changes follow the constraints in [docs/v2_implementation_plan.md](docs/v2_implementation_plan.md):
+- Route all payment provider calls through `PaymentProvider` (`src/lib/payments/provider.ts`). Never expose provider secret keys with `NEXT_PUBLIC_`.
+- Perform all money, ticket issuance, attendance status, and check-in transitions server-side (Server Actions or `SECURITY DEFINER` Postgres functions). Never allow client writes to `ticketed`, `attended`, or `ticket_holder`.
+- Use integer minor units (`bigint` / `BigInt`) for all monetary amounts and fee calculations. No floating-point math.
+- Keep campaign participation, saves, RSVP, and ticket purchases strictly decoupled.
+- Keep payment and USD features behind feature flags until D1 confirmation and release-gate checks pass.
+- Do not add unnecessary comments or em dashes anywhere.
 
 ---
 
 ## 5. Reference Specifications
 
 When clarifying API contracts or database schemas during a 4-hour session:
-1. Refer to [docs/smart_notification_implementation_plan.md](docs/smart_notification_implementation_plan.md) for the active smart notification roadmap.
-2. Refer to [docs/v1_implementation_plan.md](docs/v1_implementation_plan.md) for the V1 architectural baseline.
-3. Check the relevant migration in `supabase/migrations/` for database schema details.
+1. Refer to [docs/v2_implementation_plan.md](docs/v2_implementation_plan.md) for the active V2 roadmap, daily assignments, and release gate.
+2. Refer to [docs/database_schema_and_migration_plan.md](docs/database_schema_and_migration_plan.md) for recovered schema history and migration rollout details.
+3. Refer to [docs/smart_notification_implementation_plan.md](docs/smart_notification_implementation_plan.md) for the completed Smart Notification engine architecture.
+4. Refer to [docs/v1_implementation_plan.md](docs/v1_implementation_plan.md) for the completed V1 architectural baseline.
+5. Check the relevant migration in `supabase/migrations/` for exact table, RPC, and RLS definitions.
