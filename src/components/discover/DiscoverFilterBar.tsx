@@ -34,6 +34,15 @@ export function DiscoverFilterBar({ filters, onFiltersChange, categories, isPend
     return () => window.clearTimeout(timer);
   }, [search, onFiltersChange]);
 
+  useEffect(() => {
+    if (!locationOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setLocationOpen(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [locationOpen]);
+
   const locationLabel = filters.nearMe ? "Near me" : filters.isOnline ? "Online" : filters.city || "All locations";
   const dateLabel = !filters.dateFilter || filters.dateFilter === "all" ? "Any date" : DATE_FILTER_OPTIONS.find((option) => option.value === filters.dateFilter)?.label ?? "Any date";
 
