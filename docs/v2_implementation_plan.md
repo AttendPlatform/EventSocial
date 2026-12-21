@@ -2,7 +2,11 @@
 
 > **Project**: EventSocial (formerly Attend)
 > **Baseline**: latest `main` (V1 complete, Next.js 16.3.3, Supabase)
-> **Owner**: Sanaullah, Tech Lead
+> **Team**: Sanaullah (Tech Lead), Hardik (Backend, Payments & Reliability), Favour (Full-Stack UI & Operations)
+> **Cadence**: 4 hours/day, 4 days/week per person (16 hours/week per person, 48 team hours/week)
+> **Timeline**: 6 weeks (24 working days, Phases 0 through F)
+> **Contribution Guide**: [CONTRIBUTING.md](../CONTRIBUTING.md)
+> **PR Template**: [.github/pull_request_template.md](../.github/pull_request_template.md)
 > **Priority**: V1 stability, payment integration, ticketing, organizer operations, analytics and quality
 > **Status**: Draft for architecture approval
 
