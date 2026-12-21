@@ -31,32 +31,44 @@ Each day represents a self-contained unit of work:
 ## 2. Branching Strategy & Git Protocol
 
 ```
-main (Production Ready)
-  ▲
-  │ (Weekly Milestone PR)
-  │
-feat/w1-smart-notifications-foundation (Week 1 Parent Branch)
-feat/w2-promotions-banners-admin       (Week 2 Parent Branch)
-feat/w3-social-discovery-release       (Week 3 Parent Branch)
+main (Production Ready - Protected)
+  ^
+  |  (End-of-Week Milestone PR merged by Sanaullah)
+  |
+feat/v2-w1-stability-audit          (Week 1 Parent Branch)
+feat/v2-w2-payments-foundation      (Week 2 Parent Branch)
+feat/v2-w3-tickets-wallet           (Week 3 Parent Branch)
+feat/v2-w4-organizer-ops-checkin    (Week 4 Parent Branch)
+feat/v2-w5-comms-external-ticketing (Week 5 Parent Branch)
+feat/v2-w6-analytics-qa-release     (Week 6 Parent Branch)
+  ^
+  |  (Daily PRs targeting active weekly branch, Sanaullah tagged as reviewer)
+  |
+feat/<member>-v2-w<week>-d<day>-<short-description>
 ```
 
 ### Branch Hierarchy
 
 1. **Production Branch (`main`)**:
    - Always deployable. Protected against direct commits.
-   - Completed weekly parent branches are merged into `main` at the end of each milestone via PR.
+   - Completed weekly parent branches are merged into `main` at the end of Day 4 by Sanaullah via PR.
+   - Migration CI (`.github/workflows/db-migration-ci.yml`) runs when a PR targets `main`, and deployment runs on merge to `main`.
 
 2. **Weekly Parent Branches**:
-   - Cut from `main` at the start of each week:
-     - Smart Notifications Week 1: `feat/w1-smart-notifications-foundation`
-     - Smart Notifications Week 2: `feat/w2-promotions-banners-admin`
-     - Smart Notifications Week 3: `feat/w3-social-discovery-release`
+   - Cut from `main` by Sanaullah at the start of each week:
+     - Week 1 (Phase 0): `feat/v2-w1-stability-audit`
+     - Week 2 (Phase A): `feat/v2-w2-payments-foundation`
+     - Week 3 (Phase B): `feat/v2-w3-tickets-wallet`
+     - Week 4 (Phase C): `feat/v2-w4-organizer-ops-checkin`
+     - Week 5 (Phases D & E): `feat/v2-w5-comms-external-ticketing`
+     - Week 6 (Phase F): `feat/v2-w6-analytics-qa-release`
 
-3. **Optional Daily Feature Branches**:
-   - If splitting a day's work into a separate branch, cut from the active weekly parent branch using:
-     `feat/w<week>-d<day>-<short-description>`
-     - `feat/uzair-w5-d10-people-tab`
-     - `feat/hardik-w5-d10-lifecycle-notifications`
+3. **Daily Branches**:
+   - Cut every working day from the active weekly parent branch using:
+     `<type>/<member>-v2-w<week>-d<day>-<short-description>`
+     - `feat/hardik-v2-w2-d2-orders-rpc`
+     - `feat/favour-v2-w3-d1-tickets-list-ui`
+     - `feat/sanaullah-v2-w2-d1-fee-fixtures`
 
 ---
 
