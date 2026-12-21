@@ -336,17 +336,36 @@ Extend `/dashboard/events/[id]`. Do not add a second dashboard.
 - Revenue figures come from `payment_transactions` and `refunds`, never from client events.
 - Campaign quality work (moderation, participation reporting, reporting inappropriate content) continues on existing campaign tables and avoids follower-based assumptions.
 
-## 12. Phases and Sprints
+## 12. Team Execution Plan (6 Weeks, 4 Days per Week)
 
-| Phase | Sprint | Scope |
-| :-- | :-- | :-- |
-| 0 Stability and audit | 1 | Audit `main`, migration blockers, RLS and role audit (including `event_organizers` exposure), participant status write paths, paid event behavior fix, Paystack confirmation (D1), architecture approval |
-| A Foundation | 2 | Ticket types, orders, reservations, Paystack adapter, fee calculator, webhooks, idempotent issuance, organizer verification |
-| B Wallet | 3 | `/tickets`, ticket screen, QR and backup code, confirmation, home card, notifications |
-| C Organizer ops | 4 | Overview, people, ticket management, financials, check-in, staff roles, exports, refunds |
-| D Communications | 5 | Announcements, audiences, delivery log |
-| E External | 5 | External URLs, click tracking, imports, integration interface |
-| F Quality | 6 | Analytics, campaign reporting, refund and cancellation tests, security audit, QA, release |
+### 12.1 Team Roles and 4-Hour Daily Cadence
+
+Every contributor works 4 hours per day, 4 days per week (16 hours/week per person, 48 team hours/week, 288 team hours across 6 weeks).
+
+| Member | Role | Core Ownership | Daily Focus |
+| :-- | :-- | :-- | :-- |
+| Sanaullah | Tech Lead | Architecture, RLS/security specs, fee/crypto/webhook helpers, verification suites (`verify:m5` onward), PR reviews, weekly merges to `main` | ~2h hands-on lead deliverables + ~2h sync, PR reviews, merges, and release gating |
+| Hardik | Backend, Payments & Reliability | Migrations, RLS helpers, Postgres money RPCs, Paystack adapter, webhooks, expiry/reconciliation jobs, check-in/refund/comms/import backends | Daily feature implementation, SQL/integration tests, and PR fixes |
+| Favour | Full-Stack UI & Operations | Checkout flow, `/tickets` wallet, QR/backup screens, organizer dashboard extensions, check-in scanner UI, refund/comms/import UIs, responsive and dark-mode polish | Daily UI implementation, form validation, accessibility/theme checks, and PR fixes |
+
+Daily 4-hour session structure (Days 1 to 4):
+
+- **0:00 - 0:20 (Daily Sync)**: Confirm daily contracts, shared types, blockers, and verify everyone branched from the active weekly parent branch.
+- **0:20 - 2:20 (Focused Execution)**: Hardik and Favour build their daily deliverables. Sanaullah completes his scoped daily engineering deliverables (specs, security/crypto/fee core, SQL audits, verification suites).
+- **2:20 - 3:40 (PRs, Review & Merge)**: Hardik and Favour push daily branches, raise PRs using the PR template targeting the active weekly parent branch, and tag Sanaullah as reviewer. Sanaullah reviews, requests changes if needed, and merges approved PRs into the weekly parent branch.
+- **3:40 - 4:00 (Checkpoint & Release)**: Pull the updated weekly parent branch and run `npm test`, `npx tsc --noEmit`, and `npm run build`. On Day 4, Sanaullah runs milestone verification, merges the weekly parent branch into `main`, and creates the next week's parent branch.
+
+### Phases and Weeks
+
+| Phase | Week | Weekly Parent Branch | Scope |
+| :-- | :-- | :-- | :-- |
+| 0 Stability and audit | 1 | `feat/v2-w1-stability-audit` | Audit `main`, migration blockers, RLS and role audit (including `event_organizers` exposure), participant status write paths, paid event behavior fix, Paystack confirmation (D1), architecture approval |
+| A Foundation | 2 | `feat/v2-w2-payments-foundation` | Ticket types, orders, reservations, Paystack adapter, fee calculator, webhooks, idempotent issuance, organizer verification |
+| B Wallet | 3 | `feat/v2-w3-tickets-wallet` | `/tickets`, ticket screen, QR and backup code, confirmation, home card, notifications |
+| C Organizer ops | 4 | `feat/v2-w4-organizer-ops-checkin` | Overview, people, ticket management, financials, check-in, staff roles, exports, refunds |
+| D Communications | 5 | `feat/v2-w5-comms-external-ticketing` | Announcements, audiences, delivery log |
+| E External | 5 | `feat/v2-w5-comms-external-ticketing` | External URLs, click tracking, imports, integration interface |
+| F Quality | 6 | `feat/v2-w6-analytics-qa-release` | Analytics, campaign reporting, refund and cancellation tests, security audit, QA, release |
 
 ### Acceptance by phase
 
