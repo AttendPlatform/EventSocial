@@ -22,7 +22,6 @@ const PAGE_CAMPAIGNS = 8;
 const EMPTY_RESULTS: DiscoverResults = { events: [], campaigns: [], weekendEvents: [], popularEvents: [], nearbyEvents: [], recommendedEvents: [], pastAttendanceEvents: [], recentlyEndedEvents: [], recentlyAddedEvents: [], categories: [], eventsHasMore: false, campaignsHasMore: false };
 const DEFAULT_FILTERS: DiscoverFilters = { dateFilter: "all", sortBy: "for_you" };
 const DISCOVER_LOCATION_KEY = "eventsocial:discover-location:v1";
-const DISCOVER_LOCATION_DENIED_KEY = "eventsocial:discover-location-denied:v1";
 function readSavedDiscoverLocation(): { latitude: number; longitude: number } | null {
   try {
     const raw = window.localStorage.getItem(DISCOVER_LOCATION_KEY);
@@ -73,22 +72,16 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
     let cancelled = false;
     const saved = readSavedDiscoverLocation();
     if (saved) setSavedCoordinates(saved);
-    let denied = false;
-    try { denied = window.localStorage.getItem(DISCOVER_LOCATION_DENIED_KEY) === "1"; } catch { /* storage unavailable */ }
-    if (denied || !navigator.geolocation) return;
+    if (!navigator.geolocation) return;
     navigator.geolocation.getCurrentPosition(({ coords }) => {
       if (cancelled) return;
       const next = { latitude: coords.latitude, longitude: coords.longitude };
       setSavedCoordinates(next);
       try {
         window.localStorage.setItem(DISCOVER_LOCATION_KEY, JSON.stringify({ ...next, savedAt: Date.now() }));
-        window.localStorage.removeItem(DISCOVER_LOCATION_DENIED_KEY);
       } catch { /* session still uses coordinates */ }
-    }, (error) => {
-      if (cancelled) return;
-      if (error.code === error.PERMISSION_DENIED) {
-        try { window.localStorage.setItem(DISCOVER_LOCATION_DENIED_KEY, "1"); } catch { /* ignore */ }
-      }
+    }, () => {
+      // Location is optional. Browser permission settings remain in control of future attempts.
     }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 900000 });
     return () => { cancelled = true; };
   }, []);
