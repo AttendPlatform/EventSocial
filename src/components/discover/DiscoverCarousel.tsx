@@ -1,6 +1,53 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode, type TouchEvent } from "react";
+
+export function useHorizontalElastic() {
+  const railRef = useRef<HTMLDivElement>(null);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [edge, setEdge] = useState<"start" | "end" | null>(null);
+
+  const pulse = useCallback((next: "start" | "end") => {
+    setEdge(next);
+    if (resetTimer.current) clearTimeout(resetTimer.current);
+    resetTimer.current = setTimeout(() => setEdge(null), 220);
+  }, []);
+
+  const onTouchStart = useCallback((event: TouchEvent<HTMLDivElement>) => {
+    const touch = event.touches[0];
+    touchStart.current = { x: touch.clientX, y: touch.clientY };
+  }, []);
+
+  const onTouchMove = useCallback((event: TouchEvent<HTMLDivElement>) => {
+    const start = touchStart.current;
+    const rail = railRef.current;
+    if (!start || !rail) return;
+    const touch = event.touches[0];
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) < 14 || Math.abs(dx) < Math.abs(dy) * 1.15) return;
+
+    const maxScroll = rail.scrollWidth - rail.clientWidth;
+    if (maxScroll <= 2) return;
+    const atStart = rail.scrollLeft <= 1;
+    const atEnd = rail.scrollLeft >= maxScroll - 2;
+    if (dx > 0 && atStart) pulse("start");
+    if (dx < 0 && atEnd) pulse("end");
+  }, [pulse]);
+
+  const onTouchEnd = useCallback(() => { touchStart.current = null; }, []);
+
+  useEffect(() => () => {
+    if (resetTimer.current) clearTimeout(resetTimer.current);
+  }, []);
+
+  return {
+    railRef,
+    edge,
+    touchHandlers: { onTouchStart, onTouchMove, onTouchEnd, onTouchCancel: onTouchEnd },
+  };
+}
 
 interface DiscoverCarouselProps {
   children: ReactNode;
@@ -15,11 +62,11 @@ export function DiscoverCarousel({
   label,
   indicatorClassName = "",
 }: DiscoverCarouselProps) {
-  const viewportRef = useRef<HTMLDivElement>(null);
+  const { railRef, edge, touchHandlers } = useHorizontalElastic();
   const [progress, setProgress] = useState({ value: 0, visible: false, thumb: 0 });
 
   useEffect(() => {
-    const viewport = viewportRef.current;
+    const viewport = railRef.current;
     if (!viewport) return;
 
     let frame = 0;
@@ -52,17 +99,18 @@ export function DiscoverCarousel({
       observer.disconnect();
       window.removeEventListener("resize", measure);
     };
-  }, [children]);
+  }, [children, railRef]);
 
   return (
-    <div className="min-w-0">
+    <div className="discover-elastic-wrap min-w-0" data-edge={edge ?? undefined}>
       <div
-        ref={viewportRef}
+        ref={railRef}
+        {...touchHandlers}
         data-horizontal-strip
         role="region"
         aria-roledescription="carousel"
         aria-label={label}
-        className={className}
+        className={`discover-elastic-viewport ${className}`}
       >
         {children}
       </div>
