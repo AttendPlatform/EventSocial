@@ -1,8 +1,8 @@
 export async function compressImageForUpload(
   file: File,
-  options: { maxDimension?: number; quality?: number } = {}
+  options: { maxDimension?: number; quality?: number; preserveSmaller?: boolean } = {}
 ): Promise<File> {
-  const { maxDimension = 1600, quality = 0.82 } = options;
+  const { maxDimension = 1600, quality = 0.82, preserveSmaller = true } = options;
 
   if (typeof window === "undefined" || !file.type.startsWith("image/")) {
     return file;
@@ -43,7 +43,7 @@ export async function compressImageForUpload(
         canvas.toBlob(resolve, outputType, quality)
       );
 
-      if (!blob || blob.size >= file.size) {
+      if (!blob || (preserveSmaller && blob.size >= file.size)) {
         return file;
       }
 
@@ -55,5 +55,50 @@ export async function compressImageForUpload(
     }
   } catch {
     return file;
+  }
+}
+
+export async function createImageBlurDataURL(file: File): Promise<string | null> {
+  if (typeof window === "undefined" || !file.type.startsWith("image/")) return null;
+  if (file.type === "image/svg+xml" || file.type === "image/gif") return null;
+  try {
+    const objectUrl = URL.createObjectURL(file);
+    try {
+      const image = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const element = new window.Image();
+        element.onload = () => resolve(element);
+        element.onerror = reject;
+        element.src = objectUrl;
+      });
+      const canvas = document.createElement("canvas");
+      canvas.width = 16;
+      canvas.height = 16;
+      const context = canvas.getContext("2d");
+      if (!context) return null;
+      context.drawImage(image, 0, 0, 16, 16);
+      return canvas.toDataURL("image/webp", 0.35);
+    } finally { URL.revokeObjectURL(objectUrl); }
+  } catch { return null; }
+}
+
+
+export async function getImageDimensions(file: File): Promise<{ width: number; height: number } | null> {
+  if (typeof window === "undefined" || !file.type.startsWith("image/")) return null;
+  try {
+    const objectUrl = URL.createObjectURL(file);
+    try {
+      const image = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const element = new window.Image();
+        element.onload = () => resolve(element);
+        element.onerror = reject;
+        element.src = objectUrl;
+      });
+      if (!image.naturalWidth || !image.naturalHeight) return null;
+      return { width: image.naturalWidth, height: image.naturalHeight };
+    } finally {
+      URL.revokeObjectURL(objectUrl);
+    }
+  } catch {
+    return null;
   }
 }

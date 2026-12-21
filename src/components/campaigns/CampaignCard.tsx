@@ -37,6 +37,9 @@ export function CampaignCard({
   const participantCount = getCampaignParticipantCount(normalizedCampaign);
 
   const previewImage = template?.asset_url || parentEvent?.cover_image;
+  const artworkWidth = template?.width && template.width > 0 ? template.width : parentEvent?.cover_width && parentEvent.cover_width > 0 ? parentEvent.cover_width : 1600;
+  const artworkHeight = template?.height && template.height > 0 ? template.height : parentEvent?.cover_height && parentEvent.cover_height > 0 ? parentEvent.cover_height : 1000;
+  const artworkRatio = Math.min(1.8, Math.max(0.62, artworkWidth / artworkHeight));
   const categoryName = parentEvent?.category?.name || "Campaign";
   const ctaLabel = getCampaignCtaLabel(ctaVariant);
 
@@ -62,7 +65,8 @@ export function CampaignCard({
         className={`group relative flex flex-row overflow-hidden rounded-2xl border border-neutral-200 bg-white p-2.5 shadow-sm transition-all duration-300 hover:border-violet-300 hover:shadow-md dark:border-neutral-800 dark:bg-neutral-900 sm:p-3 ${className}`}
       >
         {/* LEFT COLUMN: ARTWORK PREVIEW */}
-        <div className="relative aspect-square w-28 sm:w-44 md:w-52 shrink-0 overflow-hidden rounded-xl bg-violet-800">
+        <div className="relative w-36 max-h-[420px] shrink-0 self-center overflow-hidden rounded-xl bg-violet-800 sm:w-52 md:w-60"
+          style={{ aspectRatio: String(artworkRatio) }}>
           <Link
             href={`/campaign/${campaign.slug}`}
             className="block h-full w-full"
@@ -74,8 +78,8 @@ export function CampaignCard({
                 src={previewImage}
                 alt={campaign.title}
                 fill
-                sizes="(max-width: 640px) 112px, 208px"
-                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                sizes="(max-width: 640px) 144px, (max-width: 1024px) 208px, 240px"
+                className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.02]"
               />
             ) : (
               <div className="flex h-full w-full items-center justify-center bg-violet-800 text-white font-medium text-xs">
@@ -85,7 +89,7 @@ export function CampaignCard({
           </Link>
 
           {/* TOP-LEFT CATEGORY BADGE */}
-          <span className="absolute left-1.5 top-1.5 sm:left-2.5 sm:top-2.5 z-10 rounded-full bg-violet-200/90 px-2 py-0.5 text-[9px] sm:text-[10px] font-semibold uppercase text-violet-900 shadow-sm backdrop-blur">
+          <span className="absolute left-2 top-2 z-10 max-w-[calc(100%-1rem)] truncate rounded-full border border-violet-200/70 bg-violet-100/95 px-2.5 py-1 text-[10px] font-semibold uppercase text-violet-900 shadow-sm backdrop-blur dark:border-violet-200/25 dark:bg-violet-950/90 dark:text-violet-100 sm:left-3 sm:top-3 sm:px-3 sm:text-xs">
             {categoryName}
           </span>
 
@@ -103,31 +107,31 @@ export function CampaignCard({
         </div>
 
         {/* RIGHT COLUMN: DETAILS & ACTIONS */}
-        <div className="flex min-w-0 flex-1 flex-col justify-between pl-2.5 sm:pl-4">
+        <div className="flex min-w-0 flex-1 flex-col justify-between py-1 pl-3 sm:py-2 sm:pl-5">
           <div>
-            <h3 className="line-clamp-1 sm:line-clamp-2 font-serif text-xs sm:text-base font-bold leading-snug text-neutral-900 group-hover:text-violet-700 dark:text-neutral-100 dark:group-hover:text-violet-300">
+            <h3 className="line-clamp-2 font-serif text-base sm:text-lg font-semibold leading-snug text-neutral-900 group-hover:text-violet-700 dark:text-neutral-100 dark:group-hover:text-violet-300">
               <Link href={`/campaign/${campaign.slug}`} className="hover:underline">
                 {campaign.title}
               </Link>
             </h3>
 
             {descriptionText && (
-              <p className="mt-1 line-clamp-2 text-[10px] sm:text-xs leading-4 sm:leading-5 text-neutral-500 dark:text-neutral-400">
+              <p className="mt-1.5 line-clamp-3 text-xs sm:text-sm leading-5 text-neutral-600 dark:text-neutral-300">
                 {descriptionText}
               </p>
             )}
 
             {/* DATE & TIME */}
             {parentEvent?.start_at && (
-              <div className="mt-1 sm:mt-1.5 flex items-center gap-1.5 text-[10px] sm:text-xs text-neutral-500">
-                <CalendarDays className="h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0 text-neutral-400" />
+              <div className="mt-2 flex items-center gap-2 text-xs sm:text-sm text-neutral-600 dark:text-neutral-300">
+                <CalendarDays className="h-3.5 w-3.5 shrink-0 text-violet-600 dark:text-violet-400" />
                 <span className="truncate">{formattedDate}</span>
               </div>
             )}
 
             {/* LOCATION */}
             {(parentEvent?.city || parentEvent?.venue_name || parentEvent?.is_online) && (
-              <div className="mt-0.5 sm:mt-1 flex items-center gap-1.5 text-[10px] sm:text-xs text-neutral-500">
+              <div className="mt-1 flex items-center gap-2 text-xs sm:text-sm text-neutral-600 dark:text-neutral-300">
                 <MapPin className="h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0 text-neutral-400" />
                 <span className="truncate">
                   {parentEvent.is_online
@@ -139,14 +143,15 @@ export function CampaignCard({
           </div>
 
           {/* FOOTER: ATTENDEES/PARTICIPANTS + PARTICIPATE CTA */}
-          <div className="mt-2 sm:mt-3 flex items-center justify-between gap-1.5 border-t border-neutral-100 pt-1.5 sm:pt-2.5 dark:border-neutral-800">
-            <div className="min-w-0 flex-1">
+          <div className="mt-3 flex flex-col items-stretch gap-2 border-t border-neutral-100 pt-2.5 dark:border-neutral-800">
+            <div className="min-w-0 w-full">
               {parentEvent?.id ? (
                 <AvatarStack
                   eventId={parentEvent.id}
                   fallbackCount={participantCount}
                   label="attending"
                   compact
+                  hideEmptyLabel
                 />
               ) : (
                 <div className="flex items-center gap-1 text-[10px] sm:text-xs text-neutral-500">
@@ -158,7 +163,7 @@ export function CampaignCard({
 
             <Link
               href={`/campaign/${campaign.slug}`}
-              className="shrink-0 rounded-full bg-violet-600 px-3 sm:px-4 py-1 sm:py-1.5 text-[10px] sm:text-xs font-semibold text-white shadow-sm transition hover:bg-violet-700"
+              className="flex min-h-10 w-full items-center justify-center rounded-full bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700 active:scale-[0.99] sm:text-base"
             >
               {ctaLabel}
             </Link>
@@ -174,7 +179,8 @@ export function CampaignCard({
       className={`group relative flex flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-violet-300 hover:shadow-xl hover:shadow-violet-500/10 focus-within:ring-2 focus-within:ring-violet-500 focus-within:ring-offset-2 dark:border-neutral-800 dark:bg-neutral-900 dark:focus-within:ring-offset-neutral-950 ${className}`}
     >
       {/* ARTWORK PREVIEW */}
-      <div className="relative aspect-square w-full overflow-hidden bg-neutral-100 dark:bg-neutral-800">
+      <div className="relative w-full overflow-hidden bg-neutral-100 dark:bg-neutral-800"
+        style={{ aspectRatio: String(artworkRatio), maxWidth: `min(100%, ${420 * artworkRatio}px)`, marginInline: "auto" }}>
         <Link
           href={`/campaign/${campaign.slug}`}
           className="block h-full w-full"
@@ -187,7 +193,7 @@ export function CampaignCard({
               alt={campaign.title}
               fill
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.02]"
             />
           ) : (
             <div className="flex h-full items-center justify-center bg-gradient-to-br from-violet-50 via-white to-violet-100 dark:from-violet-950 dark:via-neutral-900 dark:to-violet-900">

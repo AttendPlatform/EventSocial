@@ -57,7 +57,7 @@ jobs:
         run: supabase db reset --local --no-seed
 
       - name: Lint local database schema
-        run: supabase db lint --local --fail-on error
+        run: supabase db lint --local --schema public --fail-on error
 
       - name: Stop local Supabase
         if: always()

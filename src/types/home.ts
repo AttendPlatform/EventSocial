@@ -9,6 +9,8 @@ export type Event = {
   title: string;
   description: string | null;
   cover_image: string | null;
+  cover_card_image?: string | null;
+  cover_blur?: string | null;
   start_at: string | null;
   city: string | null;
   state: string | null;

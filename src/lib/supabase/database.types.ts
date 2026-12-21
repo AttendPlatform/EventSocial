@@ -754,6 +754,10 @@ export type Database = {
           city: string | null
           country: string | null
           cover_image: string | null
+          cover_card_image: string | null
+          cover_blur: string | null
+          cover_width: number | null
+          cover_height: number | null
           created_at: string
           creator_id: string
           description: string | null
@@ -783,6 +787,10 @@ export type Database = {
           city?: string | null
           country?: string | null
           cover_image?: string | null
+          cover_card_image?: string | null
+          cover_blur?: string | null
+          cover_width?: number | null
+          cover_height?: number | null
           created_at?: string
           creator_id: string
           description?: string | null
@@ -812,6 +820,10 @@ export type Database = {
           city?: string | null
           country?: string | null
           cover_image?: string | null
+          cover_card_image?: string | null
+          cover_blur?: string | null
+          cover_width?: number | null
+          cover_height?: number | null
           created_at?: string
           creator_id?: string
           description?: string | null

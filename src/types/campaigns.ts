@@ -7,6 +7,8 @@ export interface CampaignParentEventSummary {
   title: string;
   slug?: string | null;
   cover_image?: string | null;
+  cover_width?: number | null;
+  cover_height?: number | null;
   start_at?: string | null;
   end_at?: string | null;
   venue_name?: string | null;

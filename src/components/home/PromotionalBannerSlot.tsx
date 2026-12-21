@@ -23,6 +23,14 @@ import {
 } from "@/lib/validations/promotions";
 import type { BannerPlacement, PromotionalBannerRecord } from "@/types/promotions";
 
+function readSessionSnapshot(key: string): string {
+  try {
+    return window.sessionStorage.getItem(key) ?? "{}";
+  } catch {
+    return "{}";
+  }
+}
+
 interface PromotionalBannerSlotProps {
   placement: Exclude<BannerPlacement, "both">;
   initialBanners?: PromotionalBannerRecord[];
@@ -38,7 +46,13 @@ export function PromotionalBannerSlot({
     []
   );
   const [failedImageIds, setFailedImageIds] = useState<Record<string, boolean>>({});
+  const [bannerState, setBannerState] = useState<{ scopeKey: string; index: number }>({
+    scopeKey: "",
+    index: 0,
+  });
   const trackedImpressionRef = useRef<Set<string>>(new Set());
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const suppressClickRef = useRef(false);
 
   const hydrated = useSyncExternalStore(
     subscribePromotionSessionStorage,
@@ -51,7 +65,7 @@ export function PromotionalBannerSlot({
     () =>
       typeof window === "undefined"
         ? "{}"
-        : window.sessionStorage.getItem(BANNER_DISMISSED_STORAGE_KEY) ?? "{}",
+        : readSessionSnapshot(BANNER_DISMISSED_STORAGE_KEY),
     () => "{}"
   );
 
@@ -60,7 +74,7 @@ export function PromotionalBannerSlot({
     () =>
       typeof window === "undefined"
         ? "{}"
-        : window.sessionStorage.getItem(BANNER_IMPRESSION_COUNT_KEY) ?? "{}",
+        : readSessionSnapshot(BANNER_IMPRESSION_COUNT_KEY),
     () => "{}"
   );
 
@@ -96,33 +110,43 @@ export function PromotionalBannerSlot({
       if (active && res.ok) {
         setFetchedBanners(res.banners);
       }
+    }).catch(() => {
+      if (active) setFetchedBanners([]);
     });
     return () => {
       active = false;
     };
   }, [initialBanners, placement]);
 
-  const activeBanner = useMemo(() => {
+  const activeBanners = useMemo(() => {
     const banners = initialBanners ?? fetchedBanners;
-    const ordered = sortBannersByPriority(banners);
-    for (const banner of ordered) {
-      if (!isSafeBannerDestinationUrl(banner.destination_url)) {
-        continue;
-      }
+    return sortBannersByPriority(banners).filter((banner) => {
+      if (!isSafeBannerDestinationUrl(banner.destination_url)) return false;
       const { fallbackSrc } = resolveBannerImages(banner);
-      if (!fallbackSrc) {
-        continue;
-      }
-      if (dismissedIds[banner.id]) {
-        continue;
-      }
-      if ((sessionViews[banner.id] ?? 0) >= sessionViewCap) {
-        continue;
-      }
-      return banner;
-    }
-    return null;
+      if (!fallbackSrc || dismissedIds[banner.id]) return false;
+      return (sessionViews[banner.id] ?? 0) < sessionViewCap;
+    });
   }, [initialBanners, fetchedBanners, dismissedIds, sessionViews, sessionViewCap]);
+
+  const activeBannerIdsKey = activeBanners.map((banner) => banner.id).join("|");
+  const bannerScopeKey = `${placement}:${activeBannerIdsKey}`;
+  const currentBannerIndex = bannerState.scopeKey === bannerScopeKey ? bannerState.index : 0;
+  const normalizedBannerIndex = activeBanners.length ? currentBannerIndex % activeBanners.length : 0;
+
+  useEffect(() => {
+    if (activeBanners.length < 2) return;
+    const interval = window.setInterval(() => {
+      setBannerState((prev) => ({
+        scopeKey: bannerScopeKey,
+        index: ((prev.scopeKey === bannerScopeKey ? prev.index : 0) + 1) % activeBanners.length,
+      }));
+    }, 6000);
+    return () => window.clearInterval(interval);
+  }, [activeBanners.length, bannerScopeKey]);
+
+  const activeBanner = activeBanners.length
+    ? activeBanners[normalizedBannerIndex]
+    : null;
 
   useEffect(() => {
     if (!hydrated || !activeBanner) return;
@@ -230,10 +254,38 @@ export function PromotionalBannerSlot({
       className={
         placement === "home"
           ? "mx-auto max-w-7xl px-5 pt-10 sm:px-6"
-          : "mt-4"
+          : ""
       }
     >
-      <div className="group relative">
+      <div
+        className="group relative touch-pan-y"
+        onTouchStart={(event) => {
+          const touch = event.touches[0];
+          if (!touch) return;
+          touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+          suppressClickRef.current = false;
+        }}
+        onTouchEnd={(event) => {
+          const start = touchStartRef.current;
+          touchStartRef.current = null;
+          const touch = event.changedTouches[0];
+          if (!start || !touch || activeBanners.length < 2) return;
+          const dx = touch.clientX - start.x;
+          const dy = touch.clientY - start.y;
+          if (Math.abs(dx) < 45 || Math.abs(dx) <= Math.abs(dy) * 1.25) return;
+          suppressClickRef.current = true;
+          setBannerState((prev) => ({
+            scopeKey: bannerScopeKey,
+            index: ((prev.scopeKey === bannerScopeKey ? prev.index : 0) + (dx < 0 ? 1 : activeBanners.length - 1)) % activeBanners.length,
+          }));
+        }}
+        onClickCapture={(event) => {
+          if (!suppressClickRef.current) return;
+          event.preventDefault();
+          event.stopPropagation();
+          suppressClickRef.current = false;
+        }}
+      >
         {isExternal ? (
           <a
             href={destination}
@@ -242,11 +294,11 @@ export function PromotionalBannerSlot({
             onClick={handleBannerClick}
             className="block"
           >
-            {innerContent}
+            <div key={activeBanner.id} className="discover-banner-enter">{innerContent}</div>
           </a>
         ) : (
           <Link href={destination} onClick={handleBannerClick} className="block">
-            {innerContent}
+            <div key={activeBanner.id} className="discover-banner-enter">{innerContent}</div>
           </Link>
         )}
 
@@ -258,6 +310,22 @@ export function PromotionalBannerSlot({
         >
           <X className="h-4 w-4" />
         </button>
+        {activeBanners.length > 1 && (
+          <div className="absolute bottom-2 right-3 z-10 flex items-center gap-1" role="group" aria-label="Choose promotional banner">
+            {activeBanners.map((banner, index) => (
+              <button
+                key={banner.id}
+                type="button"
+                onClick={() => setBannerState({ scopeKey: bannerScopeKey, index })}
+                aria-label={`Show promotion ${index + 1}`}
+                aria-pressed={index === normalizedBannerIndex}
+                className="flex h-6 w-6 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950/60"
+              >
+                <span className={`h-1.5 rounded-full transition-all ${index === normalizedBannerIndex ? "w-4 bg-white" : "w-1.5 bg-white/60 hover:bg-white"}`} />
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

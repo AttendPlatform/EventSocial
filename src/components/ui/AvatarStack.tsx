@@ -19,6 +19,7 @@ type Props = {
   label?: string;
   initialAttendees?: PublicAttendee[];
   compact?: boolean;
+  hideEmptyLabel?: boolean;
 };
 
 const EMPTY_ATTENDEES: PublicAttendee[] = [];
@@ -42,6 +43,7 @@ export default function AvatarStack({
   label = "attending",
   initialAttendees = EMPTY_ATTENDEES,
   compact = false,
+  hideEmptyLabel = false,
 }: Props) {
   const [attendees, setAttendees] = useState<PublicAttendee[]>(() => {
     if (initialAttendees.length > 0) {
@@ -62,8 +64,6 @@ export default function AvatarStack({
     if (!eventId) return;
 
     if (initialAttendees.length > 0) return;
-
-    if (fallbackCount === 0 && !attendeeCache.has(eventId)) return;
 
     let active = true;
 
@@ -169,9 +169,11 @@ export default function AvatarStack({
         </div>
       )}
 
-      <span className={`truncate text-neutral-500 ${compact ? "text-[10px] sm:text-xs" : "text-xs"}`}>
-        {count > 0 ? `${count.toLocaleString()} ${label}` : "Be the first to join"}
-      </span>
+      {!(hideEmptyLabel && count === 0) && (
+        <span className={`truncate text-neutral-500 ${compact ? "text-[10px] sm:text-xs" : "text-xs"}`}>
+          {count > 0 ? `${count.toLocaleString()} ${label}` : "Be the first to join"}
+        </span>
+      )}
     </div>
   );
 }

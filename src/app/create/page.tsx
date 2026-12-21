@@ -22,7 +22,7 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { getErrorMessage } from "@/lib/utils/errorHandler";
-import { compressImageForUpload } from "@/lib/utils/image-compress";
+import { compressImageForUpload, createImageBlurDataURL, getImageDimensions } from "@/lib/utils/image-compress";
 import { LocationPicker } from "@/components/location/LocationPicker";
 import {
   ParticipationModelSelector,
@@ -465,13 +465,27 @@ export default function CreateEventPage() {
             .from("event-covers")
             .getPublicUrl(filePath);
 
+          const [cardCover, blurDataURL, coverDimensions] = await Promise.all([
+            compressImageForUpload(compressedCover, { maxDimension: 640, quality: 0.78 }),
+            createImageBlurDataURL(compressedCover),
+            getImageDimensions(compressedCover),
+          ]);
+          const cardExtension = cardCover.name.split(".").pop() || extension;
+          const cardPath = `${user.id}/${created.id}/cover-card.${cardExtension}`;
+          const { error: cardUploadError } = await supabase.storage
+            .from("event-covers")
+            .upload(cardPath, cardCover, { cacheControl: "31536000", upsert: true, contentType: cardCover.type });
+          if (cardUploadError) {
+            console.error("Cover thumbnail warning:", cardUploadError);
+          }
+          const cardPublicUrl = cardUploadError ? null : supabase.storage.from("event-covers").getPublicUrl(cardPath).data.publicUrl;
+
           const { error: coverUpdateError } = await supabase
             .from("events")
-            .update({ cover_image: publicUrl })
+            .update({ cover_image: publicUrl, cover_card_image: cardPublicUrl, cover_blur: blurDataURL, cover_width: coverDimensions?.width ?? null, cover_height: coverDimensions?.height ?? null })
             .eq("id", created.id);
-
           if (coverUpdateError) {
-            console.error("Cover update warning:", coverUpdateError);
+            console.error("Cover metadata warning:", coverUpdateError);
             coverUploadFailed = true;
           }
         }
@@ -690,15 +704,6 @@ export default function CreateEventPage() {
                     </label>
                   )}
 
-                  <div className="mt-3 flex items-start gap-2 rounded-xl bg-violet-50/70 p-3">
-                    <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-violet-600" />
-                    <p className="text-xs leading-5 text-violet-800">
-                      <strong>A little design tip:</strong> Square artwork
-                      often works well as an event thumbnail. Landscape and
-                      portrait images are welcome too. Your original image
-                      proportions will be preserved.
-                    </p>
-                  </div>
                 </div>
 
                 {/* Title */}
