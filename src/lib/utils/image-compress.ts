@@ -93,6 +93,7 @@ export async function getImageDimensions(file: File): Promise<{ width: number; h
         element.onerror = reject;
         element.src = objectUrl;
       });
+      if (!image.naturalWidth || !image.naturalHeight) return null;
       return { width: image.naturalWidth, height: image.naturalHeight };
     } finally {
       URL.revokeObjectURL(objectUrl);
