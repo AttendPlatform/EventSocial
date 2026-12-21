@@ -38,8 +38,11 @@
 
 ## Pre-Review Checklist
 <!-- Confirm each item before tagging for review -->
-- [ ] My branch was cut directly from `main` (for weekly parent branches) or the active weekly parent branch.
-- [ ] My pull request targets `main` (for weekly milestone merges) or the active weekly parent branch.
-- [ ] My code adheres to the project directory structure and clean architecture boundaries.
-- [ ] My commits are atomic, self-contained, and follow the Conventional Commits specification.
-- [ ] Zero em dashes exist in any added or edited code, comments, or documentation.
+- [ ] Daily branch was cut from the active weekly parent branch (or weekly branch from `main`).
+- [ ] Pull request targets the active weekly parent branch (never `main` directly for daily PRs).
+- [ ] Sanaullah (Tech Lead) is tagged as reviewer.
+- [ ] Code adheres to the project directory structure, RLS boundaries, and server-side money/state rules.
+- [ ] Commits are small, frequent, atomic, and follow Conventional Commits (low change count per commit).
+- [ ] No unnecessary comments were added.
+- [ ] Zero em dashes exist in any added or edited code, comments, PR description, or documentation.
+- [ ] No secrets or `NEXT_PUBLIC_` provider keys were introduced.
