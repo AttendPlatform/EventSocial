@@ -320,7 +320,9 @@ Active V2 development runs on a 3-person team (**Sanaullah** as Tech Lead, **Har
 
 Detailed workflows, branch naming conventions, quality requirements, and daily operating procedures are documented in:
 - [CONTRIBUTING.md](CONTRIBUTING.md): Team roles, daily PR protocol, branching hierarchy, and commit standards
-- [docs/v2_implementation_plan.md](docs/v2_implementation_plan.md): Active V2 6-week, 4-days/week plan for Sanaullah, Hardik, and Favour
+- [docs/v2_implementation_plan.md](docs/v2_implementation_plan.md): Active V2 6-week, 4-days/week plan for Sanaullah, Hardik, and Favour (Week 1 active on `feat/v2-w1-stability-audit`, Sanaullah Day 1 deliverables done)
+- [docs/v2_phase0_audit.md](docs/v2_phase0_audit.md): V2 Phase 0 pre-phase audit note and confirmed security/env findings
+- [docs/v2_paystack_inquiry_d1.md](docs/v2_paystack_inquiry_d1.md): Paystack D1 confirmation checklist and D1-D7 open decisions register
 - [docs/database_schema_and_migration_plan.md](docs/database_schema_and_migration_plan.md): Database schema recovery and migration rollout plan
 - [docs/smart_notification_implementation_plan.md](docs/smart_notification_implementation_plan.md): Completed smart notification and engagement implementation plan
 - [docs/v1_implementation_plan.md](docs/v1_implementation_plan.md): Completed V1 phase-by-phase architectural roadmap
