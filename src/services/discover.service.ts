@@ -103,6 +103,8 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
   const eventQueryOffset = filters.sortBy === "for_you" ? 0 : eventOffset;
   const eventQuerySize = filters.sortBy === "for_you" ? Math.min(100, eventOffset + eventPageSize) : eventPageSize;
   const campaignPageSize = Math.min(30, Math.max(1, options.campaignPageSize ?? 8));
+  const campaignQueryOffset = filters.userCoordinates ? 0 : campaignOffset;
+  const campaignQuerySize = filters.userCoordinates ? Math.min(100, campaignOffset + campaignPageSize) : campaignPageSize;
   const includeRecommendations = options.includeRecommendations ?? (eventOffset === 0 && campaignOffset === 0);
   const nowDate = new Date();
   const now = nowDate.toISOString();
@@ -141,7 +143,7 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
   const [categoryResult, eventResult, campaignResult] = await Promise.all([
     supabase.from("event_categories").select("id, name, slug, icon").order("name"),
     eventQuery.range(eventQueryOffset, eventQueryOffset + eventQuerySize - 1),
-    supabase.from("campaigns").select("id, event_id, creator_id, title, slug, description, status, views, generations, downloads, participants, created_at", { count: "exact" }).eq("status", "published").order("created_at", { ascending: false }).range(campaignOffset, campaignOffset + campaignPageSize - 1),
+    supabase.from("campaigns").select("id, event_id, creator_id, title, slug, description, status, views, generations, downloads, participants, created_at", { count: "exact" }).eq("status", "published").order("created_at", { ascending: false }).range(campaignQueryOffset, campaignQueryOffset + campaignQuerySize - 1),
   ]);
   if (eventResult.error) throw eventResult.error;
   if (campaignResult.error) throw campaignResult.error;
@@ -319,5 +321,6 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
       || (Number(b.views ?? 0) + Number(b.generations ?? 0) + Number(b.downloads ?? 0)) - (Number(a.views ?? 0) + Number(a.generations ?? 0) + Number(a.downloads ?? 0));
   });
 
-  return { events, campaigns, weekendEvents, popularEvents, nearbyEvents, recommendedEvents, pastAttendanceEvents, recentlyEndedEvents, recentlyAddedEvents, categories, eventsHasMore: eventOffset + eventPageSize < (eventResult.count ?? 0), campaignsHasMore: campaignOffset + campaignPageSize < (campaignResult.count ?? 0) };
+  const rankedCampaigns = filters.userCoordinates ? campaigns.slice(campaignOffset, campaignOffset + campaignPageSize) : campaigns;
+  return { events, campaigns: rankedCampaigns, weekendEvents, popularEvents, nearbyEvents, recommendedEvents, pastAttendanceEvents, recentlyEndedEvents, recentlyAddedEvents, categories, eventsHasMore: eventOffset + eventPageSize < (eventResult.count ?? 0), campaignsHasMore: campaignOffset + campaignPageSize < (campaignResult.count ?? 0) };
 }
