@@ -1,7 +1,7 @@
 export function EventCardSkeleton() {
   return (
-    <div className="discover-skeleton-shimmer animate-pulse min-w-0 overflow-hidden rounded-2xl border border-neutral-200 bg-white p-2.5 shadow-sm dark:border-neutral-800 dark:bg-neutral-900 sm:p-3" aria-hidden="true">
-      <div className="aspect-square rounded-xl bg-neutral-100 dark:bg-neutral-800" />
+    <div className="min-w-0 overflow-hidden rounded-2xl border border-neutral-200 bg-white p-2.5 shadow-sm dark:border-neutral-800 dark:bg-neutral-900 sm:p-3" aria-hidden="true">
+      <div className="h-[232px] w-full rounded-xl bg-neutral-100 dark:bg-neutral-800" />
       <div className="mt-2 flex items-start justify-between gap-2">
         <div className="flex-1 space-y-2">
           <div className="h-5 w-4/5 rounded bg-neutral-100 dark:bg-neutral-800" />
