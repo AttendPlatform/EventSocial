@@ -21,6 +21,17 @@ const PAGE_EVENTS = 12;
 const PAGE_CAMPAIGNS = 8;
 const EMPTY_RESULTS: DiscoverResults = { events: [], campaigns: [], weekendEvents: [], popularEvents: [], nearbyEvents: [], recommendedEvents: [], pastAttendanceEvents: [], recentlyEndedEvents: [], recentlyAddedEvents: [], categories: [], eventsHasMore: false, campaignsHasMore: false };
 const DEFAULT_FILTERS: DiscoverFilters = { dateFilter: "all", sortBy: "for_you" };
+const DISCOVER_LOCATION_KEY = "eventsocial:discover-location:v1";
+const DISCOVER_LOCATION_DENIED_KEY = "eventsocial:discover-location-denied:v1";
+function readSavedDiscoverLocation(): { latitude: number; longitude: number } | null {
+  try {
+    const raw = window.localStorage.getItem(DISCOVER_LOCATION_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { latitude?: unknown; longitude?: unknown };
+    if (typeof parsed.latitude !== "number" || typeof parsed.longitude !== "number" || !Number.isFinite(parsed.latitude) || !Number.isFinite(parsed.longitude) || Math.abs(parsed.latitude) > 90 || Math.abs(parsed.longitude) > 180) return null;
+    return { latitude: parsed.latitude, longitude: parsed.longitude };
+  } catch { return null; }
+}
 
 function subscribePopState(callback: () => void) {
   window.addEventListener("popstate", callback);
@@ -51,11 +62,36 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
   const [loadingEventsMore, setLoadingEventsMore] = useState(false);
   const [loadingCampaignsMore, setLoadingCampaignsMore] = useState(false);
   const [retryVersion, setRetryVersion] = useState(0);
+  const [savedCoordinates, setSavedCoordinates] = useState<{ latitude: number; longitude: number } | null>(null);
   const results = fetchState.results;
   const error = fetchState.error;
   const userId = useAuthStore((state) => state.user?.id ?? null);
   const [socialAttendance, setSocialAttendance] = useState<{ ownerId: string | null; map: SocialAttendanceMap }>({ ownerId: null, map: {} });
   const fetchedSocialRef = useRef<{ userId: string | null; ids: Set<string> }>({ userId: null, ids: new Set() });
+
+  useEffect(() => {
+    let cancelled = false;
+    const saved = readSavedDiscoverLocation();
+    if (saved) setSavedCoordinates(saved);
+    let denied = false;
+    try { denied = window.localStorage.getItem(DISCOVER_LOCATION_DENIED_KEY) === "1"; } catch { /* storage unavailable */ }
+    if (denied || !navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(({ coords }) => {
+      if (cancelled) return;
+      const next = { latitude: coords.latitude, longitude: coords.longitude };
+      setSavedCoordinates(next);
+      try {
+        window.localStorage.setItem(DISCOVER_LOCATION_KEY, JSON.stringify({ ...next, savedAt: Date.now() }));
+        window.localStorage.removeItem(DISCOVER_LOCATION_DENIED_KEY);
+      } catch { /* session still uses coordinates */ }
+    }, (error) => {
+      if (cancelled) return;
+      if (error.code === error.PERMISSION_DENIED) {
+        try { window.localStorage.setItem(DISCOVER_LOCATION_DENIED_KEY, "1"); } catch { /* ignore */ }
+      }
+    }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 900000 });
+    return () => { cancelled = true; };
+  }, []);
 
   useEffect(() => {
     lastScrollYRef.current = window.scrollY;
@@ -106,7 +142,7 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
   useEffect(() => {
     if (urlSearch === null) return;
     let cancelled = false;
-    getDiscoverData(createClient(), { ...filters, viewerUserId: userId }, {
+    getDiscoverData(createClient(), { ...filters, userCoordinates: filters.userCoordinates ?? savedCoordinates, viewerUserId: userId }, {
       eventOffset, campaignOffset, eventPageSize: PAGE_EVENTS, campaignPageSize: PAGE_CAMPAIGNS,
       includeRecommendations: eventOffset === 0 && campaignOffset === 0,
     }).then((data) => {
@@ -150,7 +186,7 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
       if (!cancelled) { setLoading(false); setLoadingEventsMore(false); setLoadingCampaignsMore(false); }
     });
     return () => { cancelled = true; };
-  }, [filters, filtersKey, urlSearch, eventOffset, campaignOffset, userId, retryVersion]);
+  }, [filters, filtersKey, urlSearch, eventOffset, campaignOffset, userId, retryVersion, savedCoordinates]);
 
   const resultEventIdsKey = useMemo(() => results.events.map((event) => event.id).join(","), [results.events]);
   useEffect(() => {
