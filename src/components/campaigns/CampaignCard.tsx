@@ -36,7 +36,7 @@ export function CampaignCard({
   const template = getCampaignTemplate(normalizedCampaign);
   const participantCount = getCampaignParticipantCount(normalizedCampaign);
 
-  const previewImage = template?.asset_url || parentEvent?.cover_image;
+  const previewImage = template?.asset_url || parentEvent?.cover_image;\n  const artworkWidth = template?.width || parentEvent?.cover_width || 1600;\n  const artworkHeight = template?.height || parentEvent?.cover_height || 1000;\n  const artworkRatio = Math.min(1.8, Math.max(0.62, artworkWidth / artworkHeight));
   const categoryName = parentEvent?.category?.name || "Campaign";
   const ctaLabel = getCampaignCtaLabel(ctaVariant);
 
@@ -62,7 +62,7 @@ export function CampaignCard({
         className={`group relative flex flex-row overflow-hidden rounded-2xl border border-neutral-200 bg-white p-2.5 shadow-sm transition-all duration-300 hover:border-violet-300 hover:shadow-md dark:border-neutral-800 dark:bg-neutral-900 sm:p-3 ${className}`}
       >
         {/* LEFT COLUMN: ARTWORK PREVIEW */}
-        <div className="relative aspect-[4/5] w-36 sm:w-52 md:w-60 shrink-0 self-stretch overflow-hidden rounded-xl bg-violet-800">
+        <div className="relative w-36 max-h-[420px] shrink-0 self-center overflow-hidden rounded-xl bg-violet-800 sm:w-52 md:w-60"\n          style={{ aspectRatio: String(artworkRatio) }}>
           <Link
             href={`/campaign/${campaign.slug}`}
             className="block h-full w-full"
@@ -75,7 +75,7 @@ export function CampaignCard({
                 alt={campaign.title}
                 fill
                 sizes="(max-width: 640px) 144px, (max-width: 1024px) 208px, 240px"
-                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.02]"
               />
             ) : (
               <div className="flex h-full w-full items-center justify-center bg-violet-800 text-white font-medium text-xs">
@@ -175,7 +175,7 @@ export function CampaignCard({
       className={`group relative flex flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-violet-300 hover:shadow-xl hover:shadow-violet-500/10 focus-within:ring-2 focus-within:ring-violet-500 focus-within:ring-offset-2 dark:border-neutral-800 dark:bg-neutral-900 dark:focus-within:ring-offset-neutral-950 ${className}`}
     >
       {/* ARTWORK PREVIEW */}
-      <div className="relative aspect-square w-full overflow-hidden bg-neutral-100 dark:bg-neutral-800">
+      <div className="relative w-full max-h-[420px] overflow-hidden bg-neutral-100 dark:bg-neutral-800"\n        style={{ aspectRatio: String(artworkRatio) }}>
         <Link
           href={`/campaign/${campaign.slug}`}
           className="block h-full w-full"
@@ -188,7 +188,7 @@ export function CampaignCard({
               alt={campaign.title}
               fill
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.02]"
             />
           ) : (
             <div className="flex h-full items-center justify-center bg-gradient-to-br from-violet-50 via-white to-violet-100 dark:from-violet-950 dark:via-neutral-900 dark:to-violet-900">
