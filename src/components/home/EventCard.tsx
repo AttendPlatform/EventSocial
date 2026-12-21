@@ -21,12 +21,14 @@ export function EventCard({
   refreshOnToggle = false,
   friendsAttending,
   priority = false,
+  animationDelayMs = 0,
 }: {
   event: Event | DiscoverEvent;
   initialSaved?: boolean;
   refreshOnToggle?: boolean;
   friendsAttending?: FriendAttendingSummary[];
   priority?: boolean;
+  animationDelayMs?: number;
 }) {
   const router = useRouter();
   const category = "category" in event && event.category ? event.category : getCategory(event as Event);
@@ -82,11 +84,13 @@ export function EventCard({
     : "Date TBA";
 
   return (
-    <article className="group @container min-w-0 overflow-hidden rounded-2xl border border-neutral-200 bg-white p-2.5 shadow-sm transition-[opacity,transform,border-color,box-shadow] duration-300 animate-[event-card-in_320ms_ease-out_both] hover:border-violet-300 hover:shadow-md active:scale-[0.98] dark:border-neutral-800 dark:bg-neutral-900 sm:p-3 [content-visibility:auto] [contain-intrinsic-size:auto_470px]">
+    <article className="group @container min-w-0 overflow-hidden rounded-2xl border border-neutral-200 bg-white p-2.5 shadow-sm transition-[opacity,transform,border-color,box-shadow] duration-300 animate-[event-card-in_320ms_ease-out_both] hover:border-violet-300 hover:shadow-md active:scale-[0.98] dark:border-neutral-800 dark:bg-neutral-900 sm:p-3 [content-visibility:auto] [contain-intrinsic-size:auto_470px]"
+      style={{ animationDelay: `${animationDelayMs}ms` }}>
       {/* COVER */}
       <Link
         href={`/events/${event.id}`}
         className="relative block h-[232px] overflow-hidden rounded-xl bg-neutral-100"
+        style={{ backgroundColor: categoryTint }}
         aria-label={`View ${event.title}`}
         onPointerDown={warmEventPage}
         onTouchStart={warmEventPage}
