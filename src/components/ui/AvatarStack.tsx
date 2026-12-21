@@ -19,6 +19,7 @@ type Props = {
   label?: string;
   initialAttendees?: PublicAttendee[];
   compact?: boolean;
+  hideEmptyLabel?: boolean;
 };
 
 const EMPTY_ATTENDEES: PublicAttendee[] = [];
@@ -42,6 +43,7 @@ export default function AvatarStack({
   label = "attending",
   initialAttendees = EMPTY_ATTENDEES,
   compact = false,
+  hideEmptyLabel = false,
 }: Props) {
   const [attendees, setAttendees] = useState<PublicAttendee[]>(() => {
     if (initialAttendees.length > 0) {
