@@ -145,7 +145,7 @@ export function EventCard({
 
       {/* DESCRIPTION */}
       {event.description && (
-        <p className="mt-1 hidden line-clamp-2 text-sm leading-5 text-neutral-600 dark:text-neutral-400 @min-[380px]:block">
+        <p className="mt-1 hidden line-clamp-2 text-sm leading-5 text-neutral-600 dark:text-neutral-400 @min-[520px]:block">
           {event.description}
         </p>
       )}
