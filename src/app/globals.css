@@ -483,3 +483,46 @@
     transform: none !important;
   }
 }
+
+
+/* Discover category rail: a small elastic response at either scroll boundary. */
+.discover-filter-rail-wrap {
+  overflow: hidden;
+  border-radius: 999px;
+}
+.discover-filter-rail {
+  overscroll-behavior-inline: contain;
+  -webkit-overflow-scrolling: touch;
+  transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transform-origin: center;
+}
+.discover-filter-rail-wrap[data-edge="end"] .discover-filter-rail {
+  transform: translateX(-3px) scaleX(1.025);
+  transform-origin: right center;
+}
+.discover-filter-rail-wrap[data-edge="start"] .discover-filter-rail {
+  transform: translateX(3px) scaleX(1.025);
+  transform-origin: left center;
+}
+.discover-filter-rail button {
+  transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+@media (hover: hover) {
+  .discover-filter-rail button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 10px rgb(124 58 237 / 0.10);
+  }
+}
+.discover-filter-rail button:active {
+  transform: scale(0.96);
+}
+@media (prefers-reduced-motion: reduce) {
+  .discover-filter-rail,
+  .discover-filter-rail button {
+    transition: none !important;
+  }
+  .discover-filter-rail-wrap[data-edge="end"] .discover-filter-rail,
+  .discover-filter-rail-wrap[data-edge="start"] .discover-filter-rail {
+    transform: none;
+  }
+}
