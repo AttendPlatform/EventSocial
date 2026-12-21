@@ -50,6 +50,7 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
   const [campaignFeedExpanded, setCampaignFeedExpanded] = useState(false);
   const [loadingEventsMore, setLoadingEventsMore] = useState(false);
   const [loadingCampaignsMore, setLoadingCampaignsMore] = useState(false);
+  const [retryVersion, setRetryVersion] = useState(0);
   const results = fetchState.results;
   const error = fetchState.error;
   const userId = useAuthStore((state) => state.user?.id ?? null);
@@ -142,14 +143,14 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
         if (campaignOffset > 0) setCampaignOffset(Math.max(0, campaignOffset - PAGE_CAMPAIGNS));
         setFetchState((previous) => ({
           ...previous, loadedKey: filtersKey,
-          error: cause instanceof Error ? cause.message : "Unable to load Discover data.",
+          error: "We couldn’t load the latest events and campaigns. Check your connection and try again.",
         }));
       }
     }).finally(() => {
       if (!cancelled) { setLoading(false); setLoadingEventsMore(false); setLoadingCampaignsMore(false); }
     });
     return () => { cancelled = true; };
-  }, [filters, filtersKey, urlSearch, eventOffset, campaignOffset, userId]);
+  }, [filters, filtersKey, urlSearch, eventOffset, campaignOffset, userId, retryVersion]);
 
   const resultEventIdsKey = useMemo(() => results.events.map((event) => event.id).join(","), [results.events]);
   useEffect(() => {
@@ -170,6 +171,7 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
   const visibleSocialAttendance = userId && socialAttendance.ownerId === userId ? socialAttendance.map : undefined;
   const hasFilters = Boolean(filters.search || filters.city || filters.isOnline || filters.isFree || filters.nearMe || filters.categoryId || (filters.dateFilter && filters.dateFilter !== "all"));
   const clearFilters = () => handleFiltersChange({ dateFilter: "all", sortBy: "for_you" });
+  const retryDiscover = () => { setLoading(true); setFetchState((previous) => ({ ...previous, error: "" })); setRetryVersion((value) => value + 1); };
   const eventHeading = filters.nearMe ? "Events near you" : filters.city ? `Events in ${filters.city}` : filters.isOnline ? "Online events" : "Upcoming events";
   const showPromotions = !hasFilters;
   const attendedCategoryCounts = new Map<string, number>();
@@ -256,7 +258,7 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
           <div className="mt-5"><FeaturedEventsSection placement="discover" initialItems={initialFeaturedEvents} /></div>
         )}
 
-        {error && <div role="alert" className="mx-4 mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300 sm:mx-0">{error}</div>}
+        {error && <div role="alert" className="mx-4 mt-4 flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-4 text-sm text-amber-900 dark:border-amber-900/70 dark:bg-amber-950/30 dark:text-amber-200 sm:mx-0 sm:flex-row sm:items-center sm:justify-between"><div><p className="font-semibold">Discover is having trouble loading</p><p className="mt-1 text-xs leading-5 text-amber-800 dark:text-amber-300">{error}</p></div><button type="button" onClick={retryDiscover} disabled={loading} className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-full border border-amber-300 bg-white px-4 text-xs font-semibold text-amber-900 transition hover:-translate-y-0.5 hover:border-amber-400 hover:shadow-sm active:scale-95 disabled:opacity-60 dark:border-amber-800 dark:bg-neutral-900 dark:text-amber-200">{loading ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : null}Try again</button></div>}
 
         {activeTab === "events" && (hasFilters ? (
           <section className="mt-6 px-4 sm:mt-8 sm:px-0" aria-busy={loading}>
