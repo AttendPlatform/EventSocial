@@ -250,6 +250,19 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
         <div className="px-4 sm:px-0">
           <DiscoverFilterBar key={filters.search ?? "empty-search"} filters={filters} onFiltersChange={handleFiltersChange} categories={results.categories} isPending={loading} searchPlaceholder={activeTab === "campaigns" ? "Search campaigns, events, hosts" : "Search events, hosts, places"} />
         </div>
+        {hasFilters && (
+          <div className="mx-4 mt-3 flex flex-wrap items-center gap-2 sm:mx-0" aria-label="Active filters">
+            <span className="mr-1 text-[11px] font-semibold uppercase tracking-wide text-neutral-500">Showing</span>
+            {filters.search && <span className="rounded-full bg-violet-50 px-3 py-1.5 text-xs font-medium text-violet-800 dark:bg-violet-950/40 dark:text-violet-200">“{filters.search}”</span>}
+            {filters.city && <span className="rounded-full bg-violet-50 px-3 py-1.5 text-xs font-medium text-violet-800 dark:bg-violet-950/40 dark:text-violet-200">{filters.city}</span>}
+            {filters.nearMe && <span className="rounded-full bg-violet-50 px-3 py-1.5 text-xs font-medium text-violet-800 dark:bg-violet-950/40 dark:text-violet-200">Near your location</span>}
+            {filters.isOnline && <span className="rounded-full bg-violet-50 px-3 py-1.5 text-xs font-medium text-violet-800 dark:bg-violet-950/40 dark:text-violet-200">Online events</span>}
+            {filters.isFree && <span className="rounded-full bg-violet-50 px-3 py-1.5 text-xs font-medium text-violet-800 dark:bg-violet-950/40 dark:text-violet-200">Free to attend</span>}
+            {filters.categoryId && <span className="rounded-full bg-violet-50 px-3 py-1.5 text-xs font-medium text-violet-800 dark:bg-violet-950/40 dark:text-violet-200">{results.categories.find((category) => category.id === filters.categoryId)?.name ?? "Selected category"}</span>}
+            {filters.dateFilter && filters.dateFilter !== "all" && <span className="rounded-full bg-violet-50 px-3 py-1.5 text-xs font-medium text-violet-800 dark:bg-violet-950/40 dark:text-violet-200">{({today:"Today",this_weekend:"This weekend",this_week:"This week",this_month:"This month"} as Record<string,string>)[filters.dateFilter] ?? "Selected dates"}</span>}
+            <button type="button" onClick={clearFilters} className="ml-auto rounded-full px-2 py-1.5 text-xs font-semibold text-neutral-500 underline decoration-neutral-300 underline-offset-4 transition hover:text-violet-700">Clear filters</button>
+          </div>
+        )}
 
         {showPromotions && (
           <div className="mx-4 mt-5 sm:mx-0"><PromotionalBannerSlot placement="discover" initialBanners={initialBanners} /></div>
