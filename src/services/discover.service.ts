@@ -255,7 +255,8 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
     ...event,
     viewerStatus: viewerStatusByEventId.get(event.id) ?? null,
   });
-  const rankedEvents = rankEvents(rawEvents.map(toEvent).filter((event) => matchesEvent(event, filters, search, range, boundingBox)).map(withViewerStatus), filters, categoryFrequency);
+  const eventCandidates = [...new Map([...rawEvents.map(toEvent), ...mapExtra(nearbyResult.data)].map((event) => [event.id, event])).values()];
+  const rankedEvents = rankEvents(eventCandidates.filter((event) => matchesEvent(event, filters, search, range, boundingBox)).map(withViewerStatus), filters, categoryFrequency);
   const events = filters.sortBy === "for_you"
     ? rankedEvents.slice(eventOffset, eventOffset + eventPageSize)
     : rankedEvents;
