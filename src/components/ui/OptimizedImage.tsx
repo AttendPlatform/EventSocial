@@ -23,6 +23,8 @@ interface OptimizedImageProps {
   sizes?: string;
   className?: string;
   priority?: boolean;
+  placeholder?: "blur" | "empty";
+  blurDataURL?: string;
 }
 
 export function OptimizedImage({
@@ -34,6 +36,8 @@ export function OptimizedImage({
   sizes = "(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw",
   className,
   priority = false,
+  placeholder = "empty",
+  blurDataURL,
 }: OptimizedImageProps) {
   if (canOptimizeWithNextImage(src)) {
     if (fill) {
@@ -44,6 +48,8 @@ export function OptimizedImage({
           fill
           sizes={sizes}
           priority={priority}
+          placeholder={placeholder}
+          blurDataURL={blurDataURL}
           className={className}
         />
       );
@@ -57,6 +63,8 @@ export function OptimizedImage({
         height={height ?? 400}
         sizes={sizes}
         priority={priority}
+        placeholder={placeholder}
+        blurDataURL={blurDataURL}
         className={className}
       />
     );
