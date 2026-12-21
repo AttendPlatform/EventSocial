@@ -37,8 +37,8 @@ export function CampaignCard({
   const participantCount = getCampaignParticipantCount(normalizedCampaign);
 
   const previewImage = template?.asset_url || parentEvent?.cover_image;
-  const artworkWidth = template?.width || parentEvent?.cover_width || 1600;
-  const artworkHeight = template?.height || parentEvent?.cover_height || 1000;
+  const artworkWidth = template?.width && template.width > 0 ? template.width : parentEvent?.cover_width && parentEvent.cover_width > 0 ? parentEvent.cover_width : 1600;
+  const artworkHeight = template?.height && template.height > 0 ? template.height : parentEvent?.cover_height && parentEvent.cover_height > 0 ? parentEvent.cover_height : 1000;
   const artworkRatio = Math.min(1.8, Math.max(0.62, artworkWidth / artworkHeight));
   const categoryName = parentEvent?.category?.name || "Campaign";
   const ctaLabel = getCampaignCtaLabel(ctaVariant);
