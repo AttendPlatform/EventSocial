@@ -164,7 +164,7 @@ export function EventCard({
         ) : canAttend ? (
           <Link
             href={`/events/${event.id}`}
-            className="shrink-0 rounded-full bg-violet-600 px-4 py-2.5 text-base font-semibold text-white shadow-sm transition hover:bg-violet-700"
+            className="shrink-0 rounded-full bg-violet-600 px-4 py-2.5 text-base font-semibold text-white shadow-sm transition duration-200 hover:bg-violet-700 hover:shadow-md active:scale-95"
           >
             {actionLabel}
           </Link>
