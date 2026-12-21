@@ -354,7 +354,7 @@ export default function DiscoverHub({ initialFeaturedEvents, initialBanners }: D
             {renderEventStrip("Happening this weekend", results.weekendEvents)}
             {filters.userCoordinates && renderEventStrip("Events near you", results.nearbyEvents)}
             {renderEventStrip("Recently added", results.recentlyAddedEvents)}
-            {renderEventStrip("Online events — join from anywhere", onlineEvents)}
+            {renderEventStrip("Online events: join from anywhere", onlineEvents)}
             {renderEventStrip("Learn, grow & explore", learningEvents)}
             {renderEventStrip("Recently ended", results.recentlyEndedEvents)}
             {renderEventStrip("Popular events", results.popularEvents)}
