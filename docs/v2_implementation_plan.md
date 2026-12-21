@@ -8,7 +8,7 @@
 > **Contribution Guide**: [CONTRIBUTING.md](../CONTRIBUTING.md)
 > **PR Template**: [.github/pull_request_template.md](../.github/pull_request_template.md)
 > **Priority**: V1 stability, payment integration, ticketing, organizer operations, analytics and quality
-> **Status**: Draft for architecture approval
+> **Status**: Phase 0 Active (Week 1, Day 1 lead deliverables complete)
 
 Next.js in this repository has breaking changes. Before writing route handlers, server actions or proxy code, read the relevant guide in `node_modules/next/dist/docs/`.
 
@@ -93,15 +93,17 @@ The original brief was reviewed against the repository and against payment, conc
 
 ### Open decisions
 
-| ID | Decision needed | Default used in this plan | Owner |
-| :-- | :-- | :-- | :-- |
-| D1 | Paystack confirmation of subaccount split, fee bearer mapping, settlement window, refund mechanics and USD support | Blocks Phase B go-live, not development | Product owner |
-| D2 | Whether the platform fee is waived on tickets priced at zero inside a paid event | Zero price tickets are free tickets, no fee, no payment | Product owner |
-| D3 | Platform fee on refund | Refunded proportionally | Product owner |
-| D4 | VAT treatment of the platform fee | `tax_minor` column exists, value 0 | Finance |
-| D5 | Who funds a refund when the organizer has already been settled and has insufficient balance | Refund stays `pending_funds`, organizer is notified, EventSocial does not fund it | Product owner |
-| D6 | Email provider for confirmations | In-app and push first, email behind a configured provider | Tech lead |
-| D7 | Reservation hold time | 15 minutes | Product owner |
+Tracked in [docs/v2_paystack_inquiry_d1.md](v2_paystack_inquiry_d1.md).
+
+| ID | Decision needed | Default used in this plan | Owner | Status |
+| :-- | :-- | :-- | :-- | :-- |
+| D1 | Paystack confirmation of subaccount split, fee bearer mapping, settlement window, refund mechanics and USD support | Blocks Phase B go-live, not development | Product owner (facilitated by Sanaullah) | In progress (checklist ready) |
+| D2 | Whether the platform fee is waived on tickets priced at zero inside a paid event | Zero price tickets are free tickets, no fee, no payment | Product owner | Open (default active) |
+| D3 | Platform fee on refund | Refunded proportionally | Product owner | Open (default active) |
+| D4 | VAT treatment of the platform fee | `tax_minor` column exists, value 0 | Finance | Open (default active) |
+| D5 | Who funds a refund when the organizer has already been settled and has insufficient balance | Refund stays `pending_funds`, organizer is notified, EventSocial does not fund it | Product owner | Open (default active) |
+| D6 | Email provider for confirmations | In-app and push first, email behind a configured provider | Sanaullah (Tech Lead) | Open (default active) |
+| D7 | Reservation hold time | 15 minutes | Product owner | Open (default active) |
 
 ## 4. Participation Models
 
@@ -393,11 +395,13 @@ feat/<member>-v2-w<week>-d<day>-<short-description>
 #### Week 1: Phase 0 - Stability and Audit
 
 - **Parent branch**: `feat/v2-w1-stability-audit` (cut from `main` by Sanaullah on Day 1)
+- **Pre-phase audit**: [docs/v2_phase0_audit.md](v2_phase0_audit.md) [DONE]
+- **Paystack D1 & decisions tracker**: [docs/v2_paystack_inquiry_d1.md](v2_paystack_inquiry_d1.md) [DONE]
 - **Exit gate**: `verify:m5` passing, Phase 0 audit summary merged to `main`, next branch `feat/v2-w2-payments-foundation` created
 
 | Day | Sanaullah (Tech Lead: ~2h work + ~2h review/merge) | Hardik (Backend, Payments & Reliability: 4h) | Favour (Full-Stack UI & Operations: 4h) |
 | :-- | :-- | :-- | :-- |
-| Day 1 | Kick off Paystack inquiry (D1) in parallel, assign owners for D1 to D7, publish Phase 0 pre-phase audit note, review and merge Day 1 PRs (`feat/sanaullah-v2-w1-d1-decisions-register`). | Audit `main` migration history, `event_organizers` public RLS policy, `organizer_role` enum constraint (`ALTER TYPE ... ADD VALUE` isolation), and `event_participants` INSERT/UPDATE write paths (`feat/hardik-v2-w1-d1-rls-audit`). | Audit current paid event behavior in `/create` and `/events/[id]`, confirm profile fields for ticket holder full name, and check public attendee view privacy exposure (`feat/favour-v2-w1-d1-paid-ui-audit`). |
+| Day 1 | **[DONE]** Kicked off Paystack inquiry checklist (D1) in [docs/v2_paystack_inquiry_d1.md](v2_paystack_inquiry_d1.md), assigned owners for D1 to D7, published Phase 0 pre-phase audit note in [docs/v2_phase0_audit.md](v2_phase0_audit.md), and created `feat/v2-w1-stability-audit`. **[PENDING]** Review and merge Hardik and Favour Day 1 PRs once submitted. | Audit `main` migration history, `event_organizers` public RLS policy, `organizer_role` enum constraint (`ALTER TYPE ... ADD VALUE` isolation), and `event_participants` INSERT/UPDATE write paths (`feat/hardik-v2-w1-d1-rls-audit`). | Audit current paid event behavior in `/create` and `/events/[id]`, confirm profile fields for ticket holder full name, and check public attendee view privacy exposure (`feat/favour-v2-w1-d1-paid-ui-audit`). |
 | Day 2 | Design `has_event_permission(event_id, permission)` contract, `role_permissions` data mapping, and migration diff report format; review and merge Day 2 PRs (`feat/sanaullah-v2-w1-d2-permission-contract`). | Ship isolated migration adding `check_in` to `organizer_role` enum, `role_permissions` table, `has_event_permission` helper, and role-access diff report (`feat/hardik-v2-w1-d2-role-matrix`). | Gate paid event creation and live-event edits for unverified organizers, add verification-pending notice UI, and confirm ticket holder name field sourcing (`feat/favour-v2-w1-d2-paid-event-gating`). |
 | Day 3 | Draft `PaymentProvider` interface (`src/lib/payments/provider.ts`), fee calculator rounding spec, and `rate_limits` security contract; review and merge Day 3 PRs (`feat/sanaullah-v2-w1-d3-payment-contracts`). | Replace public `event_organizers` RLS with a restricted host-card public view, restrict `ticketed`/`attended`/`ticket_holder` writes to server-side only, update public attendee view, and add Postgres `rate_limits` table and RPC (`feat/hardik-v2-w1-d3-rls-hardening`). | Switch public host card reads to the new public view (removing direct `event_organizers` queries on public pages) and add feature-flag scaffolding for V2 payments and USD eligibility (`feat/favour-v2-w1-d3-host-view-flags`). |
 | Day 4 | Decide inventory expiry scheduler option (existing scheduler vs Supabase cron), author `verify:m5` Phase 0 suite, write exit report, merge weekly PR to `main`, and cut `feat/v2-w2-payments-foundation`. | Verify Phase 0 migrations on clean and production-copy databases, confirm V1 records remain intact, and document staging down-scripts (`feat/hardik-v2-w1-d4-migration-verify`). | Smoke test V1 event creation, RSVP, registration, campaign generation, and organizer dashboard flows; verify zero client-writable ticket paths from UI (`feat/favour-v2-w1-d4-v1-smoke`). |
