@@ -22,7 +22,7 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { getErrorMessage } from "@/lib/utils/errorHandler";
-import { compressImageForUpload, createImageBlurDataURL } from "@/lib/utils/image-compress";
+import { compressImageForUpload, createImageBlurDataURL, getImageDimensions } from "@/lib/utils/image-compress";
 import { LocationPicker } from "@/components/location/LocationPicker";
 import {
   ParticipationModelSelector,
@@ -447,7 +447,7 @@ export default function CreateEventPage() {
         const extension = compressedCover.name.split(".").pop() || "jpg";
         const filePath = `${user.id}/${created.id}/cover.${extension}`;
         const cardCover = await compressImageForUpload(compressedCover, { maxDimension: 640, quality: 0.78 });
-        const blurDataURL = await createImageBlurDataURL(compressedCover);
+        const blurDataURL = await createImageBlurDataURL(compressedCover);\n        const coverDimensions = await getImageDimensions(compressedCover);
 
         const { error: uploadError } = await supabase.storage
           .from("event-covers")
@@ -476,7 +476,7 @@ export default function CreateEventPage() {
 
           const { error: coverUpdateError } = await supabase
             .from("events")
-            .update({ cover_image: publicUrl, cover_card_image: cardPublicUrl, cover_blur: blurDataURL })
+            .update({ cover_image: publicUrl, cover_card_image: cardPublicUrl, cover_blur: blurDataURL, cover_width: coverDimensions?.width ?? null, cover_height: coverDimensions?.height ?? null })
             .eq("id", created.id);
           if (coverUpdateError || cardUploadError) {
             console.error("Cover metadata/thumbnail warning:", coverUpdateError || cardUploadError);
