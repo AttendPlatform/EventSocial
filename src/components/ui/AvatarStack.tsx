@@ -167,9 +167,11 @@ export default function AvatarStack({
         </div>
       )}
 
-      <span className={`truncate text-neutral-500 ${compact ? "text-[10px] sm:text-xs" : "text-xs"}`}>
-        {count > 0 ? `${count.toLocaleString()} ${label}` : "Be the first to join"}
-      </span>
+      {!(hideEmptyLabel && count === 0) && (
+        <span className={`truncate text-neutral-500 ${compact ? "text-[10px] sm:text-xs" : "text-xs"}`}>
+          {count > 0 ? `${count.toLocaleString()} ${label}` : "Be the first to join"}
+        </span>
+      )}
     </div>
   );
 }
