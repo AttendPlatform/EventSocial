@@ -355,7 +355,28 @@ Daily 4-hour session structure (Days 1 to 4):
 - **2:20 - 3:40 (PRs, Review & Merge)**: Hardik and Favour push daily branches, raise PRs using the PR template targeting the active weekly parent branch, and tag Sanaullah as reviewer. Sanaullah reviews, requests changes if needed, and merges approved PRs into the weekly parent branch.
 - **3:40 - 4:00 (Checkpoint & Release)**: Pull the updated weekly parent branch and run `npm test`, `npx tsc --noEmit`, and `npm run build`. On Day 4, Sanaullah runs milestone verification, merges the weekly parent branch into `main`, and creates the next week's parent branch.
 
-### Phases and Weeks
+### 12.2 Branching and Pull Request Workflow
+
+```text
+main (protected, deployable)
+  ^
+  |  (End-of-week milestone PR by Sanaullah)
+  |
+feat/v2-w<week>-<milestone> (weekly parent branch cut from main)
+  ^
+  |  (Daily PRs using PR template, Sanaullah tagged as reviewer)
+  |
+feat/<member>-v2-w<week>-d<day>-<short-description>
+```
+
+1. **Start of week**: Sanaullah creates the weekly parent branch from latest `main` and pushes it to `origin`.
+2. **Start of day**: Hardik, Favour, and Sanaullah pull the active weekly parent branch and cut their daily branch from it.
+3. **Commit discipline**: Make frequent, small, atomic Conventional Commits (`feat`, `fix`, `refactor`, `test`, `docs`, `chore`) with low change count per commit. Avoid unnecessary comments and never use em dashes.
+4. **Raising PRs**: Push the daily branch and open a PR targeting the **active weekly parent branch** (never `main` directly). Complete [.github/pull_request_template.md](../.github/pull_request_template.md) and tag Sanaullah as the reviewer.
+5. **Review and merge**: Sanaullah reviews, checks tests and security boundaries, and merges approved daily PRs into the active weekly parent branch.
+6. **End of week (Day 4)**: After all Day 4 PRs are merged into the weekly parent branch, Sanaullah runs full verification checks and migration CI, opens the weekly milestone PR into `main` using the PR template, merges it into `main`, and creates the next week's parent branch.
+
+### 12.3 Phases and Weeks
 
 | Phase | Week | Weekly Parent Branch | Scope |
 | :-- | :-- | :-- | :-- |
