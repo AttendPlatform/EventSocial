@@ -80,7 +80,9 @@ function rankEvents(events: DiscoverEvent[], filters: DiscoverFilters, categoryF
         const aIsLocal = a.distanceKm != null && a.distanceKm <= 60;
         const bIsLocal = b.distanceKm != null && b.distanceKm <= 60;
         if (aIsLocal !== bIsLocal) return aIsLocal ? -1 : 1;
-        if (aIsLocal && bIsLocal && a.distanceKm !== b.distanceKm) return a.distanceKm - b.distanceKm;
+        const aDistance = a.distanceKm ?? Number.POSITIVE_INFINITY;
+        const bDistance = b.distanceKm ?? Number.POSITIVE_INFINITY;
+        if (aIsLocal && bIsLocal && aDistance !== bDistance) return aDistance - bDistance;
       }
       if (filters.sortBy === "for_you" && categoryFrequency) {
         const categoryDifference = (categoryFrequency.get(b.category_id ?? "") ?? 0) - (categoryFrequency.get(a.category_id ?? "") ?? 0);
@@ -255,11 +257,6 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
     ...event,
     viewerStatus: viewerStatusByEventId.get(event.id) ?? null,
   });
-  const eventCandidates = [...new Map([...rawEvents.map(toEvent), ...mapExtra(nearbyResult.data)].map((event) => [event.id, event])).values()];
-  const rankedEvents = rankEvents(eventCandidates.filter((event) => matchesEvent(event, filters, search, range, boundingBox)).map(withViewerStatus), filters, categoryFrequency);
-  const events = filters.sortBy === "for_you"
-    ? rankedEvents.slice(eventOffset, eventOffset + eventPageSize)
-    : rankedEvents;
   const extraRows = [
     ...(weekendResult.data ?? []),
     ...(popularResult.data ?? []),
@@ -277,6 +274,11 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
   for (const profile of extraProfilesResult.data ?? []) profileNameMap.set(profile.id, profile.display_name || profile.full_name || profile.username || null);
   const mapExtra = (rows: unknown): DiscoverEvent[] => ((rows ?? []) as unknown as Omit<DiscoverEvent, "category" | "organizerName">[])
     .map(toEvent);
+  const eventCandidates = [...new Map([...rawEvents.map(toEvent), ...mapExtra(nearbyResult.data)].map((event) => [event.id, event])).values()];
+  const rankedEvents = rankEvents(eventCandidates.filter((event) => matchesEvent(event, filters, search, range, boundingBox)).map(withViewerStatus), filters, categoryFrequency);
+  const events = filters.sortBy === "for_you"
+    ? rankedEvents.slice(eventOffset, eventOffset + eventPageSize)
+    : rankedEvents;
   const weekendEvents = rankEvents(mapExtra(weekendResult.data).map(withViewerStatus), filters);
   const popularEvents = rankEvents(mapExtra(popularResult.data).map(withViewerStatus), { ...filters, sortBy: "popular" });
   const nearbyEvents = rankEvents(mapExtra(nearbyResult.data).map(withViewerStatus), { ...filters, sortBy: "nearest" });
