@@ -159,7 +159,7 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
           .or(`start_at.gte.${now},and(start_at.lt.${now},end_at.gte.${now})`)
           .order("start_at", { ascending: true }).limit(12)
       : Promise.resolve({ data: [], error: null }),
-    includeRecommendations && filters.userCoordinates
+    filters.userCoordinates
       ? (() => {
           const box = calculateBoundingBox(filters.userCoordinates!, 60);
           return supabase.from("events").select(EVENT_COLUMNS).eq("status", "published")
