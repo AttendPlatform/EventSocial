@@ -103,8 +103,9 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
   const eventOffset = Math.max(0, options.eventOffset ?? 0);
   const campaignOffset = Math.max(0, options.campaignOffset ?? 0);
   const eventPageSize = Math.min(40, Math.max(1, options.eventPageSize ?? 12));
-  const eventQueryOffset = filters.sortBy === "for_you" ? 0 : eventOffset;
-  const eventQuerySize = filters.sortBy === "for_you" ? (filters.userCoordinates ? 100 : Math.min(100, eventOffset + eventPageSize)) : eventPageSize;
+  const clientRankedFeed = filters.sortBy === "for_you" || (filters.sortBy === "nearest" && Boolean(filters.userCoordinates));
+  const eventQueryOffset = clientRankedFeed ? 0 : eventOffset;
+  const eventQuerySize = clientRankedFeed ? Math.min(100, eventOffset + eventPageSize) : eventPageSize;
   const campaignPageSize = Math.min(30, Math.max(1, options.campaignPageSize ?? 8));
   const campaignQueryOffset = filters.userCoordinates ? 0 : campaignOffset;
   const campaignQuerySize = filters.userCoordinates ? Math.min(100, campaignOffset + campaignPageSize) : campaignPageSize;
@@ -276,7 +277,7 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
     .map(toEvent);
   const eventCandidates = [...new Map([...rawEvents.map(toEvent), ...mapExtra(nearbyResult.data)].map((event) => [event.id, event])).values()];
   const rankedEvents = rankEvents(eventCandidates.filter((event) => matchesEvent(event, filters, search, range, boundingBox)).map(withViewerStatus), filters, categoryFrequency);
-  const events = filters.sortBy === "for_you"
+  const events = clientRankedFeed
     ? rankedEvents.slice(eventOffset, eventOffset + eventPageSize)
     : rankedEvents;
   const weekendEvents = rankEvents(mapExtra(weekendResult.data).map(withViewerStatus), filters);
@@ -329,5 +330,11 @@ export async function getDiscoverData(supabase: SupabaseClient<Database>, filter
   });
 
   const rankedCampaigns = filters.userCoordinates ? campaigns.slice(campaignOffset, campaignOffset + campaignPageSize) : campaigns;
-  return { events, campaigns: rankedCampaigns, weekendEvents, popularEvents, nearbyEvents, recommendedEvents, pastAttendanceEvents, recentlyEndedEvents, recentlyAddedEvents, categories, eventsHasMore: eventOffset + eventPageSize < (eventResult.count ?? 0), campaignsHasMore: campaignOffset + campaignPageSize < (campaignResult.count ?? 0) };
+  const eventsHasMore = clientRankedFeed
+    ? rankedEvents.length > eventOffset + eventPageSize
+    : eventOffset + eventPageSize < (eventResult.count ?? 0);
+  const campaignsHasMore = filters.userCoordinates
+    ? campaigns.length > campaignOffset + campaignPageSize
+    : campaignOffset + campaignPageSize < (campaignResult.count ?? 0);
+  return { events, campaigns: rankedCampaigns, weekendEvents, popularEvents, nearbyEvents, recommendedEvents, pastAttendanceEvents, recentlyEndedEvents, recentlyAddedEvents, categories, eventsHasMore, campaignsHasMore };
 }
