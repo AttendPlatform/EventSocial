@@ -69,6 +69,7 @@ export function EventCard({
     return tints[Math.abs(hash) % tints.length];
   })();
   const warmEventPage = () => router.prefetch(`/events/${event.id}`);
+  const resolvedInitialSaved = initialSaved || ("isSaved" in event && event.isSaved === true);
 
   const formattedDate = event.start_at
     ? (() => {
@@ -136,11 +137,11 @@ export function EventCard({
           </h3>
         </Link>
 
-        <div className="-mr-1 -mt-0.5 shrink-0">
+        <div className="mr-1 -mt-0.5 shrink-0">
           <SaveButton
             targetId={event.id}
             targetType="event"
-            initialSaved={initialSaved}
+            initialSaved={resolvedInitialSaved}
             refreshOnToggle={refreshOnToggle}
           />
         </div>
