@@ -92,18 +92,20 @@ git checkout -b feat/hardik-v2-w2-d2-orders-rpc
 ### Step 3: Review Specifications & Shared Types
 Before writing code, check your daily objectives in [docs/v2_implementation_plan.md](docs/v2_implementation_plan.md) and review shared data contracts in `src/types/`.
 
-### Step 4: Implement with Atomic Commits
-Break your work into multiple logical, atomic commits as you progress. Follow the Conventional Commits format:
+### Step 4: Implement with Small, Frequent Atomic Commits
+Split each day's work into multiple small, focused commits rather than batching unrelated changes together. Keep the change count low per commit and total commit count high enough that each diff reads cleanly in review. Follow the Conventional Commits format:
 - `feat(scope): concise description` for new features
 - `fix(scope): concise description` for bug fixes
 - `refactor(scope): concise description` for structural refactoring
 - `test(scope): concise description` for test additions
+- `docs(scope): concise description` for documentation updates
+- `chore(scope): concise description` for maintenance or config updates
 
 Example commits:
 ```bash
-git commit -m "feat(ui): build AvatarStack component with privacy masking"
-git commit -m "feat(ui): add SaveButton optimistic bookmark toggle"
-git commit -m "test(ui): add visual test coverage for social proof stack"
+git commit -m "feat(tickets): add ticket types table migration"
+git commit -m "feat(tickets): add RLS policies for ticket types"
+git commit -m "test(payments): add fee calculator rounding fixtures"
 ```
 
 ### Step 5: Run Mandatory Verification Checks
@@ -120,8 +122,9 @@ npx tsc --noEmit
 npm run build
 ```
 
-#### Code Style Constraint
-- **Zero em dashes (Unicode U+2014)**: Do not use the em dash character anywhere in code, JSX, comments, or documentation. Use standard hyphens (`-`), colons (`:`), or dots (`·`).
+#### Code Style Constraints
+- **Zero em dashes (Unicode U+2014)**: Do not use the em dash character anywhere in code, JSX, comments, PR descriptions, or documentation. Use standard hyphens (`-`), colons (`:`), or commas.
+- **No unnecessary comments**: Write self-explanatory code and docs. Only add comments when explaining a non-obvious constraint, security invariant, or workaround.
 
 ### Step 6: Push & Open a Pull Request
 Push your daily branch to GitHub:
