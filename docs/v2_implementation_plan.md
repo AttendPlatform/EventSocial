@@ -93,15 +93,17 @@ The original brief was reviewed against the repository and against payment, conc
 
 ### Open decisions
 
-| ID | Decision needed | Default used in this plan | Owner |
-| :-- | :-- | :-- | :-- |
-| D1 | Paystack confirmation of subaccount split, fee bearer mapping, settlement window, refund mechanics and USD support | Blocks Phase B go-live, not development | Product owner |
-| D2 | Whether the platform fee is waived on tickets priced at zero inside a paid event | Zero price tickets are free tickets, no fee, no payment | Product owner |
-| D3 | Platform fee on refund | Refunded proportionally | Product owner |
-| D4 | VAT treatment of the platform fee | `tax_minor` column exists, value 0 | Finance |
-| D5 | Who funds a refund when the organizer has already been settled and has insufficient balance | Refund stays `pending_funds`, organizer is notified, EventSocial does not fund it | Product owner |
-| D6 | Email provider for confirmations | In-app and push first, email behind a configured provider | Tech lead |
-| D7 | Reservation hold time | 15 minutes | Product owner |
+Tracked in [docs/v2_paystack_inquiry_d1.md](v2_paystack_inquiry_d1.md).
+
+| ID | Decision needed | Default used in this plan | Owner | Status |
+| :-- | :-- | :-- | :-- | :-- |
+| D1 | Paystack confirmation of subaccount split, fee bearer mapping, settlement window, refund mechanics and USD support | Blocks Phase B go-live, not development | Product owner (facilitated by Sanaullah) | In progress (checklist ready) |
+| D2 | Whether the platform fee is waived on tickets priced at zero inside a paid event | Zero price tickets are free tickets, no fee, no payment | Product owner | Open (default active) |
+| D3 | Platform fee on refund | Refunded proportionally | Product owner | Open (default active) |
+| D4 | VAT treatment of the platform fee | `tax_minor` column exists, value 0 | Finance | Open (default active) |
+| D5 | Who funds a refund when the organizer has already been settled and has insufficient balance | Refund stays `pending_funds`, organizer is notified, EventSocial does not fund it | Product owner | Open (default active) |
+| D6 | Email provider for confirmations | In-app and push first, email behind a configured provider | Sanaullah (Tech Lead) | Open (default active) |
+| D7 | Reservation hold time | 15 minutes | Product owner | Open (default active) |
 
 ## 4. Participation Models
 
