@@ -110,6 +110,7 @@ export function DiscoverFilterBar({ filters, onFiltersChange, categories, isPend
           </select>
         </label>
       </div>
+      </div>
       {locationOpen && (
         <div className="fixed inset-0 z-[100] flex items-end justify-center bg-neutral-950/45 p-0 backdrop-blur-[2px] sm:items-center sm:p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) setLocationOpen(false); }}>
           <section role="dialog" aria-modal="true" aria-labelledby="discover-location-title" className="max-h-[88vh] w-full max-w-lg overflow-hidden rounded-t-3xl bg-white shadow-2xl dark:bg-neutral-900 sm:rounded-3xl">
