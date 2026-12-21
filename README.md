@@ -314,12 +314,14 @@ npm run build
 
 ## Contributing and Daily Development Workflow
 
-Development follows a focused solo engineering cadence of **4 hours per day, 4 days per week** (16 hours per week) across weekly parent branches.
+Active V2 development runs on a 3-person team (**Sanaullah** as Tech Lead, **Hardik** on Backend/Payments/Reliability, and **Favour** on Full-Stack UI/Operations) working **4 hours per day, 4 days per week** (16 hours/week per person, 48 team hours/week) across 6 weeks.
 
 Detailed workflows, branch naming conventions, quality requirements, and daily operating procedures are documented in:
-- [CONTRIBUTING.md](CONTRIBUTING.md): Daily development protocol, branching strategy, and PR instructions
-- [docs/smart_notification_implementation_plan.md](docs/smart_notification_implementation_plan.md): Smart notification and engagement implementation plan (Weeks 1-3 completed at 4 hours/day, 4 days/week)
-- [docs/v1_implementation_plan.md](docs/v1_implementation_plan.md): Complete phase-by-phase architectural roadmap and day-by-day objectives
+- [CONTRIBUTING.md](CONTRIBUTING.md): Team roles, daily PR protocol, branching hierarchy, and commit standards
+- [docs/v2_implementation_plan.md](docs/v2_implementation_plan.md): Active V2 6-week, 4-days/week plan for Sanaullah, Hardik, and Favour
+- [docs/database_schema_and_migration_plan.md](docs/database_schema_and_migration_plan.md): Database schema recovery and migration rollout plan
+- [docs/smart_notification_implementation_plan.md](docs/smart_notification_implementation_plan.md): Completed smart notification and engagement implementation plan
+- [docs/v1_implementation_plan.md](docs/v1_implementation_plan.md): Completed V1 phase-by-phase architectural roadmap
 - [.github/pull_request_template.md](.github/pull_request_template.md): Standard Pull Request description template
 
 ### Daily Workflow Summary
