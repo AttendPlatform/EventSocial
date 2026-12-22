@@ -155,7 +155,8 @@ GRANT EXECUTE ON FUNCTION public.has_event_permission(uuid, text) TO authenticat
 4. **No caller-supplied `p_user_id`**: Never add a `p_user_id` parameter to `public.has_event_permission`, because any authenticated user could probe another user's permissions across events. If server-only background tasks need actor checks under `service_role`, define a separate function `public.internal_has_event_permission(p_user_id uuid, p_event_id uuid, p_permission text)` with `REVOKE ALL ... FROM PUBLIC, anon, authenticated; GRANT EXECUTE ... TO service_role;`.
 5. **`TO authenticated` required on RLS policies**: Because execute is revoked from `anon`, every RLS policy calling `public.has_event_permission(...)` must specify `TO authenticated`. Omitting `TO authenticated` causes `permission denied for function has_event_permission` on anonymous queries.
 6. **Recursion safety**: `SECURITY DEFINER` with `SET search_path = public` prevents RLS recursion when policies on `event_organizers` call `public.has_event_permission`.
-7. **Index plan**: All lookups hit existing unique/primary keys (`events_pkey`, `event_organizers_event_user_unique`, `role_permissions_pkey`, `idx_role_permissions_permission`).
+7. **Status agnostic event check**: `has_event_permission` verifies the event exists without filtering on `events.status`, so authorized owners and staff can still manage draft setup, post-cancellation refunds, and exports.
+8. **Index plan**: All lookups hit existing unique/primary keys (`events_pkey`, `event_organizers_event_user_unique`, `role_permissions_pkey`, `idx_role_permissions_permission`).
 
 ## 4. Policy Integration Mapping (Day 3 Handoff)
 
