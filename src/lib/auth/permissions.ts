@@ -231,16 +231,23 @@ export interface RoleAccessDiffInput {
 export function buildRoleAccessDiffReport(
   input: RoleAccessDiffInput
 ): RoleAccessDiffReport {
+  for (const key of Object.keys(input.roleCounts)) {
+    if (!isEventOrganizerRole(key)) {
+      throw new RangeError(`Unknown organizer role in roleCounts: "${key}"`);
+    }
+  }
+
   const roles: RoleAccessDiffRow[] = [];
   let totalOrganizerRows = 0;
   let totalShrunkRows = 0;
 
   for (const role of EVENT_ORGANIZER_ROLES) {
     const rawCount = input.roleCounts[role] ?? 0;
-    if (!Number.isInteger(rawCount) || rawCount < 0) {
+    if (!Number.isSafeInteger(rawCount) || rawCount < 0) {
       throw new RangeError(`Invalid organizer row count for role "${role}": ${rawCount}`);
     }
 
+    const v2PermissionSet = ROLE_PERMISSION_MAP.get(role);
     const v2Permissions: EventPermission[] = [];
     const shrunkPermissions: EventPermission[] = [];
     const expandedPermissions: EventPermission[] = [];
@@ -252,7 +259,7 @@ export function buildRoleAccessDiffReport(
 
     for (const def of EVENT_PERMISSION_DEFINITIONS) {
       const v1Allowed = existedInV1 && def.existedInV1UniformDashboard;
-      const v2Allowed = (def.roles as readonly EventOrganizerRole[]).includes(role);
+      const v2Allowed = v2PermissionSet?.has(def.permission) ?? false;
       if (v2Allowed) {
         v2Permissions.push(def.permission);
       }
