@@ -54,7 +54,8 @@
     "verify:sn-w2-d5": "node --experimental-strip-types scripts/smart-notifications/week2/verify-sn-w2-d5.ts",
     "verify:sn-w2-d6": "node --experimental-strip-types scripts/smart-notifications/week2/verify-sn-w2-d6.ts",
     "verify:sn-w3-d9": "node --experimental-strip-types scripts/smart-notifications/week3/verify-sn-w3-d9.ts",
-    "verify:sn-m2": "node --experimental-strip-types scripts/smart-notifications/week3/verify-sn-milestone2.ts"
+    "verify:sn-m2": "node --experimental-strip-types scripts/smart-notifications/week3/verify-sn-milestone2.ts",
+    "verify:v2-w1-d2": "node --experimental-strip-types scripts/v2-phase0/verify-w1-d2-permissions.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",

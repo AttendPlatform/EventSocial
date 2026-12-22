@@ -6,5 +6,6 @@ export * from "./campaigns";
 export * from "./discover";
 export * from "./dashboard";
 export * from "./notifications";
+export * from "./permissions";
 export * from "./promotions";
 export * from "./social";

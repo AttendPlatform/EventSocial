@@ -105,6 +105,7 @@ EventSocial/
 │   ├── v1_implementation_plan.md # Completed V1 architectural roadmap
 │   ├── v2_implementation_plan.md # Active V2 payments, ticketing, and ops roadmap
 │   ├── v2_paystack_inquiry_d1.md # Paystack D1 confirmation checklist and D1-D7 tracker
+│   ├── v2_permission_contract.md # V2 role_permissions and has_event_permission contract
 │   └── v2_phase0_audit.md  # V2 Phase 0 pre-phase audit note
 ├── public/                 # Static assets and PWA service worker
 │   ├── icons/              # Brand logo, apple-touch-icon, and maskable PWA icons
@@ -320,8 +321,9 @@ Active V2 development runs on a 3-person team (**Sanaullah** as Tech Lead, **Har
 
 Detailed workflows, branch naming conventions, quality requirements, and daily operating procedures are documented in:
 - [CONTRIBUTING.md](CONTRIBUTING.md): Team roles, daily PR protocol, branching hierarchy, and commit standards
-- [docs/v2_implementation_plan.md](docs/v2_implementation_plan.md): Active V2 6-week, 4-days/week plan for Sanaullah, Hardik, and Favour (Week 1 active on `feat/v2-w1-stability-audit`, Sanaullah Day 1 deliverables done)
+- [docs/v2_implementation_plan.md](docs/v2_implementation_plan.md): Active V2 6-week, 4-days/week plan for Sanaullah, Hardik, and Favour (Week 1 active on `feat/v2-w1-stability-audit`, Sanaullah Day 1 and Day 2 contract deliverables done)
 - [docs/v2_phase0_audit.md](docs/v2_phase0_audit.md): V2 Phase 0 pre-phase audit note and confirmed security/env findings
+- [docs/v2_permission_contract.md](docs/v2_permission_contract.md): V2 `role_permissions` seed mapping, `has_event_permission` contract, and migration diff report format
 - [docs/v2_paystack_inquiry_d1.md](docs/v2_paystack_inquiry_d1.md): Paystack D1 confirmation checklist and D1-D7 open decisions register
 - [docs/database_schema_and_migration_plan.md](docs/database_schema_and_migration_plan.md): Database schema recovery and migration rollout plan
 - [docs/smart_notification_implementation_plan.md](docs/smart_notification_implementation_plan.md): Completed smart notification and engagement implementation plan
