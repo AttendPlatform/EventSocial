@@ -250,6 +250,32 @@ async function runVerification() {
   }
   check("buildRoleAccessDiffReport rejects non-integer row counts", threwOnFloat);
 
+  let threwOnUnsafeInt = false;
+  try {
+    buildRoleAccessDiffReport({
+      environment: "test",
+      snapshotAt: "2026-12-22T00:00:00Z",
+      migrationVersion: "0",
+      roleCounts: { owner: Number.MAX_SAFE_INTEGER + 1 },
+    });
+  } catch (err) {
+    threwOnUnsafeInt = err instanceof RangeError;
+  }
+  check("buildRoleAccessDiffReport rejects unsafe integer row counts", threwOnUnsafeInt);
+
+  let threwOnUnknownRole = false;
+  try {
+    buildRoleAccessDiffReport({
+      environment: "test",
+      snapshotAt: "2026-12-22T00:00:00Z",
+      migrationVersion: "0",
+      roleCounts: { legacy_admin: 1 } as unknown as Partial<Record<EventOrganizerRole, number>>,
+    });
+  } catch (err) {
+    threwOnUnknownRole = err instanceof RangeError;
+  }
+  check("buildRoleAccessDiffReport rejects unknown role keys", threwOnUnknownRole);
+
   const markdown = formatRoleAccessDiffMarkdown(report);
   check(
     "Formatted diff markdown includes metadata and all 5 roles",
@@ -279,7 +305,16 @@ async function runVerification() {
       contractDoc.includes("unmapped_organizer_rows")
   );
 
-  const filesToCheckForEmDash = [typesPath, helperPath, contractDocPath, planDocPath];
+  const filesToCheckForEmDash = [
+    typesPath,
+    typesIndexPath,
+    helperPath,
+    contractDocPath,
+    planDocPath,
+    resolve(cwd, "CONTRIBUTING.md"),
+    resolve(cwd, "README.md"),
+    resolve(cwd, "scripts/v2-phase0/verify-w1-d2-permissions.ts"),
+  ];
   const emDashViolations = filesToCheckForEmDash.filter((filePath) =>
     readFileSync(filePath, "utf8").includes("\u2014")
   );
