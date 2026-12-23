@@ -186,7 +186,9 @@ When clarifying API contracts or database schemas during a 4-hour session:
 2. Refer to [docs/v2_phase0_audit.md](docs/v2_phase0_audit.md) for the Phase 0 pre-phase audit note and confirmed security/env findings.
 3. Refer to [docs/v2_paystack_inquiry_d1.md](docs/v2_paystack_inquiry_d1.md) for the Paystack D1 confirmation checklist and D1-D7 decision register.
 4. Refer to [docs/v2_permission_contract.md](docs/v2_permission_contract.md) for the `has_event_permission` contract, `role_permissions` seed mapping, and migration diff report format.
-5. Refer to [docs/database_schema_and_migration_plan.md](docs/database_schema_and_migration_plan.md) for recovered schema history and migration rollout details.
-6. Refer to [docs/smart_notification_implementation_plan.md](docs/smart_notification_implementation_plan.md) for the completed Smart Notification engine architecture.
-7. Refer to [docs/v1_implementation_plan.md](docs/v1_implementation_plan.md) for the completed V1 architectural baseline.
-8. Check the relevant migration in `supabase/migrations/` for exact table, RPC, and RLS definitions.
+5. Refer to [docs/v2_fee_rounding_spec.md](docs/v2_fee_rounding_spec.md) for exact integer/`bigint` fee formulas, rounding rules, and reconciliation tolerances.
+6. Refer to [docs/v2_rate_limits_contract.md](docs/v2_rate_limits_contract.md) for the Postgres `rate_limits` schema, `consume_rate_limit` RPC, and key namespacing rules.
+7. Refer to [docs/database_schema_and_migration_plan.md](docs/database_schema_and_migration_plan.md) for recovered schema history and migration rollout details.
+8. Refer to [docs/smart_notification_implementation_plan.md](docs/smart_notification_implementation_plan.md) for the completed Smart Notification engine architecture.
+9. Refer to [docs/v1_implementation_plan.md](docs/v1_implementation_plan.md) for the completed V1 architectural baseline.
+10. Check the relevant migration in `supabase/migrations/` for exact table, RPC, and RLS definitions.
