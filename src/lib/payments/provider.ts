@@ -130,7 +130,7 @@ export class PaymentProviderError extends Error {
     message: string,
     options?: { statusCode?: number | null; retryable?: boolean; cause?: unknown }
   ) {
-    super(message, options?.cause ? { cause: options.cause } : undefined);
+    super(message, options?.cause !== undefined ? { cause: options.cause } : undefined);
     this.name = "PaymentProviderError";
     this.provider = provider;
     this.code = code;
