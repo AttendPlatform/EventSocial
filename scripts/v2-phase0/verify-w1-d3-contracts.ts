@@ -15,6 +15,12 @@ interface FeeScheduleFixture {
   capMinor: bigint | null;
 }
 
+const ZERO = BigInt(0);
+const ONE = BigInt(1);
+const TWO = BigInt(2);
+const BPS_BASE = BigInt(10000);
+const DEFAULT_PLATFORM_BPS = BigInt(200);
+
 const results: CheckResult[] = [];
 
 function check(name: string, condition: boolean, details?: string) {
@@ -24,16 +30,16 @@ function check(name: string, condition: boolean, details?: string) {
 }
 
 function roundHalfUp(numerator: bigint, denominator: bigint): bigint {
-  return (2n * numerator + denominator) / (2n * denominator);
+  return (TWO * numerator + denominator) / (TWO * denominator);
 }
 
 function ceilDiv(numerator: bigint, denominator: bigint): bigint {
-  return (numerator + denominator - 1n) / denominator;
+  return (numerator + denominator - ONE) / denominator;
 }
 
 function processingFee(total: bigint, schedule: FeeScheduleFixture): bigint {
-  const pct = roundHalfUp(total * schedule.rateBps, 10000n);
-  const flat = total >= schedule.waiverThresholdMinor ? schedule.flatMinor : 0n;
+  const pct = roundHalfUp(total * schedule.rateBps, BPS_BASE);
+  const flat = total >= schedule.waiverThresholdMinor ? schedule.flatMinor : ZERO;
   const raw = pct + flat;
   if (schedule.capMinor !== null && raw > schedule.capMinor) {
     return schedule.capMinor;
@@ -45,9 +51,9 @@ function computeBreakdown(
   subtotal: bigint,
   bearer: "organizer" | "attendee",
   schedule: FeeScheduleFixture,
-  platformBps = 200n
+  platformBps = DEFAULT_PLATFORM_BPS
 ) {
-  const platformFee = roundHalfUp(subtotal * platformBps, 10000n);
+  const platformFee = roundHalfUp(subtotal * platformBps, BPS_BASE);
   if (bearer === "organizer") {
     const fee = processingFee(subtotal, schedule);
     const proceeds = subtotal - platformFee - fee;
@@ -56,12 +62,12 @@ function computeBreakdown(
       platformFee,
       processingFee: fee,
       proceeds,
-      rejected: proceeds <= 0n,
+      rejected: proceeds <= ZERO,
     };
   }
 
   const candidates: bigint[] = [];
-  const tNoFlat = ceilDiv(subtotal * 10000n, 10000n - schedule.rateBps);
+  const tNoFlat = ceilDiv(subtotal * BPS_BASE, BPS_BASE - schedule.rateBps);
   if (
     tNoFlat < schedule.waiverThresholdMinor &&
     tNoFlat - processingFee(tNoFlat, schedule) >= subtotal
@@ -69,7 +75,7 @@ function computeBreakdown(
     candidates.push(tNoFlat);
   }
 
-  const tFlat = ceilDiv((subtotal + schedule.flatMinor) * 10000n, 10000n - schedule.rateBps);
+  const tFlat = ceilDiv((subtotal + schedule.flatMinor) * BPS_BASE, BPS_BASE - schedule.rateBps);
   if (tFlat - processingFee(tFlat, schedule) >= subtotal) {
     candidates.push(tFlat);
   }
@@ -80,10 +86,10 @@ function computeBreakdown(
 
   let total = candidates.reduce((min, val) => (val < min ? val : min));
   while (total - processingFee(total, schedule) < subtotal) {
-    total += 1n;
+    total += ONE;
   }
-  while (total > subtotal && total - 1n - processingFee(total - 1n, schedule) >= subtotal) {
-    total -= 1n;
+  while (total > subtotal && total - ONE - processingFee(total - ONE, schedule) >= subtotal) {
+    total -= ONE;
   }
 
   const fee = processingFee(total, schedule);
@@ -93,7 +99,7 @@ function computeBreakdown(
     platformFee,
     processingFee: fee,
     proceeds,
-    rejected: proceeds <= 0n,
+    rejected: proceeds <= ZERO,
   };
 }
 
@@ -154,34 +160,34 @@ async function runVerification() {
   );
   const overrideErr = new PaymentProviderError("paystack", "timeout", "Timed out", {
     retryable: false,
-    cause: new Error("socket hang up"),
+    cause: 0,
   });
 
   check(
-    "PaymentProviderError defaults retryable correctly by code",
+    "PaymentProviderError defaults retryable and preserves falsy cause",
     retryableErr.retryable === true &&
       retryableErr.statusCode === 429 &&
       nonRetryableErr.retryable === false &&
       nonRetryableErr.statusCode === null &&
       overrideErr.retryable === false &&
-      overrideErr.cause instanceof Error
+      overrideErr.cause === 0
   );
 
   check(
     "roundHalfUp handles both even and odd denominators accurately",
-    roundHalfUp(1n, 2n) === 1n &&
-      roundHalfUp(2n, 4n) === 1n &&
-      roundHalfUp(3n, 2n) === 2n &&
-      roundHalfUp(5n, 3n) === 2n &&
-      roundHalfUp(4n, 3n) === 1n &&
-      roundHalfUp(10025n * 200n, 10000n) === 201n
+    roundHalfUp(ONE, TWO) === ONE &&
+      roundHalfUp(TWO, BigInt(4)) === ONE &&
+      roundHalfUp(BigInt(3), TWO) === TWO &&
+      roundHalfUp(BigInt(5), BigInt(3)) === TWO &&
+      roundHalfUp(BigInt(4), BigInt(3)) === ONE &&
+      roundHalfUp(BigInt(10025) * DEFAULT_PLATFORM_BPS, BPS_BASE) === BigInt(201)
   );
 
   const ngnSchedule: FeeScheduleFixture = {
-    rateBps: 150n,
-    flatMinor: 10000n,
-    waiverThresholdMinor: 250000n,
-    capMinor: 200000n,
+    rateBps: BigInt(150),
+    flatMinor: BigInt(10000),
+    waiverThresholdMinor: BigInt(250000),
+    capMinor: BigInt(200000),
   };
 
   const fixtures: Array<{
@@ -197,123 +203,123 @@ async function runVerification() {
   }> = [
     {
       name: "NGN below waiver (organizer)",
-      subtotal: 100000n,
+      subtotal: BigInt(100000),
       bearer: "organizer",
       schedule: ngnSchedule,
-      expectedP: 2000n,
-      expectedF: 1500n,
-      expectedT: 100000n,
-      expectedProceeds: 96500n,
+      expectedP: BigInt(2000),
+      expectedF: BigInt(1500),
+      expectedT: BigInt(100000),
+      expectedProceeds: BigInt(96500),
       expectedRejected: false,
     },
     {
       name: "NGN below waiver (attendee)",
-      subtotal: 100000n,
+      subtotal: BigInt(100000),
       bearer: "attendee",
       schedule: ngnSchedule,
-      expectedP: 2000n,
-      expectedF: 1523n,
-      expectedT: 101523n,
-      expectedProceeds: 98000n,
+      expectedP: BigInt(2000),
+      expectedF: BigInt(1523),
+      expectedT: BigInt(101523),
+      expectedProceeds: BigInt(98000),
       expectedRejected: false,
     },
     {
       name: "NGN near waiver crossing (attendee)",
-      subtotal: 249000n,
+      subtotal: BigInt(249000),
       bearer: "attendee",
       schedule: ngnSchedule,
-      expectedP: 4980n,
-      expectedF: 13944n,
-      expectedT: 262944n,
-      expectedProceeds: 244020n,
+      expectedP: BigInt(4980),
+      expectedF: BigInt(13944),
+      expectedT: BigInt(262944),
+      expectedProceeds: BigInt(244020),
       expectedRejected: false,
     },
     {
       name: "NGN at waiver (organizer)",
-      subtotal: 250000n,
+      subtotal: BigInt(250000),
       bearer: "organizer",
       schedule: ngnSchedule,
-      expectedP: 5000n,
-      expectedF: 13750n,
-      expectedT: 250000n,
-      expectedProceeds: 231250n,
+      expectedP: BigInt(5000),
+      expectedF: BigInt(13750),
+      expectedT: BigInt(250000),
+      expectedProceeds: BigInt(231250),
       expectedRejected: false,
     },
     {
       name: "NGN at waiver (attendee)",
-      subtotal: 250000n,
+      subtotal: BigInt(250000),
       bearer: "attendee",
       schedule: ngnSchedule,
-      expectedP: 5000n,
-      expectedF: 13959n,
-      expectedT: 263959n,
-      expectedProceeds: 245000n,
+      expectedP: BigInt(5000),
+      expectedF: BigInt(13959),
+      expectedT: BigInt(263959),
+      expectedProceeds: BigInt(245000),
       expectedRejected: false,
     },
     {
       name: "NGN standard (organizer)",
-      subtotal: 500000n,
+      subtotal: BigInt(500000),
       bearer: "organizer",
       schedule: ngnSchedule,
-      expectedP: 10000n,
-      expectedF: 17500n,
-      expectedT: 500000n,
-      expectedProceeds: 472500n,
+      expectedP: BigInt(10000),
+      expectedF: BigInt(17500),
+      expectedT: BigInt(500000),
+      expectedProceeds: BigInt(472500),
       expectedRejected: false,
     },
     {
       name: "NGN standard (attendee)",
-      subtotal: 500000n,
+      subtotal: BigInt(500000),
       bearer: "attendee",
       schedule: ngnSchedule,
-      expectedP: 10000n,
-      expectedF: 17766n,
-      expectedT: 517766n,
-      expectedProceeds: 490000n,
+      expectedP: BigInt(10000),
+      expectedF: BigInt(17766),
+      expectedT: BigInt(517766),
+      expectedProceeds: BigInt(490000),
       expectedRejected: false,
     },
     {
       name: "NGN capped (organizer)",
-      subtotal: 20000000n,
+      subtotal: BigInt(20000000),
       bearer: "organizer",
       schedule: ngnSchedule,
-      expectedP: 400000n,
-      expectedF: 200000n,
-      expectedT: 20000000n,
-      expectedProceeds: 19400000n,
+      expectedP: BigInt(400000),
+      expectedF: BigInt(200000),
+      expectedT: BigInt(20000000),
+      expectedProceeds: BigInt(19400000),
       expectedRejected: false,
     },
     {
       name: "NGN capped (attendee)",
-      subtotal: 20000000n,
+      subtotal: BigInt(20000000),
       bearer: "attendee",
       schedule: ngnSchedule,
-      expectedP: 400000n,
-      expectedF: 200000n,
-      expectedT: 20200000n,
-      expectedProceeds: 19600000n,
+      expectedP: BigInt(400000),
+      expectedF: BigInt(200000),
+      expectedT: BigInt(20200000),
+      expectedProceeds: BigInt(19600000),
       expectedRejected: false,
     },
     {
       name: "NGN half-up rounding (organizer)",
-      subtotal: 10025n,
+      subtotal: BigInt(10025),
       bearer: "organizer",
       schedule: ngnSchedule,
-      expectedP: 201n,
-      expectedF: 150n,
-      expectedT: 10025n,
-      expectedProceeds: 9674n,
+      expectedP: BigInt(201),
+      expectedF: BigInt(150),
+      expectedT: BigInt(10025),
+      expectedProceeds: BigInt(9674),
       expectedRejected: false,
     },
     {
       name: "NGN tiny non-positive guard (organizer)",
-      subtotal: 100n,
+      subtotal: BigInt(100),
       bearer: "organizer",
-      schedule: { ...ngnSchedule, waiverThresholdMinor: 0n },
-      expectedP: 2n,
-      expectedF: 10002n,
-      expectedT: 100n,
-      expectedProceeds: -9904n,
+      schedule: { ...ngnSchedule, waiverThresholdMinor: ZERO },
+      expectedP: TWO,
+      expectedF: BigInt(10002),
+      expectedT: BigInt(100),
+      expectedProceeds: BigInt(-9904),
       expectedRejected: true,
     },
   ];
@@ -331,30 +337,32 @@ async function runVerification() {
     if (fx.bearer === "attendee") {
       const minimal =
         out.total - out.processingFee >= fx.subtotal &&
-        out.total - 1n - processingFee(out.total - 1n, fx.schedule) < fx.subtotal;
+        out.total - ONE - processingFee(out.total - ONE, fx.schedule) < fx.subtotal;
       check(`Attendee minimality invariant: ${fx.name}`, minimal);
     }
   }
 
   const lowCapSchedule: FeeScheduleFixture = {
-    rateBps: 150n,
-    flatMinor: 10000n,
-    waiverThresholdMinor: 250000n,
-    capMinor: 500n,
+    rateBps: BigInt(150),
+    flatMinor: BigInt(10000),
+    waiverThresholdMinor: BigInt(250000),
+    capMinor: BigInt(500),
   };
-  const lowCapOut = computeBreakdown(100000n, "attendee", lowCapSchedule);
+  const lowCapOut = computeBreakdown(BigInt(100000), "attendee", lowCapSchedule);
   check(
     "Attendee solver finds cap-before-waiver minimum in O(1)",
-    lowCapOut.total === 100500n &&
-      lowCapOut.processingFee === 500n &&
-      lowCapOut.total - 1n - processingFee(lowCapOut.total - 1n, lowCapSchedule) < 100000n
+    lowCapOut.total === BigInt(100500) &&
+      lowCapOut.processingFee === BigInt(500) &&
+      lowCapOut.total - ONE - processingFee(lowCapOut.total - ONE, lowCapSchedule) <
+        BigInt(100000)
   );
 
   const feeSpecDoc = readFileSync(feeSpecPath, "utf8");
   check(
-    "Fee spec documents exact half-up formula, D1 caveat, and reconciliation tolerance",
+    "Fee spec documents exact half-up formula, D1 caveat, ES2017 note, and tolerance",
     feeSpecDoc.includes("(2n * n + d) / (2n * d)") &&
       feeSpecDoc.includes("illustrative NGN test fixtures only") &&
+      feeSpecDoc.includes("ES2017") &&
       feeSpecDoc.includes("abs(reportedFeeMinor - processingFeeMinor) > 1n")
   );
 
