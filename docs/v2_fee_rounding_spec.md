@@ -8,6 +8,8 @@
 
 This specification defines exact integer/`bigint` arithmetic, rounding policy, boundary guards, reconciliation rules, and test fixtures for EventSocial V2 fee calculation. All monetary amounts are stored and computed in minor units (kobo for `NGN`, cents for `USD`). Floating-point math is prohibited in both TypeScript and SQL.
 
+> TypeScript note: `tsconfig.json` currently targets `ES2017`, which rejects BigInt literals (such as `0n` or `10000n`). Use `BigInt(...)` constructors in `src/lib/payments/fees.ts` and verification scripts unless the compiler target is raised to `ES2020` or newer.
+
 ## 1. Inputs and Schedule Validation
 
 | Symbol | Type | Meaning | Constraint |
