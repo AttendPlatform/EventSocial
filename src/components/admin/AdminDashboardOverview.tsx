@@ -28,6 +28,7 @@ const DATE_FORMATTER = new Intl.DateTimeFormat("en-NG", {
   month: "short",
   day: "numeric",
   year: "numeric",
+  timeZone: "Africa/Lagos",
 });
 const DATE_TIME_FORMATTER = new Intl.DateTimeFormat("en-NG", {
   month: "short",
@@ -35,6 +36,7 @@ const DATE_TIME_FORMATTER = new Intl.DateTimeFormat("en-NG", {
   year: "numeric",
   hour: "numeric",
   minute: "2-digit",
+  timeZone: "Africa/Lagos",
 });
 
 const STATUS_META: Record<
@@ -80,7 +82,8 @@ const STATUS_META: Record<
   archived: {
     label: "Archived",
     dotClass: "bg-neutral-400",
-    badgeClass: "border-neutral-200 bg-neutral-100 text-neutral-600",
+    badgeClass:
+      "border-neutral-200 bg-neutral-100 text-neutral-600 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300",
   },
 };
 
@@ -316,11 +319,7 @@ export function AdminDashboardOverview({ data }: AdminDashboardOverviewProps) {
                     );
                   })}
                 </div>
-                <figcaption className="sr-only">
-                  {eventCreationTrend
-                    .map((item) => `${item.fullLabel}: ${item.count}`)
-                    .join(", ")}
-                </figcaption>
+                <figcaption className="sr-only">{chartSummary}</figcaption>
               </figure>
             )}
           </div>
