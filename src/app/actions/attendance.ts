@@ -123,6 +123,10 @@ export async function submitRegistrationAction(params: {
 }): Promise<{ success?: boolean; requiresLogin?: boolean; error?: string }> {
   const { eventId, name, participationType = "registrant", registrationData = {}, pathname } = params;
 
+  if (participationType !== "registrant") {
+    return { error: "Invalid registration type." };
+  }
+
   if (!eventId?.trim()) {
     return { error: "Invalid event." };
   }
