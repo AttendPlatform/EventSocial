@@ -9,7 +9,6 @@ import {
 } from "@/services/attendance.service";
 import { dispatchRegistrationReceiptNotification } from "@/services/notifications.service";
 import { recordFeaturedMetricForEventIfActive } from "@/services/promotions.service";
-import type { EventParticipationType } from "@/types/attendance";
 
 function extractErrorMessage(error: unknown, fallback: string): string {
   if (error instanceof Error && error.message) {
@@ -117,7 +116,7 @@ export async function toggleAttendanceAction(
 export async function submitRegistrationAction(params: {
   eventId: string;
   name?: string;
-  participationType?: EventParticipationType;
+  participationType?: "registrant";
   registrationData?: Record<string, unknown>;
   pathname?: string;
 }): Promise<{ success?: boolean; requiresLogin?: boolean; error?: string }> {
