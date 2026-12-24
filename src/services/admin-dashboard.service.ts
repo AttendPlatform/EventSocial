@@ -36,6 +36,16 @@ const TREND_MONTH_COUNT = 6;
 const RECENT_EVENTS_LIMIT = 6;
 const DASHBOARD_LOAD_ERROR = "Unable to load admin dashboard data.";
 
+const TREND_MONTH_LABEL_FORMATTER = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  timeZone: "UTC",
+});
+const TREND_MONTH_FULL_FORMATTER = new Intl.DateTimeFormat("en-US", {
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
 interface CountResult {
   count: number | null;
   error: { message: string } | null;
@@ -61,8 +71,12 @@ function readCount(result: CountResult, label: string): number {
     console.error(`[admin-dashboard] Failed to count ${label}: ${result.error.message}`);
     throw new Error(DASHBOARD_LOAD_ERROR);
   }
+  if (result.count === null) {
+    console.error(`[admin-dashboard] Missing count value for ${label}`);
+    throw new Error(DASHBOARD_LOAD_ERROR);
+  }
 
-  return result.count ?? 0;
+  return result.count;
 }
 
 function buildTrendWindows(referenceDate: Date): TrendWindow[] {
@@ -77,15 +91,8 @@ function buildTrendWindows(referenceDate: Date): TrendWindow[] {
 
     windows.push({
       key,
-      label: new Intl.DateTimeFormat("en-US", {
-        month: "short",
-        timeZone: "UTC",
-      }).format(start),
-      fullLabel: new Intl.DateTimeFormat("en-US", {
-        month: "long",
-        year: "numeric",
-        timeZone: "UTC",
-      }).format(start),
+      label: TREND_MONTH_LABEL_FORMATTER.format(start),
+      fullLabel: TREND_MONTH_FULL_FORMATTER.format(start),
       count: 0,
       startIso: start.toISOString(),
       endIso: end.toISOString(),
