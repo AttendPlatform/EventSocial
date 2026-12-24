@@ -178,7 +178,7 @@ export async function rsvpEvent(params: {
   eventId: string;
   userId: string;
   name?: string;
-  participationType?: EventParticipationType;
+  participationType?: Extract<EventParticipationType, "attendee" | "registrant">;
   registrationData?: Record<string, unknown>;
 }): Promise<EventParticipantRow> {
   const supabase = await createClient();
