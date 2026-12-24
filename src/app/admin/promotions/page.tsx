@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { ShieldAlert, ShieldCheck } from "lucide-react";
+import { LayoutDashboard, ShieldAlert, ShieldCheck } from "lucide-react";
 import { PlatformAdminError, requirePlatformAdmin } from "@/lib/auth/admin";
 import {
   getAdminNotificationSettings,
@@ -70,9 +70,18 @@ export default async function AdminPromotionsPage() {
     <main className="min-h-screen bg-neutral-50/40 pb-20">
       <header className="border-b border-neutral-200 bg-white">
         <div className="mx-auto max-w-7xl px-5 py-8 sm:px-6">
-          <div className="inline-flex items-center gap-2 rounded-full border border-violet-200 bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-700">
-            <ShieldCheck className="h-3.5 w-3.5" />
-            Platform Admin Console
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex items-center gap-2 rounded-full border border-violet-200 bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-700">
+              <ShieldCheck className="h-3.5 w-3.5" />
+              Platform Admin Console
+            </div>
+            <Link
+              href="/admin"
+              className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-3 py-1 text-xs font-semibold text-neutral-600 transition hover:border-violet-200 hover:text-violet-700"
+            >
+              <LayoutDashboard className="h-3.5 w-3.5" />
+              Admin overview
+            </Link>
           </div>
           <h1 className="mt-3 font-serif text-3xl font-bold tracking-tight text-neutral-950">
             Promotions & Notification Controls
