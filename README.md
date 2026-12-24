@@ -103,11 +103,13 @@ EventSocial/
 │   ├── database_schema_and_migration_plan.md # Schema recovery and migration rollout plan
 │   ├── smart_notification_implementation_plan.md # Smart notification and engagement roadmap
 │   ├── v1_implementation_plan.md # Completed V1 architectural roadmap
+│   ├── v2_expiry_scheduler_decision.md # V2 pg_cron inventory expiry scheduler ADR
 │   ├── v2_fee_rounding_spec.md # V2 integer BigInt fee calculator rounding spec
 │   ├── v2_implementation_plan.md # Active V2 payments, ticketing, and ops roadmap
 │   ├── v2_paystack_inquiry_d1.md # Paystack D1 confirmation checklist and D1-D7 tracker
 │   ├── v2_permission_contract.md # V2 role_permissions and has_event_permission contract
 │   ├── v2_phase0_audit.md  # V2 Phase 0 pre-phase audit note
+│   ├── v2_phase0_exit_report.md # V2 Phase 0 exit report and Week 2 handoff
 │   └── v2_rate_limits_contract.md # V2 Postgres rate_limits and consume_rate_limit contract
 ├── public/                 # Static assets and PWA service worker
 │   ├── icons/              # Brand logo, apple-touch-icon, and maskable PWA icons
@@ -120,6 +122,7 @@ EventSocial/
 │   │   ├── week1/          # Week 1 Smart notification foundation, recovery, and milestone 1 suites
 │   │   ├── week2/          # Week 2 Promotions, banners, and admin verification suites
 │   │   └── week3/          # Week 3 Social discovery, privacy, and milestone 2 suites
+│   ├── v2-phase0/          # V2 Phase 0 contract and milestone 5 verification suites
 │   └── v1-phase/           # EventSocial V1 milestone and weekly verification suites
 │       ├── milestones/     # Core milestone suites (milestones 0 through 4)
 │       ├── week1/          # Week 1 Location abstraction and event creation suites
@@ -281,7 +284,8 @@ npm test
 
 | Command | Scope | Coverage |
 | :--- | :--- | :--- |
-| `npm test` | Complete Test Suite | Runs all active milestone verification suites (M0, M1, M2, M3, M4: 325 automated checks) |
+| `npm test` | Complete Test Suite | Runs all active milestone verification suites (M0, M1, M2, M3, M4, M5) |
+| `npm run verify:m5` | Milestone 5 (V2 Phase 0) | Phase 0 docs, permission matrix invariants, `PaymentProvider` contract, scheduler ADR, exit report, `NEXT_PUBLIC_` secret scan, and zero em dashes |
 | `npm run verify:sn-m2` | Smart Notifications Milestone 2 | Full Smart Notifications, Promotions & Social Discovery acceptance audit across all 11 verification areas |
 | `npm run verify:sn-w3-d9` | Smart Notifications Week 3 Days 9-10 | E.164 normalization, server-side HMAC-SHA256 contact matching, rate limiting, attendance privacy isolation, friend badges, and Escape accessibility |
 | `npm run verify:sn-w2-d6` | Smart Notifications Week 2 Days 6-8 | Featured events service/showcase, responsive promotional banners, decoupled banner analytics RPC, admin 4-tab console, trigger/template/broadcast controls, and zero em dashes |
@@ -323,11 +327,13 @@ Active V2 development runs on a 3-person team (**Sanaullah** as Tech Lead, **Har
 
 Detailed workflows, branch naming conventions, quality requirements, and daily operating procedures are documented in:
 - [CONTRIBUTING.md](CONTRIBUTING.md): Team roles, daily PR protocol, branching hierarchy, and commit standards
-- [docs/v2_implementation_plan.md](docs/v2_implementation_plan.md): Active V2 6-week, 4-days/week plan for Sanaullah, Hardik, and Favour (Week 1 active on `feat/v2-w1-stability-audit`, Sanaullah Day 1, Day 2, and Day 3 contract deliverables done)
+- [docs/v2_implementation_plan.md](docs/v2_implementation_plan.md): Active V2 6-week, 4-days/week plan for Sanaullah, Hardik, and Favour (Week 1 active on `feat/v2-w1-stability-audit`, Sanaullah Days 1 to 4 lead deliverables done; team PRs pending)
 - [docs/v2_phase0_audit.md](docs/v2_phase0_audit.md): V2 Phase 0 pre-phase audit note and confirmed security/env findings
+- [docs/v2_phase0_exit_report.md](docs/v2_phase0_exit_report.md): V2 Phase 0 exit report, open PR status, known drift, and Week 2 handoff
 - [docs/v2_permission_contract.md](docs/v2_permission_contract.md): V2 `role_permissions` seed mapping, `has_event_permission` contract, and migration diff report format
 - [docs/v2_fee_rounding_spec.md](docs/v2_fee_rounding_spec.md): V2 integer/`bigint` fee calculator rounding spec and worked NGN test fixtures
 - [docs/v2_rate_limits_contract.md](docs/v2_rate_limits_contract.md): V2 Postgres `rate_limits` schema, atomic `consume_rate_limit` RPC, and quota table
+- [docs/v2_expiry_scheduler_decision.md](docs/v2_expiry_scheduler_decision.md): V2 `pg_cron` inventory expiry scheduler decision and contract
 - [docs/v2_paystack_inquiry_d1.md](docs/v2_paystack_inquiry_d1.md): Paystack D1 confirmation checklist and D1-D7 open decisions register
 - [docs/database_schema_and_migration_plan.md](docs/database_schema_and_migration_plan.md): Database schema recovery and migration rollout plan
 - [docs/smart_notification_implementation_plan.md](docs/smart_notification_implementation_plan.md): Completed smart notification and engagement implementation plan
