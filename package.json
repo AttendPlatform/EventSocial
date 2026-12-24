@@ -8,7 +8,7 @@
     "build": "next build  --webpack",
     "start": "next start",
     "lint": "eslint",
-    "test": "npm run verify:m0 && npm run verify:m1 && npm run verify:m2 && npm run verify:m3 && npm run verify:m4",
+    "test": "npm run verify:m0 && npm run verify:m1 && npm run verify:m2 && npm run verify:m3 && npm run verify:m4 && npm run verify:m5",
     "verify": "npm test",
     "verify:m0": "node --experimental-strip-types scripts/v1-phase/milestones/verify-milestone0.ts",
     "verify:location": "node --experimental-strip-types scripts/v1-phase/week1/verify-location-layer.ts",
@@ -56,7 +56,8 @@
     "verify:sn-w3-d9": "node --experimental-strip-types scripts/smart-notifications/week3/verify-sn-w3-d9.ts",
     "verify:sn-m2": "node --experimental-strip-types scripts/smart-notifications/week3/verify-sn-milestone2.ts",
     "verify:v2-w1-d2": "node --experimental-strip-types scripts/v2-phase0/verify-w1-d2-permissions.ts",
-    "verify:v2-w1-d3": "node --experimental-strip-types scripts/v2-phase0/verify-w1-d3-contracts.ts"
+    "verify:v2-w1-d3": "node --experimental-strip-types scripts/v2-phase0/verify-w1-d3-contracts.ts",
+    "verify:m5": "node --experimental-strip-types scripts/v2-phase0/verify-milestone5.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
