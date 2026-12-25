@@ -178,10 +178,9 @@ export async function rsvpEvent(params: {
   eventId: string;
   userId: string;
   name?: string;
-  participationType?: EventParticipationType;
+  participationType?: Extract<EventParticipationType, "attendee" | "registrant">;
   registrationData?: Record<string, unknown>;
 }): Promise<EventParticipantRow> {
-  const supabase = await createClient();
   const {
     eventId,
     userId,
@@ -189,6 +188,12 @@ export async function rsvpEvent(params: {
     participationType = "attendee",
     registrationData = {},
   } = params;
+
+  if (participationType !== "attendee" && participationType !== "registrant") {
+    throw new Error("Invalid participation type.");
+  }
+
+  const supabase = await createClient();
 
   let resolvedName = typeof name === "string" ? name.trim() : "";
   if (!resolvedName) {
@@ -212,18 +217,35 @@ export async function rsvpEvent(params: {
   const existing = await getUserEventAttendance(eventId, userId);
   const wasAlreadyActive = Boolean(existing && existing.status !== "cancelled");
 
+  const isProtectedTicketState = (row: EventParticipantRow) =>
+    row.participation_type === "ticket_holder" ||
+    row.status === "ticketed" ||
+    row.status === "attended";
+
   let participant: EventParticipantRow;
 
   if (existing) {
+    if (isProtectedTicketState(existing)) {
+      throw new Error("Cannot overwrite an existing ticket or attended record.");
+    }
+
     const { data, error } = await supabase
       .from("event_participants")
       .update(payload)
       .eq("id", existing.id)
+      .neq("participation_type", "ticket_holder")
+      .neq("status", "ticketed")
+      .neq("status", "attended")
       .select("*")
-      .single();
+      .maybeSingle();
 
     if (error) {
       throw error;
+    }
+    if (!data) {
+      throw new Error(
+        "Attendance record could not be updated because it is missing or protected as a ticket."
+      );
     }
     participant = data;
   } else {
@@ -239,16 +261,32 @@ export async function rsvpEvent(params: {
 
     if (error) {
       if (error.code === "23505") {
+        const racedExisting = await getUserEventAttendance(eventId, userId);
+        if (!racedExisting) {
+          throw error;
+        }
+        if (isProtectedTicketState(racedExisting)) {
+          throw new Error("Cannot overwrite an existing ticket or attended record.");
+        }
+
         const { data: updated, error: updateError } = await supabase
           .from("event_participants")
           .update(payload)
           .eq("event_id", eventId)
           .eq("user_id", userId)
+          .neq("participation_type", "ticket_holder")
+          .neq("status", "ticketed")
+          .neq("status", "attended")
           .select("*")
-          .single();
+          .maybeSingle();
 
         if (updateError) {
           throw updateError;
+        }
+        if (!updated) {
+          throw new Error(
+            "Attendance record could not be updated because it is missing or protected as a ticket."
+          );
         }
         participant = updated;
       } else {
