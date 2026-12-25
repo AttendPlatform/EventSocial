@@ -237,10 +237,15 @@ export async function rsvpEvent(params: {
       .neq("status", "ticketed")
       .neq("status", "attended")
       .select("*")
-      .single();
+      .maybeSingle();
 
     if (error) {
       throw error;
+    }
+    if (!data) {
+      throw new Error(
+        "Attendance record could not be updated because it is missing or protected as a ticket."
+      );
     }
     participant = data;
   } else {
@@ -273,10 +278,15 @@ export async function rsvpEvent(params: {
           .neq("status", "ticketed")
           .neq("status", "attended")
           .select("*")
-          .single();
+          .maybeSingle();
 
         if (updateError) {
           throw updateError;
+        }
+        if (!updated) {
+          throw new Error(
+            "Attendance record could not be updated because it is missing or protected as a ticket."
+          );
         }
         participant = updated;
       } else {
