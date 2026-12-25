@@ -1551,6 +1551,10 @@ export type Database = {
         Returns: boolean
       }
       expire_old_notifications: { Args: never; Returns: number }
+      get_admin_dashboard_summary: {
+        Args: { p_months?: number }
+        Returns: Json
+      }
       get_campaign_analytics: {
         Args: { campaign_uuid: string }
         Returns: {

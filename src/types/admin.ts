@@ -24,6 +24,16 @@ export interface AdminEventCreationBucket {
   count: number;
 }
 
+export interface AdminMonthlyActivityBucket {
+  key: string;
+  label: string;
+  fullLabel: string;
+  users: number;
+  events: number;
+  campaigns: number;
+  participants: number;
+}
+
 export interface AdminRecentEventItem {
   id: string;
   title: string;
@@ -35,10 +45,20 @@ export interface AdminRecentEventItem {
   isPubliclyViewable: boolean;
 }
 
+export interface AdminRecentActivityItem {
+  id: string;
+  action: string;
+  targetType: string;
+  createdAt: string;
+}
+
 export interface AdminDashboardOverviewData {
   generatedAt: string;
+  viewerName: string;
   stats: AdminOverviewStats;
   statusBreakdown: AdminEventStatusBreakdownItem[];
   eventCreationTrend: AdminEventCreationBucket[];
+  monthlyActivity: AdminMonthlyActivityBucket[];
   recentEvents: AdminRecentEventItem[];
+  recentAdminActivity: AdminRecentActivityItem[];
 }
