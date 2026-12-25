@@ -99,7 +99,7 @@ SELECT jsonb_build_object(
 );
 $$;
 
-REVOKE ALL ON FUNCTION public.get_admin_dashboard_summary(INTEGER) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.get_admin_dashboard_summary(INTEGER) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.get_admin_dashboard_summary(INTEGER) TO service_role;
 
 COMMIT;
