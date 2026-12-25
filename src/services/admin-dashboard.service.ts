@@ -42,11 +42,7 @@ const TREND_MONTH_FULL_FORMATTER = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC",
 });
 
-interface TrendWindow {
-  key: string;
-  label: string;
-  fullLabel: string;
-}
+const MONTH_KEY_PATTERN = /^(\d{4})-(0[1-9]|1[0-2])$/;
 
 interface RecentEventRow {
   id: string;
@@ -85,31 +81,12 @@ interface MonthlyActivityRow {
 }
 
 function readCount(value: unknown, label: string): number {
-  if (typeof value !== "number" || !Number.isFinite(value) || value < 0) {
-    console.error(`[admin-dashboard] Missing count value for ${label}`);
+  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0) {
+    console.error(`[admin-dashboard] Missing or invalid count value for ${label}`);
     throw new Error(DASHBOARD_LOAD_ERROR);
   }
 
   return value;
-}
-
-function buildTrendWindows(referenceDate: Date): TrendWindow[] {
-  const year = referenceDate.getUTCFullYear();
-  const month = referenceDate.getUTCMonth();
-  const windows: TrendWindow[] = [];
-
-  for (let offset = TREND_MONTH_COUNT - 1; offset >= 0; offset -= 1) {
-    const start = new Date(Date.UTC(year, month - offset, 1));
-    const key = `${start.getUTCFullYear()}-${String(start.getUTCMonth() + 1).padStart(2, "0")}`;
-
-    windows.push({
-      key,
-      label: TREND_MONTH_LABEL_FORMATTER.format(start),
-      fullLabel: TREND_MONTH_FULL_FORMATTER.format(start),
-    });
-  }
-
-  return windows;
 }
 
 function resolveOrganizerName(
@@ -119,21 +96,49 @@ function resolveOrganizerName(
   return getPublicDisplayName(record, null, "Unknown organizer");
 }
 
-function readMonthlyRows(payload: AdminDashboardSummaryPayload): Map<string, MonthlyActivityRow> {
-  if (!Array.isArray(payload.monthly)) {
-    console.error("[admin-dashboard] Missing monthly activity summary");
+function readMonthlyActivity(
+  payload: AdminDashboardSummaryPayload
+): AdminMonthlyActivityBucket[] {
+  if (!Array.isArray(payload.monthly) || payload.monthly.length !== TREND_MONTH_COUNT) {
+    console.error("[admin-dashboard] Missing or incomplete monthly activity summary");
     throw new Error(DASHBOARD_LOAD_ERROR);
   }
 
-  const rows = new Map<string, MonthlyActivityRow>();
+  const seenKeys = new Set<string>();
+  const buckets: AdminMonthlyActivityBucket[] = [];
+
   for (const row of payload.monthly as MonthlyActivityRow[]) {
     if (!row || typeof row.key !== "string") {
       console.error("[admin-dashboard] Invalid monthly activity summary row");
       throw new Error(DASHBOARD_LOAD_ERROR);
     }
-    rows.set(row.key, row);
+
+    const match = MONTH_KEY_PATTERN.exec(row.key);
+    if (!match || seenKeys.has(row.key)) {
+      console.error(`[admin-dashboard] Invalid or duplicate month key: ${row.key}`);
+      throw new Error(DASHBOARD_LOAD_ERROR);
+    }
+    seenKeys.add(row.key);
+
+    const start = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, 1));
+    const label = TREND_MONTH_LABEL_FORMATTER.format(start);
+    const fullLabel = TREND_MONTH_FULL_FORMATTER.format(start);
+
+    buckets.push({
+      key: row.key,
+      label,
+      fullLabel,
+      users: readCount(row.users, `users created in ${fullLabel}`),
+      events: readCount(row.events, `events created in ${fullLabel}`),
+      campaigns: readCount(row.campaigns, `campaigns created in ${fullLabel}`),
+      participants: readCount(
+        row.participants,
+        `participants created in ${fullLabel}`
+      ),
+    });
   }
-  return rows;
+
+  return buckets;
 }
 
 export async function getAdminDashboardOverview(): Promise<AdminDashboardOverviewData> {
@@ -141,7 +146,6 @@ export async function getAdminDashboardOverview(): Promise<AdminDashboardOvervie
 
   // Platform-wide totals need reads across all events and profiles, which user-scoped RLS restricts, so this runs only after the platform admin check above.
   const supabase = createServiceClient();
-  const trendWindows = buildTrendWindows(new Date());
 
   const [viewerProfileResult, summaryResult, recentEventsResult, adminActivityResult] =
     await Promise.all([
@@ -209,22 +213,7 @@ export async function getAdminDashboardOverview(): Promise<AdminDashboardOvervie
     percentage: totalEvents > 0 ? Math.round((item.count / totalEvents) * 100) : 0,
   }));
 
-  const monthlyRows = readMonthlyRows(summary);
-  const monthlyActivity: AdminMonthlyActivityBucket[] = trendWindows.map((window) => {
-    const row = monthlyRows.get(window.key);
-    return {
-      key: window.key,
-      label: window.label,
-      fullLabel: window.fullLabel,
-      users: readCount(row?.users, `users created in ${window.fullLabel}`),
-      events: readCount(row?.events, `events created in ${window.fullLabel}`),
-      campaigns: readCount(row?.campaigns, `campaigns created in ${window.fullLabel}`),
-      participants: readCount(
-        row?.participants,
-        `participants created in ${window.fullLabel}`
-      ),
-    };
-  });
+  const monthlyActivity = readMonthlyActivity(summary);
 
   const eventCreationTrend: AdminEventCreationBucket[] = monthlyActivity.map((bucket) => ({
     key: bucket.key,
