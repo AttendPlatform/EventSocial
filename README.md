@@ -76,8 +76,9 @@ EventSocial is an event discovery, participation, and campaign platform built by
 - Centralized `safeAuthRedirect` helper (`src/lib/auth/redirect.ts`) enforcing internal relative paths and blocking backslash, control-character, and dot-segment protocol-relative bypasses
 - Public About, Privacy Policy, and Terms of Service pages (`/about`, `/privacy`, `/terms`) with shared `LegalPage` and `Footer` components
 
-### 12. Platform Promotions, Banners & Admin Console (`src/app/admin/promotions`, `src/services/promotions.service.ts`)
-- Role-gated platform admin console (`/admin/promotions`) backed by `requirePlatformAdmin()` and `admin_audit_logs`
+### 12. Platform Admin Overview, Promotions & Banners (`src/app/admin`, `src/services/admin-dashboard.service.ts`, `src/services/promotions.service.ts`)
+- Full-screen role-gated platform admin overview (`/admin`) backed by `requirePlatformAdmin()`, the `service_role`-only `get_admin_dashboard_summary` Postgres RPC, interactive trend/status charts, searchable recent events, CSV export, and `admin_audit_logs` activity
+- Role-gated platform admin promotions console (`/admin/promotions`) backed by `requirePlatformAdmin()` and `admin_audit_logs`
 - Featured Events engine with priority tiers (`campaign_level`, `high_priority`, `standard`), audience-targeted visual campaign dispatches, and atomic metric tracking (`view`, `click`, `save`, `registration`)
 - Responsive Home and Discover `PromotionalBannerSlot` components with `<picture>` desktop/mobile assets, session-capped visibility, per-session impression deduplication, image error fallback, and decoupled `banner_analytics` RPC tracking
 - Next.js `unstable_cache` data caching with `updateTag` invalidation, explicit column projections, and SQL-level audience filters to minimize Supabase egress quota usage
@@ -104,6 +105,9 @@ EventSocial/
 │   ├── smart_notification_implementation_plan.md # Smart notification and engagement roadmap
 │   ├── v1_implementation_plan.md # Completed V1 architectural roadmap
 │   ├── v2_expiry_scheduler_decision.md # V2 pg_cron inventory expiry scheduler ADR
+│   ├── v2_favour_w1_d1_paid_ui_audit.md # V2 Week 1 Day 1 paid UI and profile audit
+│   ├── v2_favour_w1_d2_closeout.md # V2 Week 1 Day 2 close-out and deferrals
+│   ├── v2_favour_w1_d4_v1_smoke_audit.md # V2 Week 1 Day 4 smoke-test source audit
 │   ├── v2_fee_rounding_spec.md # V2 integer BigInt fee calculator rounding spec
 │   ├── v2_implementation_plan.md # Active V2 payments, ticketing, and ops roadmap
 │   ├── v2_paystack_inquiry_d1.md # Paystack D1 confirmation checklist and D1-D7 tracker
@@ -133,7 +137,7 @@ EventSocial/
 │   ├── app/                # Next.js App Router pages and route handlers
 │   │   ├── about/          # Public About page
 │   │   ├── actions/        # Server Actions (attendance, organizer, promotions, saved, social)
-│   │   ├── admin/          # Platform admin promotions console (/admin/promotions)
+│   │   ├── admin/          # Platform admin overview (/admin) and promotions console (/admin/promotions)
 │   │   ├── auth/           # OAuth callback and email confirmation route handlers
 │   │   ├── campaign/       # Public campaign view and share route
 │   │   ├── create/         # Event creation flow with LocationPicker
@@ -156,7 +160,7 @@ EventSocial/
 │   │   ├── manifest.ts     # PWA Web App Manifest
 │   │   └── page.tsx        # Home landing page with discover feed
 │   ├── components/         # Reusable modular UI components
-│   │   ├── admin/          # FeaturedEventsManager, BannerManagementTab, AdminControlsAndBroadcastTab
+│   │   ├── admin/          # AdminDashboardOverview, AdminTrendChart, AdminStatusDonut, Promotions Console
 │   │   ├── analytics/      # Tracking and telemetry components
 │   │   ├── campaigns/      # Promotional campaign cards, headers, and builder
 │   │   ├── dashboard/      # OrganizerHeader, OrganizerTabs, Overview, People, Campaigns, Settings
@@ -183,6 +187,7 @@ EventSocial/
 │   │   └── validations/    # Registration and promotions Zod schemas and rules
 │   ├── services/           # Domain services and Server Actions
 │   │   ├── abandoned-actions.service.ts
+│   │   ├── admin-dashboard.service.ts
 │   │   ├── attendance.service.ts
 │   │   ├── campaigns.service.ts
 │   │   ├── discover.service.ts
@@ -198,6 +203,7 @@ EventSocial/
 │   │   ├── useCampaignBuilderStore.ts
 │   │   └── useNotificationsStore.ts
 │   └── types/              # TypeScript domain types and contracts
+│       ├── admin.ts
 │       ├── attendance.ts
 │       ├── campaign-builder.ts
 │       ├── campaigns.ts
@@ -228,7 +234,8 @@ EventSocial/
 │   │   ├── 20261127100000_promotions_featured_metric_rpc.sql
 │   │   ├── 20261127110000_banner_interaction_rpc.sql
 │   │   ├── 20261127120000_notification_templates_admin_rls.sql
-│   │   └── 20261129100000_social_discovery_rpcs.sql
+│   │   ├── 20261129100000_social_discovery_rpcs.sql
+│   │   └── 20261224120000_admin_dashboard_summary_rpc.sql
 │   ├── .gitignore          # Supabase CLI local ignore rules
 │   └── config.toml         # Local development configuration and CLI settings
 ├── worker/                 # Custom PWA service worker
@@ -327,7 +334,7 @@ Active V2 development runs on a 3-person team (**Sanaullah** as Tech Lead, **Har
 
 Detailed workflows, branch naming conventions, quality requirements, and daily operating procedures are documented in:
 - [CONTRIBUTING.md](CONTRIBUTING.md): Team roles, daily PR protocol, branching hierarchy, and commit standards
-- [docs/v2_implementation_plan.md](docs/v2_implementation_plan.md): Active V2 6-week, 4-days/week plan for Sanaullah, Hardik, and Favour (Week 1 active on `feat/v2-w1-stability-audit`, Sanaullah Days 1 to 4 lead deliverables done; team PRs pending)
+- [docs/v2_implementation_plan.md](docs/v2_implementation_plan.md): Active V2 6-week, 4-days/week plan for Sanaullah, Hardik, and Favour (Week 1 on `feat/v2-w1-stability-audit`: Sanaullah Days 1-4 and Favour Days 1/2/4 close-outs merged via PRs #81-#90; Hardik PRs and live smoke tests pending)
 - [docs/v2_phase0_audit.md](docs/v2_phase0_audit.md): V2 Phase 0 pre-phase audit note and confirmed security/env findings
 - [docs/v2_phase0_exit_report.md](docs/v2_phase0_exit_report.md): V2 Phase 0 exit report, open PR status, known drift, and Week 2 handoff
 - [docs/v2_permission_contract.md](docs/v2_permission_contract.md): V2 `role_permissions` seed mapping, `has_event_permission` contract, and migration diff report format
