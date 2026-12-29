@@ -52,7 +52,8 @@ feat/<member>-v2-w<week>-d<day>-<short-description>
 1. **Production Branch (`main`)**:
    - Always deployable. Protected against direct commits.
    - Completed weekly parent branches are merged into `main` at the end of Day 4 by Sanaullah via PR.
-   - Migration CI (`.github/workflows/db-migration-ci.yml`) runs when a PR targets `main`, and deployment runs on merge to `main`.
+   - Migration CI (`.github/workflows/db-migration-ci.yml`) runs against an isolated local Supabase instance when a PR targets `main`, and `.github/workflows/db-migration-deploy.yml` deploys pending migrations on merge to `main`.
+   - **CI-Only Migration Rollouts**: Never run migration SQL manually against production (SQL Editor or local CLI). If a deploy workflow fails due to a transient error (such as rate limits or timeouts), re-run the workflow instead of applying SQL out-of-band. Both migration workflows pin Supabase CLI `3.8.0` to prevent release lookup rate limits and keep `--remote` flag compatibility. See [docs/database_schema_and_migration_plan.md](docs/database_schema_and_migration_plan.md) for the repair runbook.
 
 2. **Weekly Parent Branches**:
    - Cut from `main` by Sanaullah at the start of each week:
