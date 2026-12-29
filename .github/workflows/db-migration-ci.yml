@@ -23,7 +23,7 @@ jobs:
       - name: Setup Supabase CLI
         uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 3.8.0
 
       - name: Verify migration filenames and timestamps
         run: |
