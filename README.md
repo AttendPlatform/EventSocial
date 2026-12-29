@@ -44,8 +44,8 @@ EventSocial is an event discovery, participation, and campaign platform built by
 - Reactive unmount cancellation guards and state updater stabilization across all discovery filters and forms
 
 ### 6. Automated CI/CD Database Migration Pipeline (`.github/workflows`)
-- `db-migration-ci.yml`: Pull request validation workflow that enforces migration timestamp naming conventions, verifies SQL file integrity, and executes dry-run validation against the linked project
-- `db-migration-deploy.yml`: Production deployment pipeline triggered on merges to `main` with concurrency locks (`cancel-in-progress: false`) to push pending migrations atomically to the production database
+- `db-migration-ci.yml`: Pull request validation workflow using pinned Supabase CLI `3.8.0` that enforces migration timestamp naming conventions, verifies non-empty SQL files, and validates migrations against an isolated local Supabase instance (`supabase start`, `supabase db reset --local --no-seed`, `supabase db lint --local --schema public --fail-on error`) with no hosted secrets
+- `db-migration-deploy.yml`: Production deployment pipeline using pinned Supabase CLI `3.8.0` triggered on merges to `main` with concurrency locks (`cancel-in-progress: false`). This workflow is the sole approved path for applying production migrations; never run migration SQL manually against production (re-run failed workflows on transient errors). See [docs/database_schema_and_migration_plan.md](docs/database_schema_and_migration_plan.md) for the CLI pin rationale and migration history repair log.
 
 ### 7. Dedicated Organizer Dashboard (`src/app/dashboard/events/[id]`, `src/components/dashboard`, `src/app/actions/organizer.ts`)
 - Dual-factor access control enforcing event creator and co-organizer roles via the `event_organizers` table
@@ -97,7 +97,7 @@ EventSocial is an event discovery, participation, and campaign platform built by
 EventSocial/
 ├── .github/                # GitHub templates and CI/CD workflows
 │   ├── workflows/          # Automated GitHub Actions pipelines
-│   │   ├── db-migration-ci.yml      # PR migration validation and dry-run
+│   │   ├── db-migration-ci.yml      # PR isolated local migration validation
 │   │   └── db-migration-deploy.yml  # Production migration deployment
 │   └── pull_request_template.md
 ├── docs/                   # Implementation roadmaps and architectural plans
