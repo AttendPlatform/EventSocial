@@ -1270,3 +1270,27 @@ COMMIT;
 ```
 
 3. **Full recovery**: If data or function definitions must be restored identically to pre-rollout state, restore from the Supabase pre-migration PITR checkpoint taken in Step 5.1.
+
+---
+
+## 6. CI/CD Migration Operations & History Repair Log
+
+### 6.1 Pinned Supabase CLI Version
+
+- Both `.github/workflows/db-migration-ci.yml` and `.github/workflows/db-migration-deploy.yml` pin `supabase/setup-cli@v1` to `version: 3.8.0` instead of `version: latest`.
+- Pinning eliminates unauthenticated GitHub release API lookups that caused rate-limit failures on `version: latest`, and keeps CI aligned with v3.x `--remote` flag support in `db-migration-deploy.yml`.
+- Local `package.json` uses `supabase` `^2.118.0`, which uses `--linked` rather than `--remote`. Before bumping the pinned CI version, verify flag compatibility in a PR so `db-migration-ci.yml` runs cleanly and confirm `db push` flags in `db-migration-deploy.yml`.
+
+### 6.2 Strict CI-Only Production Rollout Policy
+
+- Never apply migration SQL manually to production (via SQL Editor or local `supabase db push`) outside `.github/workflows/db-migration-deploy.yml`.
+- Applying SQL out-of-band creates mismatched timestamps in `supabase_migrations.schema_migrations` and blocks subsequent automated deployments.
+- When `db-migration-deploy.yml` fails due to a transient error (API rate limits, network blips, or runner timeouts), re-run the failed workflow once the cause clears rather than applying the migration manually.
+- If history drift ever occurs, always fetch and diff the remote migration SQL against the repository files before running `supabase migration repair`. Never mark unverified remote migrations as `reverted`.
+
+### 6.3 December 2026 Migration History Repair
+
+- **Trigger**: PR #80 deploy run `50812178860` (`2026-12-21`) failed while resolving `version: latest` due to a GitHub release API rate limit.
+- **Drift**: Two migrations were then applied manually on `2026-12-21` under generated timestamps `20261221223617` and `20261221223631`, while git tracked `20261221031500_event_card_image_assets.sql` and `20261221103000_event_cover_dimensions.sql`.
+- **Impact**: PR #91 deploy run `51737588026` (`2026-12-25`) failed with `Remote migration versions not found in local migrations directory` for `20261221223617` and `20261221223631`, blocking `20261224120000_admin_dashboard_summary_rpc.sql`.
+- **Resolution**: Verified the remote SQL matched both git migration files (differing only by a trailing serializer semicolon), repaired `supabase_migrations.schema_migrations` (`reverted` for `20261221223617` and `20261221223631`; `applied` for `20261221031500` and `20261221103000`), and re-ran run `51737588026`. The re-run succeeded, applied `20261224120000_admin_dashboard_summary_rpc.sql`, and restored 28/28 migration parity.
