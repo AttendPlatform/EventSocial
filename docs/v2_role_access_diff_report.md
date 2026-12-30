@@ -1,10 +1,10 @@
 # Role Access Migration Diff Report
 
-- **Environment**: local-clean / pending production-copy verification
-- **Snapshot At**: 2026-12-30 UTC
+- **Environment**: source and migration verification complete; local and production-copy database counts pending
+- **Snapshot At**: 2026-12-31 UTC
 - **Migration Versions**: `20261230090000`, `20261230090100`, `20261230090200`
-- **Total Organizer Rows**: generated during database verification
-- **Rows With Shrunk V1 Dashboard Access**: generated during database verification
+- **Total Organizer Rows**: Pending live database verification
+- **Rows With Shrunk V1 Dashboard Access**: Pending live database verification
 
 ## Seed Verification
 

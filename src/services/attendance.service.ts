@@ -314,15 +314,34 @@ export async function cancelEventAttendance(
   userId: string
 ): Promise<void> {
   const supabase = await createClient();
-  const { error } = await supabase
+  const { data: existing, error: lookupError } = await supabase
+    .from("event_participants")
+    .select("id, participation_type, status")
+    .eq("event_id", eventId)
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  if (lookupError) throw lookupError;
+  if (!existing) throw new Error("Attendance record was not found.");
+  if (
+    existing.participation_type === "ticket_holder" ||
+    existing.status === "ticketed" ||
+    existing.status === "attended"
+  ) {
+    throw new Error("Paid ticket and attended records must be cancelled through the ticket service.");
+  }
+
+  const { data, error } = await supabase
     .from("event_participants")
     .update({ status: "cancelled" })
     .eq("event_id", eventId)
-    .eq("user_id", userId);
+    .eq("user_id", userId)
+    .in("status", ["attending", "registered"])
+    .select("id")
+    .maybeSingle();
 
-  if (error) {
-    throw error;
-  }
+  if (error) throw error;
+  if (!data) throw new Error("Attendance record could not be cancelled.");
 }
 
 export async function getOrganizerPeopleStats(

@@ -2,6 +2,7 @@
 
 import { createClient } from "@/lib/supabase/server";
 import {
+  createServiceClient,
   dispatchSmartNotification,
   dispatchVisualEventNotification,
 } from "@/lib/notifications/engine";
@@ -114,7 +115,7 @@ export async function dispatchDateOrVenueChangeNotification(
 export async function dispatchCampaignCreatedNotification(
   payload: CampaignCreatedNotificationPayload
 ): Promise<LifecycleNotificationResult> {
-  const supabase = await createClient();
+  const supabase = createServiceClient();
 
   const [eventRes, organizersRes] = await Promise.all([
     supabase
