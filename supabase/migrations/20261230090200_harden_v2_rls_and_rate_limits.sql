@@ -121,12 +121,12 @@ CREATE POLICY "Permitted organizers can update ordinary participation"
   FOR UPDATE
   TO authenticated
   USING (
-    public.has_event_permission(event_id, 'view_participants')
+    public.has_event_permission(event_id, 'edit_event_settings')
     AND participation_type IN ('attendee', 'registrant')
     AND status IN ('attending', 'registered', 'cancelled')
   )
   WITH CHECK (
-    public.has_event_permission(event_id, 'view_participants')
+    public.has_event_permission(event_id, 'edit_event_settings')
     AND (
       (participation_type = 'attendee' AND status IN ('attending', 'cancelled'))
       OR (participation_type = 'registrant' AND status IN ('registered', 'cancelled'))
@@ -153,7 +153,7 @@ CREATE POLICY "Permitted organizers can delete ordinary participation"
   FOR DELETE
   TO authenticated
   USING (
-    public.has_event_permission(event_id, 'view_participants')
+    public.has_event_permission(event_id, 'manage_staff')
     AND participation_type IN ('attendee', 'registrant')
     AND status IN ('attending', 'registered', 'cancelled')
   );
