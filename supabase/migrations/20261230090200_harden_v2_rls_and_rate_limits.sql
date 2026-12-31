@@ -165,7 +165,8 @@ SECURITY INVOKER
 SET search_path = public
 AS $$
 BEGIN
-  IF session_user = 'service_role'
+  IF current_user IN ('postgres', 'service_role', 'supabase_admin')
+     OR session_user IN ('postgres', 'service_role', 'supabase_admin')
      OR coalesce(current_setting('request.jwt.claim.role', true), '') = 'service_role' THEN
     RETURN NEW;
   END IF;
